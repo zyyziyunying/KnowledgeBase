@@ -1,0 +1,180 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "flutter.framework.global-key",
+  "topic_document": "../../../../knowledge/flutter/framework/Flutter-GlobalKey与跨页面转场.md",
+  "verified_at": "2026-11-27",
+  "baseline_note": "固定到与组件测试一致的 Flutter 3.47.8 Framework revision。源码断言覆盖换父节点的生命周期、路由交接时序、Hero 配对和转场矩形。",
+  "claims": [
+    {
+      "id": "global-key-001",
+      "section": "换父节点与 State 生命周期",
+      "statement": "GlobalKey 注册查找、组件类型匹配、重新挂载和帧末卸载的源码入口。",
+      "source_ids": ["framework", "widgets-binding"]
+    },
+    {
+      "id": "global-key-002",
+      "section": "跨路由交接",
+      "statement": "MaterialPageRoute 的默认状态保留、pop 结果的 Future 与退场完成的 Future。",
+      "source_ids": ["material-page", "modal-routes", "overlay", "navigator"]
+    },
+    {
+      "id": "global-key-003",
+      "section": "转场方案",
+      "statement": "Hero 首帧按 tag 配对、在 Overlay 中绘制并默认使用目标 child 的源码入口。",
+      "source_ids": ["heroes"]
+    },
+    {
+      "id": "global-key-004",
+      "section": "转场方案",
+      "statement": "Hero 飞行边界的坐标转换与目标端最终矩形的测量时机。",
+      "source_ids": ["heroes", "modal-routes"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "framework",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/widgets/framework.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/widgets/framework.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/framework.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/framework.dart",
+      "raw_encoding": "identity",
+      "sha256": "e7a9b820923c0c98ae650d2adc28f54a43755b780609a14358f0f255dabf572f",
+      "assertions": [
+        "WidgetsBinding.instance.buildOwner!._globalKeyRegistry[this]",
+        "return oldWidget.runtimeType == newWidget.runtimeType && oldWidget.key == newWidget.key;",
+        "if (!Widget.canUpdate(element.widget, newWidget)) {",
+        "inactiveChild._activateWithParent(this, newSlot);",
+        "lockState(_inactiveElements._unmountAll);",
+        "state.deactivate();",
+        "state.activate();",
+        "state.dispose();",
+        "A GlobalKey can only be specified on one widget at a time in the widget tree."
+      ]
+    },
+    {
+      "id": "widgets-binding",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/widgets/binding.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/widgets/binding.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/binding.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/binding.dart",
+      "raw_encoding": "identity",
+      "sha256": "fcd4ba2eff740aedff6249dda167fe1a6a4c5a0c83b052c2c78b25cb163133d1",
+      "assertions": [
+        "buildOwner!.finalizeTree();"
+      ]
+    },
+    {
+      "id": "material-page",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/material/page.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/material/page.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/material/page.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/material/page.dart",
+      "raw_encoding": "identity",
+      "sha256": "a31b4aac2d63e391521397c7a80d55a40bf0150c1124fcf4404aae4c1094812f",
+      "assertions": [
+        "MaterialPageRoute({\n    required this.builder,\n    super.settings,\n    super.requestFocus,\n    this.maintainState = true,"
+      ]
+    },
+    {
+      "id": "modal-routes",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/widgets/routes.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/widgets/routes.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/routes.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/routes.dart",
+      "raw_encoding": "identity",
+      "sha256": "2c85e3ee8d5693083fbdb36c2c5e6a0e04fccab7706c1ff92e559d1dbd31f468",
+      "assertions": [
+        "builder: _buildModalScope,\n        maintainState: maintainState,",
+        "Future<T?> get completed => _transitionCompleter.future;",
+        "after [popped], because [popped] typically completes before the animation",
+        "_animationProxy!.parent = _offstage ? kAlwaysCompleteAnimation : super.animation;"
+      ]
+    },
+    {
+      "id": "overlay",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/widgets/overlay.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/widgets/overlay.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/overlay.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/overlay.dart",
+      "raw_encoding": "identity",
+      "sha256": "b0d7a5e0cb149adcc881271020557da048ca8163c1abefbc1f91bf6f33fc6d5c",
+      "assertions": [
+        "if (entry.opaque) {\n          onstage = false;\n        }\n      } else if (entry.maintainState) {"
+      ]
+    },
+    {
+      "id": "navigator",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/widgets/navigator.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/widgets/navigator.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/navigator.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/navigator.dart",
+      "raw_encoding": "identity",
+      "sha256": "80c0bead88a92c921691955922cc5f7d9bd3fa2bdc336d254110c63d1b54dea2",
+      "assertions": [
+        "return route.popped;",
+        "bool didPop(T? result) {\n    didComplete(result);",
+        "_popCompleter.complete(result ?? currentResult);"
+      ]
+    },
+    {
+      "id": "heroes",
+      "source_class": "official_source",
+      "title": "packages/flutter/lib/src/widgets/heroes.dart",
+      "publisher": "Flutter authors / Google",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause (upstream LICENSE at the pinned revision)",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "737ba8f885dc774b53b442759999a312c9461e4e",
+      "path": "packages/flutter/lib/src/widgets/heroes.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/heroes.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/737ba8f885dc774b53b442759999a312c9461e4e/packages/flutter/lib/src/widgets/heroes.dart",
+      "raw_encoding": "identity",
+      "sha256": "76eac012780db58adbc7d684870ccfe80a9ba14ee6f5b7f9d5c6f9ce6ec594df",
+      "assertions": [
+        "final _HeroState? toHero = toHeroes[tag];",
+        "manifest.overlay.insert(overlayEntry = OverlayEntry(builder: _buildOverlay));",
+        "return toHero.child;",
+        "For a Hero animation to trigger, the Hero has to exist on the very first\n/// frame of the new page's animation.",
+        "return MatrixUtils.transformRect(\n      box.getTransformTo(ancestorContext?.findRenderObject()),\n      Offset.zero & box.size,",
+        "toRoute.offstage = toRoute.animation!.value == 0.0;"
+      ]
+    }
+  ]
+}

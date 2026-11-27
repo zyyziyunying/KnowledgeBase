@@ -6,6 +6,7 @@
 
 | 专题 | 状态 | 入口 |
 | --- | --- | --- |
+| Flutter Framework | Widget、Element 与状态生命周期 | [Framework](framework/README.md) |
 | Flutter Engine | 已开始；先维护线程模型与性能同步，再维护 Android 输入、UI/raster、帧调度与首帧诊断的交界 | [Engine](engine/README.md) |
 | Flutter Rendering | 原生视图、外部纹理与系统合成的交界 | [Rendering](rendering/README.md) |
 | Flutter Scene | Scene 库的渲染、动画与交互机制；Lantern Spirit 开源案例 | [Scene](scene/README.md) |
@@ -23,7 +24,7 @@
 | Skia | `rendering/skia/` | Skia 的职责、接入边界和历史版本关系 |
 | Impeller | `rendering/impeller/` | Impeller 架构、着色器、后端及性能验证 |
 
-Engine、Rendering 与 Scene 已有专题入口；其余路径只是导航约定，并不代表目录或事实源已经存在。开始某一主题时，再创建包含实际范围、内容和证据的专题入口。
+已建立的专题从上表进入。其余主题在有实际内容和证据时建立入口。
 
 ## 与 Android 的关系
 
