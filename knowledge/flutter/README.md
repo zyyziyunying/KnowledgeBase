@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Flutter Framework | Widget、Element 与状态生命周期 | [Framework](framework/README.md) |
 | Flutter Engine | 已开始；先维护线程模型与性能同步，再维护 Android 输入、UI/raster、帧调度与首帧诊断的交界 | [Engine](engine/README.md) |
+| Flutter Interop | Dart 与原生平台接口声明、代码生成和调用路径 | [Interop](interop/README.md) |
 | Flutter Rendering | 原生视图、外部纹理与系统合成的交界 | [Rendering](rendering/README.md) |
 | Flutter Scene | Scene 库的渲染、动画与交互机制；Lantern Spirit 开源案例 | [Scene](scene/README.md) |
 | Flutter 建设路线 | 当前建设顺序、延期项与完成标准 | [ROADMAP.md](ROADMAP.md) |
@@ -18,6 +19,7 @@
 | --- | --- | --- |
 | Flutter Framework | `framework/` | Widget、Element、RenderObject、布局、绘制与状态更新 |
 | Flutter Engine | `engine/` | Dart Runtime、线程模型、帧管线、平台与渲染接口 |
+| Flutter Interop | `interop/` | Platform Channels、Pigeon 与 JNI/FFI 生成绑定的调用边界 |
 | Android Embedding | `embedding/android/` | Activity、View、Engine 生命周期、JNI、插件与 Platform Channel |
 | Rendering | `rendering/` | Flutter 渲染架构及其与平台图形栈的关系 |
 | Flutter Scene | `scene/` | Scene 库的底层实现与开源案例中的动画、拾取、转场和触摸反馈 |

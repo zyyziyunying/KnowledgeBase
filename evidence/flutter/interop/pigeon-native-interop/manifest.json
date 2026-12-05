@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "flutter.interop.pigeon-native-interop",
+  "topic_document": "../../../../knowledge/flutter/interop/Pigeon-Native-Interop.md",
+  "verified_at": "2026-12-05",
+  "baseline_note": "Flutter 的 Pigeon 指南页面说明其反映 Flutter 3.50，页面更新于 2026-11-18。Native Interop 指南和 Pigeon README 使用 Pigeon 30.0.4 固定提交 bb302e4cd88120df48acc73b807746a86237045c 的不可变链接。两份官方资料对多 Engine 查找路径的概括不同；本基线分别记录根 isolate 的 engine-ID 路由和后台 isolate 的回退边界，不保存网页副本或设备性能数据。",
+  "claims": [
+    {
+      "id": "flutter-pigeon-interop-001",
+      "section": "接口声明与生成",
+      "statement": "Pigeon parses Dart interface declarations annotated with HostApi or FlutterApi and generates type-safe Dart and host-language bindings that developers implement and register.",
+      "source_ids": [
+        "flutter-pigeon-doc",
+        "pigeon-native-interop-guide"
+      ]
+    },
+    {
+      "id": "flutter-pigeon-interop-002",
+      "section": "Native Interop 调用链",
+      "statement": "Pigeon Native Interop uses JNI/JNIgen for Kotlin or Java on Android and FFI/FFIgen for Swift on iOS and macOS; the Swift path requires generated Objective-C-compatible bridge code.",
+      "source_ids": [
+        "flutter-pigeon-doc",
+        "pigeon-native-interop-guide"
+      ]
+    },
+    {
+      "id": "flutter-pigeon-interop-003",
+      "section": "与 Platform Channels 的区别",
+      "statement": "Platform-channel Pigeon serializes messages through StandardMessageCodec. Native Interop passes bool, int, double, String, enums, Uint8List, Int32List, Int64List, and Float64List directly as call arguments; data classes, List, Map, and Object values are encoded into one buffer per call.",
+      "source_ids": [
+        "pigeon-native-interop-guide",
+        "pigeon-readme"
+      ]
+    },
+    {
+      "id": "flutter-pigeon-interop-004",
+      "section": "线程与使用边界",
+      "statement": "Native Interop host methods execute on the calling isolate's OS thread, synchronous calls block that isolate, and UI-affine native APIs invoked from background isolates must be dispatched to the platform main thread.",
+      "source_ids": [
+        "pigeon-native-interop-guide"
+      ]
+    },
+    {
+      "id": "flutter-pigeon-interop-005",
+      "section": "线程与使用边界",
+      "statement": "The official Flutter Pigeon guide labels Native Interop as preview and recommends it for synchronous, high-frequency, or background-isolate Host API use; Native Interop supports Android, iOS, and macOS rather than Windows or Linux.",
+      "source_ids": [
+        "flutter-pigeon-doc",
+        "pigeon-readme"
+      ]
+    },
+    {
+      "id": "flutter-pigeon-interop-006",
+      "section": "线程与使用边界",
+      "statement": "Pigeon Native Interop does not support TaskQueue, EventChannelApi, or ProxyApi. In Pigeon 30.0.4, root-isolate routing is exact when native code can match an engine ID; background-isolate lookups lack PlatformDispatcher.engineId and may fall back to the most recent registration. The current Flutter Pigeon page also describes lookup by name as using the most recent host registration.",
+      "source_ids": [
+        "flutter-pigeon-doc",
+        "pigeon-native-interop-guide",
+        "pigeon-readme"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "flutter-pigeon-doc",
+      "source_class": "official_document",
+      "title": "Pigeon",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-12-05",
+      "license": "CC-BY-4.0",
+      "url": "https://docs.flutter.dev/interop/pigeon",
+      "last_updated": "2026-11-18",
+      "applies_to": "Flutter documentation page reflecting Flutter 3.50; describes Pigeon API generation, Native Interop platform bindings, preview status, and high-level use cases."
+    },
+    {
+      "id": "pigeon-native-interop-guide",
+      "source_class": "official_document",
+      "title": "Pigeon Native Interop (FFI & JNI) Guide",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-12-05",
+      "license": "BSD-3-Clause",
+      "url": "https://flutter.googlesource.com/mirrors/packages/+/bb302e4cd88120df48acc73b807746a86237045c/packages/pigeon/native_interop_guide.md",
+      "last_updated": "2026-11-17",
+      "applies_to": "Pigeon 30.0.4 source tag commit bb302e4cd88120df48acc73b807746a86237045c; describes generated JNI/FFI bindings, calling-thread behavior, async methods, registration and unsupported API annotations."
+    },
+    {
+      "id": "pigeon-readme",
+      "source_class": "official_document",
+      "title": "Pigeon README",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-12-05",
+      "license": "BSD-3-Clause",
+      "url": "https://flutter.googlesource.com/mirrors/packages/+/bb302e4cd88120df48acc73b807746a86237045c/packages/pigeon/README.md",
+      "last_updated": "2026-11-17",
+      "applies_to": "Pigeon 30.0.4 source tag commit bb302e4cd88120df48acc73b807746a86237045c; compares the Platform Channel and Native Interop communication models and platform/type support."
+    }
+  ]
+}
