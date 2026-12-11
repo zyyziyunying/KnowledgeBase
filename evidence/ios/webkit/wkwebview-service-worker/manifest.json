@@ -1,0 +1,259 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "ios.webkit.wkwebview-service-worker",
+  "topic_document": "../../../../knowledge/ios/webkit/WKWebView-Service-Worker.md",
+  "verified_at": "2026-12-10",
+  "baseline_note": "以 WebKit 上游 2026-06-27 提交 71730bee 和 W3C 固定发布版本为基线。记录普通 iOS App 顶层文档的 API 暴露、首次注册和宿主权限策略。此基线是静态源码与文档核对，未映射到特定 iOS 发布版本。",
+  "claims": [
+    {
+      "id": "ios-wkwebview-sw-001",
+      "section": "1. HTTPS 页面为何可能用不了 Service Worker",
+      "statement": "The web API requires a secure context. An ordinary iOS WKWebView with neither a qualifying entitlement nor the instance App-Bound option disables the Service Worker preference.",
+      "source_ids": [
+        "service-workers",
+        "wkwebview",
+        "preferences",
+        "navigator-idl"
+      ]
+    },
+    {
+      "id": "ios-wkwebview-sw-002",
+      "section": "1. HTTPS 页面为何可能用不了 Service Worker",
+      "statement": "For a new remote registration without a qualifying entitlement, SWServer checks the top origin's registrable domain and registration limit. The domain-policy rejection is surfaced as a TypeError.",
+      "source_ids": [
+        "sw-server"
+      ]
+    },
+    {
+      "id": "ios-wkwebview-sw-003",
+      "section": "2. 本机 HTTP 地址为何是例外",
+      "statement": "Loopback is potentially trustworthy under Secure Contexts. WebKit recognizes localhost and loopback IPs and independently exempts them from the Service Worker registration-domain requirement.",
+      "source_ids": [
+        "secure-contexts",
+        "security-origin",
+        "sw-server",
+        "wkwebview"
+      ]
+    },
+    {
+      "id": "ios-wkwebview-sw-004",
+      "section": "2. 本机 HTTP 地址为何是例外",
+      "statement": "When the bundle policy is active, WebKit treats loopback and local content as App-Bound for top-level navigation. Web registration still requires an HTTP(S) script URL and same origin.",
+      "source_ids": [
+        "page-proxy",
+        "service-workers"
+      ]
+    },
+    {
+      "id": "ios-wkwebview-sw-005",
+      "section": "3. 全局名单为何影响同一个 App 的其他 WebView",
+      "statement": "Presence of the main bundle's WKAppBoundDomains key establishes app-wide defaults for restricted host APIs. Eligible App-Bound navigation can restore those APIs. With that policy active, a recognized local top-level navigation enables the instance's App-Bound navigation limit even if its initial configuration flag was off, and later non-bound top-level navigation is rejected.",
+      "source_ids": [
+        "website-data-store",
+        "page-proxy",
+        "app-bound-domains"
+      ]
+    },
+    {
+      "id": "ios-wkwebview-sw-007",
+      "section": "本机代理返回页面与 302 跳转",
+      "statement": "A document served at a loopback proxy URL has the loopback origin. Following a 302 redirect to a remote HTTPS document uses the destination origin, so a new Service Worker registration is subject to the remote domain check when navigation succeeds.",
+      "source_ids": [
+        "http-semantics",
+        "service-workers",
+        "sw-server",
+        "page-proxy"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "wkwebview",
+      "source_class": "official_source",
+      "title": "WKWebView.mm",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WebKit/UIProcess/API/Cocoa/WKWebView.mm",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebKit/UIProcess/API/Cocoa/WKWebView.mm#L872-L877",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebKit/UIProcess/API/Cocoa/WKWebView.mm",
+      "raw_encoding": "identity",
+      "sha256": "65b25239526480998a06483606ce89181d1bf31f9cb9eea840f52152ca05270f",
+      "assertions": [
+        "if (!hasServiceWorkerEntitlement && ![_configuration limitsNavigationsToAppBoundDomains])",
+        "preferences->setServiceWorkersEnabled(false)"
+      ]
+    },
+    {
+      "id": "preferences",
+      "source_class": "official_source",
+      "title": "UnifiedWebPreferences.yaml",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml#L7517-L7533",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml",
+      "raw_encoding": "identity",
+      "sha256": "dc695be7d45513795e8260ffee84a94765e832157dab1e224077175a4d98c5da",
+      "assertions": [
+        "ServiceWorkersEnabled:\n  type: bool",
+        "    WebKit:\n      default: true\n    WebCore:\n      default: false\n  sharedPreferenceForWebProcess: true"
+      ]
+    },
+    {
+      "id": "navigator-idl",
+      "source_class": "official_source",
+      "title": "NavigatorServiceWorker.idl",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WebCore/page/NavigatorServiceWorker.idl",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebCore/page/NavigatorServiceWorker.idl#L26-L31",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebCore/page/NavigatorServiceWorker.idl",
+      "raw_encoding": "identity",
+      "sha256": "8dfd1e0e9a5c52120639f57c312bf1dcbaee092094f9d496d6caf1bcb0e6d86d",
+      "assertions": [
+        "EnabledBySetting=ServiceWorkersEnabled",
+        "SecureContext, SameObject] readonly attribute ServiceWorkerContainer serviceWorker;"
+      ]
+    },
+    {
+      "id": "sw-server",
+      "source_class": "official_source",
+      "title": "SWServer.cpp",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WebCore/workers/service/server/SWServer.cpp",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebCore/workers/service/server/SWServer.cpp#L605-L672",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebCore/workers/service/server/SWServer.cpp",
+      "raw_encoding": "identity",
+      "sha256": "4a2ff3ee1c749dad22dcb404846035c51168cff57588596a407afd1b89d00f81",
+      "assertions": [
+        "validateRegistrationDomain(WebCore::RegistrableDomain(jobData.topOrigin)",
+        "allowLoopbackIPAddress(domain.string()) || jobTypeAllowed",
+        "m_appBoundDomains.contains(domain) && m_uniqueRegistrationCount < maxRegistrationCount()",
+        "Job rejected for non app-bound domain"
+      ]
+    },
+    {
+      "id": "security-origin",
+      "source_class": "official_source",
+      "title": "SecurityOrigin.cpp",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WebCore/page/SecurityOrigin.cpp",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebCore/page/SecurityOrigin.cpp#L69-L105",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebCore/page/SecurityOrigin.cpp",
+      "raw_encoding": "identity",
+      "sha256": "8a23c003f476e0882e171d25e7d92a72dd431be942c3a6147d9ac4610b9e09bb",
+      "assertions": [
+        "if (host == \"[::1]\"_s)",
+        "if (!host.startsWith(\"127.\"_s))",
+        "if (SecurityOrigin::isLocalHostOrLoopbackIPAddress(host))",
+        "if (isLocalhostAddress(host))"
+      ]
+    },
+    {
+      "id": "website-data-store",
+      "source_class": "official_source",
+      "title": "WebsiteDataStoreCocoa.mm",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WebKit/UIProcess/WebsiteData/Cocoa/WebsiteDataStoreCocoa.mm",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebKit/UIProcess/WebsiteData/Cocoa/WebsiteDataStoreCocoa.mm#L630-L729",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebKit/UIProcess/WebsiteData/Cocoa/WebsiteDataStoreCocoa.mm",
+      "raw_encoding": "identity",
+      "sha256": "8db76d7437af203909e5d305757cd986bb1de45de931dbb8d981b39682d642f3",
+      "assertions": [
+        "[[NSBundle mainBundle] objectForInfoDictionaryKey:@\"WKAppBoundDomains\"]",
+        "keyExists = !!appBoundData;",
+        "bool hasAppBoundDomains = keyExists || !domains.isEmpty();",
+        "listener->didReceiveAppBoundDomainResult(std::nullopt)"
+      ]
+    },
+    {
+      "id": "page-proxy",
+      "source_class": "official_source",
+      "title": "WebPageProxy.cpp",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/WebKit/WebKit",
+      "revision": "71730beeaf06cb924a28ba92efe710393c28c740",
+      "path": "Source/WebKit/UIProcess/WebPageProxy.cpp",
+      "web_url": "https://github.com/WebKit/WebKit/blob/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebKit/UIProcess/WebPageProxy.cpp#L5373-L5417",
+      "raw_url": "https://raw.githubusercontent.com/WebKit/WebKit/71730beeaf06cb924a28ba92efe710393c28c740/Source/WebKit/UIProcess/WebPageProxy.cpp",
+      "raw_encoding": "identity",
+      "sha256": "372f916cf7471605cf02be9a12be3d33ac8da3d272a009b5d5c66c7e755fa032",
+      "assertions": [
+        "SecurityOrigin::isLocalHostOrLoopbackIPAddress(requestURL.host())",
+        "setIsNavigatingToAppBoundDomainAndCheckIfPermitted",
+        "m_limitsNavigationsToAppBoundDomains = true;",
+        "m_hasExecutedAppBoundBehaviorBeforeNavigation"
+      ]
+    },
+    {
+      "id": "secure-contexts",
+      "source_class": "official_document",
+      "title": "Secure Contexts",
+      "publisher": "W3C",
+      "retrieved_at": "2026-12-10",
+      "license": "W3C Permissive Document License",
+      "url": "https://www.w3.org/TR/2023/CRD-secure-contexts-20231110/",
+      "last_updated": "2023-11-10",
+      "applies_to": "Candidate Recommendation Draft defining potentially trustworthy origins and loopback handling."
+    },
+    {
+      "id": "service-workers",
+      "source_class": "official_document",
+      "title": "Service Workers Nightly",
+      "publisher": "W3C",
+      "retrieved_at": "2026-12-10",
+      "license": "W3C Permissive Document License",
+      "url": "https://www.w3.org/TR/2026/CRD-service-workers-20261208/",
+      "last_updated": "2026-12-08",
+      "applies_to": "Candidate Recommendation Draft defining secure-context requirements, the registration algorithm, and the ServiceWorkerContainer controller."
+    },
+    {
+      "id": "http-semantics",
+      "source_class": "official_document",
+      "title": "RFC 9110: HTTP Semantics",
+      "publisher": "IETF",
+      "retrieved_at": "2026-12-10",
+      "license": "IETF Trust Legal Provisions (BCP 78)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "last_updated": "2022-06-06",
+      "applies_to": "Section 4.3.1 defines an HTTP(S) URI origin. Section 15.4.3 defines 302 redirection via Location."
+    },
+    {
+      "id": "app-bound-domains",
+      "source_class": "authoritative_blog",
+      "title": "App-Bound Domains",
+      "publisher": "WebKit",
+      "retrieved_at": "2026-12-10",
+      "license": "页面未标注单篇许可，链接引用",
+      "url": "https://webkit.org/blog/10882/app-bound-domains/",
+      "author": "Kate Cheney",
+      "published_at": "2020-06-26",
+      "applies_to": "iOS 14 和 iPadOS 14 引入的 App-Bound Domains，以及主包配置与实例开关的权限模型。",
+      "credibility_note": "WebKit 团队的发布说明，解释隐私设计和受限宿主 API。具体实现与同一证据包的固定 WebKit 源码交叉核对。"
+    }
+  ]
+}
