@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>跳跃判定实验 · 游戏手感与交互反馈</title>
+<style>
+  :root {
+    color-scheme:light dark;
+    --foreground:CanvasText;
+    --viz-series-1:light-dark(#1369b2,#84bef9);
+    --viz-series-2:light-dark(#b5640c,#ffbd6f);
+    --primary:var(--viz-series-1);
+    --primary-foreground:Canvas;
+    accent-color:var(--primary);
+  }
+  body {max-width:780px;margin:5% auto;padding:16px;font:16px/1.6 system-ui,sans-serif}
+  h1 {margin:0;font-size:1.45rem}
+  .text-small {font-size:.875rem}
+  .text-muted {color:color-mix(in srgb,CanvasText 72%,Canvas)}
+  .tabular-nums {font-variant-numeric:tabular-nums}
+  .viz-row {display:flex;flex-wrap:wrap;gap:8px}
+  button {font:inherit;padding:8px 12px;border:1px solid GrayText;border-radius:12px;cursor:pointer;background:Canvas;color:CanvasText}
+  button[aria-pressed=true] {background:var(--primary);color:var(--primary-foreground);border-color:transparent;font-weight:600}
+  input[type=range] {width:100%;height:40px;margin:0}
+  .form-check {display:flex;align-items:center;min-height:44px;gap:6px}
+  footer {margin-top:1.5em;padding-top:1em;border-top:1px solid GrayText}
+</style>
+  <style>
+    #feel-jump-demo {display:grid;gap:14px;--inputTone:var(--viz-series-1);--actionTone:var(--viz-series-2)}
+    #feel-jump-demo .steps {display:grid;grid-template-columns:5em repeat(9,minmax(0,1fr));gap:4px 2px;align-items:center}
+    #feel-jump-demo .cell {display:grid;place-items:center;height:24px;border-radius:4px;background:color-mix(in srgb,var(--foreground) 5%,transparent)}
+    #feel-jump-demo .valid {background:color-mix(in srgb,var(--inputTone) 27%,transparent)}
+    #feel-jump-demo .allowed {background:color-mix(in srgb,var(--actionTone) 27%,transparent)}
+    #feel-jump-demo .mark {background:var(--primary);color:var(--primary-foreground)}
+    #feel-jump-demo .head {display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    #feel-jump-demo .path {grid-column:2/-1;width:100%;height:98px;display:block}
+    #feel-jump-demo .controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr));gap:14px}
+    #feel-jump-demo .tick {text-align:center}
+    #feel-jump-demo [hidden] {display:none}
+  </style>
+</head>
+<body>
+<div id="feel-jump-demo">
+  <div><h1>这一跳，按得算不算？</h1><div class="text-small text-muted">示意模拟 · 每秒 60 步 · 每格约 16.7 ms</div></div>
+  <div class="viz-row" role="group" aria-label="情境">
+    <button type="button" class="btn" aria-pressed="true">落地前按</button>
+    <button type="button" class="btn" aria-pressed="false">离地后按</button>
+    <button type="button" class="btn" aria-pressed="false">顿帧中接跳</button>
+  </div>
+  <div class="head"><strong id="fj-result" aria-live="polite"></strong><span id="fj-note" class="text-small tabular-nums"></span></div>
+  <div class="steps text-small tabular-nums">
+    <span>轨迹</span>
+    <svg class="path" role="img" aria-label="圆点显示每个逻辑步的位置，空心圈标注按键"></svg>
+    <span>逻辑步</span>
+  </div>
+  <div class="controls">
+    <label class="form-label"><span class="head"><span id="fj-first"></span><span class="tabular-nums" id="fj-v1"></span></span>
+      <input class="form-range" type="range" min="0" max="6" step="1" value="3">
+    </label>
+    <label class="form-label"><span class="head"><span id="fj-second"></span><span class="tabular-nums" id="fj-v2"></span></span>
+      <input class="form-range" type="range" min="0" max="6" step="1" value="4">
+    </label>
+  </div>
+  <div id="fj-hold" hidden>
+    <label class="form-check"><input type="checkbox" class="form-check-input"><span class="form-check-label">顿帧时暂停输入倒计时</span></label>
+  </div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('feel-jump-demo')
+  const $=sel=>root.querySelector(sel)
+  const buttons=[...root.querySelectorAll('button')]
+  const sliders=[...root.querySelectorAll('input[type=range]')]
+  const hold=$('input[type=checkbox]')
+  const grid=$('.steps'),svg=$('svg')
+  let mode=0, pairs=[[3,4],[4,3],[3,2]]
+  const ticks=Array.from({length:9},(_,i)=>i)
+  function add(cls,txt){
+    const el=document.createElement('span')
+    el.className=cls
+    el.textContent=txt
+    grid.append(el)
+    return el
+  }
+  const nums=ticks.map(t=>add('tick',t))
+  add('','输入有效')
+  const req=ticks.map(()=>add('cell',''))
+  add('','允许起跳')
+  const ok=ticks.map(()=>add('cell',''))
+  function calc(m,a,b,pause){
+    const press=[6-a,a,1][m],ready=[6,0,a+1][m]
+    const limit=m===2&&pause?ready+b:press+(m===1?0:b)
+    const allowed=t=>m===1?t<=b:t>=ready
+    const start=Math.max(ready,press)
+    const jump=allowed(start)&&start<=limit?start:null
+    return {press,ready,limit,allowed,jump}
+  }
+  function draw(){
+    const [a,b]=pairs[mode],{press,ready,limit,allowed,jump}=calc(mode,a,b,hold.checked)
+    const pass=jump!==null
+    $('#fj-first').textContent=['提前按跳','离地后等待','顿帧时长'][mode]
+    $('#fj-second').textContent=mode===1?'土狼时间':'输入额外保留'
+    ;[a,b].forEach((v,i)=>$('#fj-v'+(i+1)).textContent=v+' 步 · '+Math.round(v*1000/60)+' ms')
+    $('#fj-note').textContent=['第 6 步落地','第 0 步离地','第 0 步撞中 · 第 1 步按跳'][mode]
+    $('#fj-result').textContent=pass?'✓ 第 '+jump+' 步起跳':mode===1?'未起跳 · 离地资格已过期':'未起跳 · 输入已过期'
+    const width=svg.getBoundingClientRect().width
+    const dx=width/9,x=t=>(t+0.5)*dx
+    const y=t=>{
+      if(mode===0&&t<6)return 77-60*(1-t*t/36)
+      const time=pass?Math.min(t,jump):t
+      const base=mode===1?48+0.65*time*time:77
+      if(pass&&t>=jump){
+        const u=t-jump
+        return base-13*u+1.2*u*u
+      }
+      return base
+    }
+    const end=mode===1?dx:width
+    const ground=mode===1?53:82
+    const fg='var(--foreground)',tone='var(--inputTone)',action='var(--actionTone)'
+    let art='<rect x="0" y="'+ground+'" width="'+end+'" height="6" rx="2" fill="'+fg+'" opacity=".18"/>'
+    art+='<polyline fill="none" stroke="'+fg+'" stroke-opacity=".35" stroke-dasharray="4 3" stroke-width="1.5" points="'+ticks.map(t=>x(t)+','+y(t)).join(' ')+'"/>'
+    ticks.forEach(t=>{
+      const live=t>=press&&t<=limit&&(!pass||t<=jump)
+      const can=allowed(t)&&(!pass||t<=jump)
+      nums[t].className='tick'+(t===jump?' mark':'')
+      req[t].className='cell'+(live?' valid':'')
+      req[t].textContent=t===press?'按':live?'•':''
+      ok[t].className='cell'+(t===jump?' mark':can?' allowed':'')
+      ok[t].textContent=t===jump?'跳':can?'✓':mode===2&&t>0&&t<ready?'停':''
+      if(t===press)art+='<circle cx="'+x(t)+'" cy="'+y(t)+'" r="8" fill="none" stroke="'+tone+'" stroke-width="2"/>'
+      art+='<circle cx="'+x(t)+'" cy="'+y(t)+'" r="'+(t===jump?5:3.5)+'" fill="'+(t===jump?action:fg)+'"/>'
+    })
+    svg.innerHTML=art
+  }
+  function show(){
+    buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===mode)))
+    sliders.forEach((s,i)=>s.value=pairs[mode][i])
+    $('#fj-hold').hidden=mode!==2
+    draw()
+  }
+  buttons.forEach((btn,i)=>btn.onclick=()=>{mode=i;show()})
+  sliders.forEach((s,i)=>{
+    s.oninput=()=>{pairs[mode][i]=Number(s.value);draw()}
+  })
+  hold.onchange=draw
+  show()
+  new ResizeObserver(draw).observe(svg)
+})()
+</script>
+<footer class="text-small text-muted">
+  空心圈标出按键时刻。每一列代表一次逻辑更新，输入有效且允许起跳时，角色就会跳起。轨迹仅作示意。
+  试试“顿帧中接跳”，保持两个滑块不动，只切换倒计时选项，观察恢复动作的第一步。
+</footer>
+</body>
+</html>

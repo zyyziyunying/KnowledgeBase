@@ -1,0 +1,257 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-feel.control-and-feedback",
+  "topic_document": "../../../../knowledge/game/game-feel/从按键到动作.md",
+  "verified_at": "2026-12-15",
+  "baseline_note": "固定公开代码，未运行游戏。论文按作者发表版本登记，演讲按发布日登记。自拟时间线、边界测试和设计取舍不代表原作参数。",
+  "claims": [
+    {
+      "id": "feel-latency",
+      "section": "1 一次按键有几个时间点",
+      "statement": "本地延迟实验的采样范围、人数与得分端点。",
+      "source_ids": [
+        "latency"
+      ]
+    },
+    {
+      "id": "feel-jump",
+      "section": "2 跳跃为何会吞键",
+      "statement": "经典版按键沿、两种计数与普通跳清零路径，主游戏单独核对离地计时器。",
+      "source_ids": [
+        "classic",
+        "player",
+        "forgiveness"
+      ]
+    },
+    {
+      "id": "feel-motion",
+      "section": "2 跳跃为何会吞键",
+      "statement": "横向速度逼近目标时使用地面和空中倍率。",
+      "source_ids": [
+        "player"
+      ]
+    },
+    {
+      "id": "feel-timing",
+      "section": "3 怎样让一次撞击既有分量又能接下一招",
+      "statement": "动作姿势分段与提前状态切换的实现例子。",
+      "source_ids": [
+        "animation",
+        "player"
+      ]
+    },
+    {
+      "id": "feel-freeze",
+      "section": "3 怎样让一次撞击既有分量又能接下一招",
+      "statement": "经典版冲刺设置两种计数，更新中冻结返回点位于震动处理前。",
+      "source_ids": [
+        "classic",
+        "hit-stop"
+      ]
+    },
+    {
+      "id": "feel-feedback",
+      "section": "3 怎样让一次撞击既有分量又能接下一招",
+      "statement": "打击感比较的研究范围和相机运动可关闭性。",
+      "source_ids": [
+        "impact",
+        "xag117"
+      ]
+    },
+    {
+      "id": "feel-rollback",
+      "section": "4 联机时谁在预测谁",
+      "statement": "GGPO 输入外推、预测分歧、读档和重演入口。",
+      "source_ids": [
+        "ggpo-queue",
+        "ggpo-sync"
+      ]
+    },
+    {
+      "id": "feel-measurement",
+      "section": "5 怎么验证改动真的有用",
+      "statement": "同一高速摄影记录按键与可见结果的基准测量方法。",
+      "source_ids": [
+        "latency"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "classic",
+      "source_class": "official_source",
+      "title": "NoelFB/Celeste / Source/PICO-8/Classic.cs",
+      "publisher": "NoelFB",
+      "retrieved_at": "2026-12-15",
+      "license": "MIT (code only)",
+      "repository_url": "https://github.com/NoelFB/Celeste",
+      "revision": "7fd7ae760bc98bc1659c035d807cb47a3463e9b7",
+      "path": "Source/PICO-8/Classic.cs",
+      "web_url": "https://github.com/NoelFB/Celeste/blob/7fd7ae760bc98bc1659c035d807cb47a3463e9b7/Source/PICO-8/Classic.cs",
+      "raw_url": "https://raw.githubusercontent.com/NoelFB/Celeste/7fd7ae760bc98bc1659c035d807cb47a3463e9b7/Source/PICO-8/Classic.cs",
+      "raw_encoding": "identity",
+      "sha256": "657515f88328d0269fca3d5b83acbafb8bc61b24db7f5b6bff8a7d442fcb833d",
+      "assertions": [
+        "var jump = E.btn(G.k_jump) && !p_jump;",
+        "jbuffer = 4;",
+        "jbuffer--;",
+        "grace = 6;",
+        "grace--;",
+        "if (jbuffer > 0)",
+        "if (grace > 0)",
+        "jbuffer = 0;",
+        "grace = 0;",
+        "G.freeze = 2;",
+        "G.shake = 6;",
+        "if (freeze > 0)",
+        "freeze--;",
+        "if (shake > 0 && !Settings.Instance.DisableScreenShake)"
+      ]
+    },
+    {
+      "id": "player",
+      "source_class": "official_source",
+      "title": "NoelFB/Celeste / Source/Player/Player.cs",
+      "publisher": "NoelFB",
+      "retrieved_at": "2026-12-15",
+      "license": "MIT (code only)",
+      "repository_url": "https://github.com/NoelFB/Celeste",
+      "revision": "7fd7ae760bc98bc1659c035d807cb47a3463e9b7",
+      "path": "Source/Player/Player.cs",
+      "web_url": "https://github.com/NoelFB/Celeste/blob/7fd7ae760bc98bc1659c035d807cb47a3463e9b7/Source/Player/Player.cs",
+      "raw_url": "https://raw.githubusercontent.com/NoelFB/Celeste/7fd7ae760bc98bc1659c035d807cb47a3463e9b7/Source/Player/Player.cs",
+      "raw_encoding": "identity",
+      "sha256": "7a8606d886c083b1f16932c919564a612e17d5c8418aec01421f877e9e92be5b",
+      "assertions": [
+        "private const float JumpGraceTime = 0.1f;",
+        "jumpGraceTimer = JumpGraceTime;",
+        "jumpGraceTimer -= Engine.DeltaTime;",
+        "if (Input.Jump.Pressed)",
+        "if (jumpGraceTimer > 0)",
+        "Input.Jump.ConsumeBuffer();",
+        "jumpGraceTimer = 0;",
+        "float mult = onGround ? 1 : AirMult;",
+        "Calc.Approach(Speed.X, max * moveX, RunAccel * mult * Engine.DeltaTime)",
+        "if (CanUnDuck && Input.Jump.Pressed && jumpGraceTimer > 0)",
+        "SuperJump();",
+        "return StNormal;"
+      ]
+    },
+    {
+      "id": "ggpo-queue",
+      "source_class": "official_source",
+      "title": "pond3r/ggpo / src/lib/ggpo/input_queue.cpp",
+      "publisher": "pond3r",
+      "retrieved_at": "2026-12-15",
+      "license": "MIT (code only)",
+      "repository_url": "https://github.com/pond3r/ggpo",
+      "revision": "7ddadef8546a7d99ff0b3530c6056bc8ee4b9c0a",
+      "path": "src/lib/ggpo/input_queue.cpp",
+      "web_url": "https://github.com/pond3r/ggpo/blob/7ddadef8546a7d99ff0b3530c6056bc8ee4b9c0a/src/lib/ggpo/input_queue.cpp",
+      "raw_url": "https://raw.githubusercontent.com/pond3r/ggpo/7ddadef8546a7d99ff0b3530c6056bc8ee4b9c0a/src/lib/ggpo/input_queue.cpp",
+      "raw_encoding": "identity",
+      "sha256": "d224512c86fbfd03edbeb2af6ff3013e905a96e4a209bf0a2ff9fe4160000848",
+      "assertions": [
+        "_prediction.erase();",
+        "_prediction = _inputs[PREVIOUS_FRAME(_head)];",
+        "*input = _prediction;",
+        "!_prediction.equal(input, true)",
+        "_first_incorrect_frame = frame_number;"
+      ]
+    },
+    {
+      "id": "ggpo-sync",
+      "source_class": "official_source",
+      "title": "pond3r/ggpo / src/lib/ggpo/sync.cpp",
+      "publisher": "pond3r",
+      "retrieved_at": "2026-12-15",
+      "license": "MIT (code only)",
+      "repository_url": "https://github.com/pond3r/ggpo",
+      "revision": "7ddadef8546a7d99ff0b3530c6056bc8ee4b9c0a",
+      "path": "src/lib/ggpo/sync.cpp",
+      "web_url": "https://github.com/pond3r/ggpo/blob/7ddadef8546a7d99ff0b3530c6056bc8ee4b9c0a/src/lib/ggpo/sync.cpp",
+      "raw_url": "https://raw.githubusercontent.com/pond3r/ggpo/7ddadef8546a7d99ff0b3530c6056bc8ee4b9c0a/src/lib/ggpo/sync.cpp",
+      "raw_encoding": "identity",
+      "sha256": "0520c1d3026e174359a1125f08b77a3ecdaf255dd1e4e3bfa2ebcf4f075fd7c0",
+      "assertions": [
+        "SaveCurrentFrame();",
+        "LoadFrame(seek_to);",
+        "ResetPrediction(_framecount);",
+        "_callbacks.advance_frame(0);"
+      ]
+    },
+    {
+      "id": "latency",
+      "title": "Lower is Better? The Effects of Local Latencies on Competitive First-Person Shooter Game Players",
+      "publisher": "Shengmei Liu 等，ACM CHI 2021，WPI 作者版",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://web.cs.wpi.edu/~claypool/papers/csgo-lag-21/paper.pdf",
+      "applies_to": "DOI 10.1145/3411764.3445245，采用 Crossref 出版日。限该实验设备、43 位有经验的 CS:GO 玩家和 25 至 125 ms 本地总延迟。",
+      "source_class": "official_document",
+      "last_updated": "2021-05-06"
+    },
+    {
+      "id": "forgiveness",
+      "title": "Celeste & Forgiveness",
+      "publisher": "Maddy Thorson",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://www.mattmakesgames.com/articles/celeste_and_forgiveness/index.html",
+      "applies_to": "主游戏设计回顾。日期采用作者整理版 https://maddythorson.medium.com/celeste-forgiveness-31e4a40399f1 的发布日期，个人站为作者指定归档。",
+      "source_class": "authoritative_blog",
+      "author": "Maddy Thorson",
+      "published_at": "2022-04-25",
+      "credibility_note": "开发者解释容错意图与案例，定量实现另查公开代码。"
+    },
+    {
+      "id": "animation",
+      "title": "G: Animation 1 (Category Compilation) #01–#09",
+      "publisher": "Masahiro Sakurai on Creating Games",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://www.youtube.com/watch?v=qZiIEfTGPjQ",
+      "applies_to": "合集第 3、4、6 节，动作分解、起势和收势。",
+      "source_class": "authoritative_blog",
+      "author": "Masahiro Sakurai on Creating Games",
+      "published_at": "2024-08-30",
+      "credibility_note": "游戏设计者的动画案例，用于比较姿势与节奏，不提供通用帧数。"
+    },
+    {
+      "id": "hit-stop",
+      "title": "Stop for Big Moments! [Design Specifics]",
+      "publisher": "Masahiro Sakurai on Creating Games",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://www.youtube.com/watch?v=OdVkEOzdCPw",
+      "applies_to": "关键瞬间暂停的设计举例。",
+      "source_class": "authoritative_blog",
+      "author": "Masahiro Sakurai on Creating Games",
+      "published_at": "2022-08-23",
+      "credibility_note": "开发者对顿帧用途的说明，具体更新顺序另查代码。"
+    },
+    {
+      "id": "impact",
+      "title": "What Features Influence Impact Feel? A Study of Impact Feedback in Action Games",
+      "publisher": "Zhonghao Lin、Haihan Duan、Zikai Alex Wen、Wei Cai，arXiv",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://arxiv.org/abs/2208.06155v3",
+      "applies_to": "v3，基于评论排序的特征观察，非单一变量的因果实验。",
+      "source_class": "official_document",
+      "last_updated": "2022-08-22"
+    },
+    {
+      "id": "xag117",
+      "title": "Xbox Accessibility Guideline 117: Visual distractions and motion settings",
+      "publisher": "Microsoft",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117",
+      "applies_to": "Microsoft Learn 归档页，采用页面所示更新日。只引用镜头运动的可关闭性建议。",
+      "source_class": "official_document",
+      "last_updated": "2026-12-02"
+    }
+  ]
+}
