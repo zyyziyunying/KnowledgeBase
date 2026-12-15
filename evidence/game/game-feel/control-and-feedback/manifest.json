@@ -35,10 +35,11 @@
     {
       "id": "feel-timing",
       "section": "3 怎样让一次撞击既有分量又能接下一招",
-      "statement": "动作姿势分段与提前状态切换的实现例子。",
+      "statement": "动作姿势分段、冲刺转跳跃的代码路径及 Teamfight 的地面取消条件。",
       "source_ids": [
         "animation",
-        "player"
+        "player",
+        "2xko-teamfight"
       ]
     },
     {
@@ -217,6 +218,17 @@
       "author": "Masahiro Sakurai on Creating Games",
       "published_at": "2024-08-30",
       "credibility_note": "游戏设计者的动画案例，用于比较姿势与节奏，不提供通用帧数。"
+    },
+    {
+      "id": "2xko-teamfight",
+      "title": "2XKO Patch Notes: 1.2.1 (May 11 2026)",
+      "publisher": "Riot Games",
+      "retrieved_at": "2026-12-15",
+      "license": "仅记录元数据与链接，正文及媒体权利归原权利人。",
+      "url": "https://2xko.riotgames.com/en-gb/news/game-updates/2xko-patch-notes-1-2-1-may-11-2026/",
+      "applies_to": "仅限《2XKO》1.2.1 的 New Fuse: Teamfight 小节。采用公告发布日期，核对取消攻击进入 Teamfight 的规则和地面限制。",
+      "source_class": "official_document",
+      "last_updated": "2026-05-11"
     },
     {
       "id": "hit-stop",
