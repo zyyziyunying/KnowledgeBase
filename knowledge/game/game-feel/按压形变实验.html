@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>按压形变实验 · 游戏手感与交互反馈</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f5f5ef;color:#183834;font:16px/1.6 system-ui,sans-serif}
+main {width:min(940px,94%);margin:clamp(16px,5vh,60px) auto}
+h1 {font-size:clamp(24px,4vw,34px);letter-spacing:.03em;margin:0}
+p {margin:5px 0 20px;color:#48635f}
+article {display:grid;grid-template-columns:1.28fr 1fr;gap:clamp(22px,4vw,48px);padding:clamp(18px,3vw,36px);border-radius:24px;background:white;border:1px solid #dce5df}
+section {min-width:0}
+canvas {display:block;width:100%;height:auto}
+#pad {touch-action:none;cursor:crosshair;border-radius:12%;box-shadow:0 10px 18px -7px #173f3954}
+#cut {margin:5px 0;background:#f4f8f6;border-radius:12px}
+.row {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.graph {margin-top:24px}
+small,footer {font-size:14px;color:#48635f}
+output,strong {color:#11655d;font-variant-numeric:tabular-nums}
+label {display:block;font-weight:600}
+input[type=range] {width:100%;height:36px;margin:2px 0 12px;accent-color:#126e65}
+fieldset {margin:0 0 18px;border:0;padding:0}
+legend {font-weight:600;padding:0;margin-bottom:6px}
+.pair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button {border:1px solid #bccfc9;background:#f4f8f6;color:#204c45;border-radius:12px;font:inherit;padding:9px 3px;cursor:pointer}
+button[aria-pressed=true],#release {background:#11655d;color:white;border-color:#11655d}
+button:hover {filter:brightness(.93)}
+:focus-visible {outline:3px solid #c76224;outline-offset:3px}
+#state {padding:2px 10px;background:#def3ea;border-radius:20px}
+aside {font-size:14px;color:#45615c;padding:12px 14px;border-left:3px solid #e49b56;background:#fff8ed;margin-top:18px}
+footer {margin:16px 4px}
+@media(max-width:680px){article{grid-template-columns:1fr}main{max-width:490px}.graph{margin-top:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>按压形变实验</h1>
+<p>按住软垫并拖动，松手看它怎样回弹。也可以用下方按钮重复同一次按压。</p>
+<article>
+  <section aria-label="软垫与截面">
+    <canvas id="pad" width="400" height="264" tabindex="0" aria-label="软垫俯视图。按住空格键按压，方向键移动触点，松开空格键释放。"></canvas>
+    <div class="row graph"><b>穿过触点的横截面</b><small>虚线为静止面</small></div>
+    <canvas id="cut" width="800" height="176" aria-label="软垫截面，橙点标出触点处的高度"></canvas>
+    <div class="row"><small id="state" role="status">保持按压</small><span>深度 d　<strong id="depth">0.150</strong></span></div>
+  </section>
+  <section aria-label="实验参数">
+    <fieldset><legend>表面受光</legend>
+      <div class="pair"><button id="live" aria-pressed="true">随形法线</button><button id="rest" aria-pressed="false">静止法线</button></div>
+    </fieldset>
+    <label class="row" for="radius">作用半径 σ <output id="r" for="radius"></output></label>
+    <input id="radius" type="range" min="0.08" max="0.40" step="0.01" value="0.22">
+    <label class="row" for="ratio">阻尼比 ζ <output id="z" for="ratio"></output></label>
+    <input id="ratio" type="range" min="0.10" max="1" step="0.05" value="0.30">
+    <div class="pair"><button id="hold">保持按压</button><button id="release">固定按压后释放</button></div>
+    <aside>先保持按压，切换法线，观察亮边与截面。再把阻尼比分别设为 0.30 和 1.00，点击“固定按压后释放”，看橙点是否越过虚线。</aside>
+  </section>
+</article>
+<footer>长度以半宽为 1。固定按压从中心静止释放，初始深度 0.15，自然角频率 20 rad/s。连续按压时截面会为较大的振幅调整比例，比较深度请看 d 读数。聚焦软垫后可用空格键和方向键操作。</footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const pad = el('pad'), ctx = pad.getContext('2d'), cut = el('cut'), graph = cut.getContext('2d');
+const width = pad.width, height = pad.height, half = height/width;
+const frame = ctx.createImageData(width, height);
+const press = 0.15, restHeight = 0.18;
+let cx = 0, cy = 0, d = press, span = restHeight;
+let live = true, owner = null, next = 0;
+let motion = {start:0, depth:press, speed:0, goal:press, ratio:1, omega:65};
+const clamp = (v, n) => Math.max(-n, Math.min(n, v));
+
+// 固定目标的阻尼振子解析解。返回下一时刻的深度与速度。
+function spring(depth, speed, goal, dt, zeta, omega) {
+  const x = depth-goal, a = omega*zeta, b = omega*Math.sqrt(1-zeta*zeta);
+  const decay = Math.exp(-a*dt), cos = Math.cos(b*dt);
+  const sinc = b === 0 ? dt : Math.sin(b*dt)/b;
+  return [
+    goal+decay*(x*cos+(speed+a*x)*sinc),
+    decay*(speed*cos-(a*speed+omega*omega*x)*sinc)
+  ];
+}
+
+function draw() {
+  const sigma = +el('radius').value, inv = 1/(sigma*sigma);
+  el('r').value = sigma.toFixed(2);
+  el('z').value = (+el('ratio').value).toFixed(2);
+  el('depth').textContent = d.toFixed(3);
+  // 屏幕 y 向下。光源位于左上方，视线沿 +z 轴指向观察者。
+  const L = [-0.52,-0.60,0.608], hlen = Math.hypot(L[0],L[1],1+L[2]);
+  let i = 0;
+  for (let row=0; row<height; row++) {
+    const y = (2*row+1-height)/width, v = y/half;
+    const wy = Math.sqrt(1-v**6), dy = -3*v**5/(half*wy);
+    for (let col=0; col<width; col++) {
+      const x = (2*col+1-width)/width;
+      const wx = Math.sqrt(1-x**6), dx = -3*x**5/wx;
+      const u = x-cx, w = y-cy;
+      const dent = live ? d*Math.exp(-0.5*(u*u+w*w)*inv) : 0;
+      const slope = wx*wy*dent*inv;
+      const nx = -dx*wy*(restHeight-dent)-u*slope;
+      const ny = -dy*wx*(restHeight-dent)-w*slope;
+      const nz = 1/Math.sqrt(nx*nx+ny*ny+1);
+      const dot = nx*L[0]+ny*L[1]+L[2];
+      const diffuse = Math.max(0,dot*nz);
+      const spec = Math.max(0,(dot+1)*nz/hlen)**36;
+      const rim = (1-nz)**3;
+      frame.data[i++] = 19+76*diffuse+145*spec+50*rim;
+      frame.data[i++] = 87+119*diffuse+68*spec+40*rim;
+      frame.data[i++] = 91+96*diffuse+74*spec+50*rim;
+      frame.data[i++] = 255;
+    }
+  }
+  ctx.putImageData(frame,0,0);
+  const px = (1+cx)*width/2, py = height/2+cy*width/2;
+  ctx.strokeStyle = '#ffffff96';
+  ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.moveTo(0,py); ctx.lineTo(width,py); ctx.stroke();
+  ctx.setLineDash([]); ctx.beginPath(); ctx.arc(px,py,7,0,2*Math.PI);
+  ctx.fillStyle = '#ffb458'; ctx.fill(); ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineWidth = 1;
+  // 静止面中心保持在中线。曲线与标记共用本次动作的比例，峰值处也留出标记半径。
+  const mid = cut.height/2, scale = (mid-12)/span;
+  const plotWidth = cut.width-24;
+  const profile = (x,depth) => {
+    const weight = Math.sqrt((1-x**6)*(1-(cy/half)**6));
+    const height = weight*(restHeight-depth*Math.exp(-0.5*(x-cx)**2*inv));
+    return mid+scale*(restHeight-height);
+  };
+  graph.clearRect(0,0,cut.width,cut.height);
+  function curve(depth) {
+    graph.beginPath();
+    for (let i=0;i<=plotWidth;i++) graph.lineTo(12+i,profile(2*i/plotWidth-1,depth));
+  }
+  curve(d);
+  graph.strokeStyle = '#147468'; graph.lineWidth = 5; graph.stroke();
+  graph.lineTo(12+plotWidth,cut.height); graph.lineTo(12,cut.height); graph.fillStyle = '#bce4d8'; graph.fill();
+  curve(0); graph.setLineDash([10,7]); graph.strokeStyle = '#526862'; graph.lineWidth = 3; graph.stroke(); graph.setLineDash([]);
+  graph.beginPath(); graph.arc(12+px*plotWidth/width,profile(cx,d),8,0,Math.PI*2); graph.fillStyle = '#d96918'; graph.fill();
+}
+
+// 只在输入改变时分段。绘制和下一次输入都从同一段初值求解，帧数不参与计时。
+function sample(now) {
+  const {start,depth,speed,goal,ratio,omega} = motion;
+  const dt = Math.max(0,now-start)/1000;
+  const [x,v] = spring(depth,speed,goal,dt,ratio,omega);
+  return Math.abs(x-goal)<0.0001 && Math.abs(v)<0.002 ? [goal,0] : [x,v];
+}
+function tick(now) {
+  next = 0;
+  const [depth,speed] = sample(now);
+  d = depth;
+  if (d === motion.goal && speed === 0) {
+    if (!motion.goal) el('state').textContent = '已回位';
+  } else next = requestAnimationFrame(tick);
+  draw();
+}
+function aim(goal, time, reset=false) {
+  const start = Math.max(motion.start,time);
+  const [depth,speed] = reset ? [press,0] : sample(start);
+  cancelAnimationFrame(next);
+  const settled = depth === 0 && speed === 0;
+  d = goal && settled ? 0.025 : depth;
+  const omega = goal ? 65 : 20;
+  motion = {start,depth:d,speed,goal,ratio:goal ? 1 : +el('ratio').value,omega};
+  // 临界按压的初速度项为 v·t·exp(-ωt)。自由回弹的振幅由初始机械能限定。
+  const bound = goal ? Math.max(Math.abs(d),goal)+Math.abs(speed)/(Math.E*omega)
+                     : Math.hypot(d,speed/omega);
+  span = Math.max(reset || settled ? restHeight : span,bound);
+  el('state').textContent = goal ? '保持按压' : '回弹中';
+  next = requestAnimationFrame(tick);
+}
+function position(e) {
+  const rect = pad.getBoundingClientRect();
+  cx = clamp(2*(e.clientX-rect.left)/rect.width-1,0.99);
+  cy = clamp(half*(2*(e.clientY-rect.top)/rect.height-1),half-0.01);
+}
+function end(id,time) {
+  if (owner === null || owner !== id) return;
+  owner = null;
+  aim(0,time);
+}
+pad.onpointerdown = e => {
+  if (owner !== null || e.button !== 0) return;
+  pad.setPointerCapture(e.pointerId);
+  owner = e.pointerId;
+  position(e); aim(press,e.timeStamp);
+};
+pad.onpointermove = e => {
+  if (owner !== e.pointerId) return;
+  position(e);
+  if (!next) next = requestAnimationFrame(tick);
+};
+pad.onpointerup = e => {
+  if (e.pointerId === owner) position(e);
+  end(e.pointerId,e.timeStamp);
+};
+pad.onpointercancel = pad.onlostpointercapture = e => end(e.pointerId,e.timeStamp);
+window.onblur = e => end(owner,e.timeStamp);
+pad.onblur = e => end('keyboard',e.timeStamp);
+pad.onkeydown = e => {
+  if (owner !== null && owner !== 'keyboard') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat) { owner = 'keyboard'; aim(press,e.timeStamp); }
+  }
+  if (!e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  cx = clamp(cx+0.06*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),0.99);
+  cy = clamp(cy+0.06*((e.key==='ArrowDown')-(e.key==='ArrowUp')),half-0.01);
+  draw();
+};
+pad.onkeyup = e => { if (e.code === 'Space') end('keyboard',e.timeStamp); };
+function fixed(goal,time) {
+  owner = null;
+  cx = cy = 0;
+  aim(goal,time,true);
+  draw();
+}
+el('hold').onclick = e => fixed(press,e.timeStamp);
+el('release').onclick = e => fixed(0,e.timeStamp);
+for (const id of ['live','rest']) el(id).onclick = () => {
+  live = id === 'live';
+  el('live').setAttribute('aria-pressed',String(live));
+  el('rest').setAttribute('aria-pressed',String(!live));
+  draw();
+};
+el('radius').oninput = draw;
+el('ratio').oninput = e => {
+  if (!motion.goal && next) aim(0,e.timeStamp);
+  draw();
+};
+draw();
+</script>
+</body>
+</html>

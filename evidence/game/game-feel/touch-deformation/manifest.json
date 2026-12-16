@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-feel.touch-deformation",
+  "topic_document": "../../../../knowledge/game/game-feel/触摸形变与材质反馈.md",
+  "verified_at": "2026-12-16",
+  "baseline_note": "输入与音频采用 W3C 定版规范。弹簧采用 Flutter 固定源码，图形机制以 Three.js r180 的示例和普通 Mesh 为界。Plop 的页面构建参数不是仓库提交号，仅作正文观察入口。软垫模型、阈值、覆盖算法和实验均为教学设计。",
+  "claims": [
+    {
+      "id": "touch-input",
+      "section": "1 手指划得快，为什么会漏掉中间一格",
+      "statement": "指针捕获后的事件目标、合并样本与父事件的取舍、无压感设备的约定值及取消事件。",
+      "source_ids": [
+        "pointer"
+      ]
+    },
+    {
+      "id": "touch-spring",
+      "section": "2 一块软垫需要记住什么",
+      "statement": "相对目标的位移和初速度、阻尼分支与位置和速度双重停止条件。",
+      "source_ids": [
+        "spring"
+      ]
+    },
+    {
+      "id": "touch-light",
+      "section": "3 凹下去以后，高光该往哪里走",
+      "statement": "高度场示例中输入扰动、相邻高度差与顶点位移的读取位置。",
+      "source_ids": [
+        "height"
+      ]
+    },
+    {
+      "id": "touch-picking",
+      "section": "3 凹下去以后，高光该往哪里走",
+      "statement": "普通 Mesh 的 CPU 射线求交读取顶点属性和形变目标的路径。",
+      "source_ids": [
+        "mesh"
+      ]
+    },
+    {
+      "id": "touch-field",
+      "section": "4 换一种材料，哪些状态要留下",
+      "statement": "共享几何体、实例变换与包围球更新，局部覆盖记录是教学设计。",
+      "source_ids": [
+        "instances"
+      ]
+    },
+    {
+      "id": "touch-sound",
+      "section": "5 声音、表情和碎屑各跟哪个时刻",
+      "statement": "缓冲音源的单次启动和上下文时间基准。",
+      "source_ids": [
+        "audio"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "pointer",
+      "source_class": "official_document",
+      "title": "Pointer Events Level 3",
+      "publisher": "W3C",
+      "retrieved_at": "2026-12-16",
+      "license": "W3C Document License",
+      "url": "https://www.w3.org/TR/2026/REC-pointerevents3-20260630/",
+      "last_updated": "2026-06-30",
+      "applies_to": "§4、§8–10 的压力值、取消、捕获及合并事件语义。实现需检查可用性。"
+    },
+    {
+      "id": "audio",
+      "source_class": "official_document",
+      "title": "Web Audio API",
+      "publisher": "W3C",
+      "retrieved_at": "2026-12-16",
+      "license": "W3C Document License",
+      "url": "https://www.w3.org/TR/2021/REC-webaudio-20210617/",
+      "last_updated": "2021-06-17",
+      "applies_to": "§1.7、§1.9 的音频时钟调度与缓冲音源，不涉及设备输出延迟。"
+    },
+    {
+      "id": "spring",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/physics/spring_simulation.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-16",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/physics/spring_simulation.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/physics/spring_simulation.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/physics/spring_simulation.dart",
+      "raw_encoding": "identity",
+      "sha256": "b1314b994ca1b62fbf569308804345bf4390444a07667e85da0f54595edc9af2",
+      "assertions": [
+        "damping / (2.0 * math.sqrt(mass * stiffness))",
+        "_SpringSolution(spring, start - end, velocity)",
+        "spring.damping * spring.damping - 4 * spring.mass * spring.stiffness",
+        "nearZero(_solution.x(time), tolerance.distance)",
+        "nearZero(_solution.dx(time), tolerance.velocity)"
+      ]
+    },
+    {
+      "id": "height",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/webgl_gpgpu_water.html",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-16",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/webgl_gpgpu_water.html",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/webgl_gpgpu_water.html",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/webgl_gpgpu_water.html",
+      "raw_encoding": "identity",
+      "sha256": "50f6486b22b33d02b75c38a79da1d849e90f770cf1d4220dd9d4edb03311ec62",
+      "assertions": [
+        "newHeight -= ( cos( mousePhase ) + 1.0 ) * deep;",
+        "vec3 objectNormal = vec3(",
+        "uv + vec2( - cellSize.x, 0 )",
+        "vec3 transformed = vec3( position.x, position.y, heightValue );"
+      ]
+    },
+    {
+      "id": "mesh",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/objects/Mesh.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-16",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/objects/Mesh.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/Mesh.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/Mesh.js",
+      "raw_encoding": "identity",
+      "sha256": "788f329f2b158d3de4468a1b1f28dc2bd836c7a1ffb57677d6cf446faae03336",
+      "assertions": [
+        "raycast( raycaster, intersects )",
+        "object.getVertexPosition( a, _vA );",
+        "target.fromBufferAttribute( position, index );",
+        "const morphInfluences = this.morphTargetInfluences;"
+      ]
+    },
+    {
+      "id": "instances",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/objects/InstancedMesh.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-16",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/objects/InstancedMesh.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/InstancedMesh.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/InstancedMesh.js",
+      "raw_encoding": "identity",
+      "sha256": "f0dfa4a7d1738d5bdc282a8103dcbd051deb0c002277c11da3fb69e4e3b295a3",
+      "assertions": [
+        "this.instanceMatrix = new InstancedBufferAttribute",
+        "setMatrixAt( index, matrix )",
+        "this.boundingSphere.union( _sphere );"
+      ]
+    }
+  ]
+}
