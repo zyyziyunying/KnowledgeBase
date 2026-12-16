@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宝珠换光实验 · 游戏研发</title>
+<style>
+  :root { color-scheme: light dark; --paper:#f4f6fa; --card:white; --ink:#172442; --sub:#465675; --accent:#454ba6; --line:#d6daea }
+  @media(prefers-color-scheme:dark) {
+    :root { --paper:#111526; --card:#1c2235; --ink:#f0f3ff; --sub:#c2cae4; --accent:#b1b6ff; --line:#39445d }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+  main { max-width:820px; margin:auto; padding:clamp(14px,4vw,36px) }
+  h1 { margin:0; font-size:clamp(24px,4vw,32px) }
+  p { margin:6px 0 16px; color:var(--sub) }
+  .lab { padding:clamp(12px,3vw,24px); border:1px solid var(--line); border-radius:18px; background:var(--card) }
+  .pair, .controls { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  figure { text-align:center; margin:0 }
+  canvas { display:block; width:100%; max-width:310px; height:auto; margin:auto }
+  small { display:block; color:var(--sub); font-size:14px }
+  .controls { border-top:1px solid var(--line); margin-top:20px; padding:16px 0 6px; column-gap:30px }
+  label { display:flex; align-items:center; gap:8px; min-height:30px }
+  output { margin-left:auto; color:var(--accent); font-variant-numeric:tabular-nums }
+  input { accent-color:var(--accent); margin:0 }
+  input[type=range] { width:100%; min-height:36px }
+  input[type=checkbox] { width:18px; height:18px }
+  .actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+  button { font:inherit; background:var(--paper); color:var(--ink); border:1px solid var(--line); padding:8px 16px; border-radius:10px; cursor:pointer }
+  button:hover { border-color:var(--accent) }
+  #note { margin:16px 0 0; border-left:3px solid var(--accent); padding-left:12px }
+  footer { color:var(--sub); font-size:14px; margin-top:16px }
+  @media(max-width:540px) { .controls { grid-template-columns:1fr; row-gap:4px } .pair { gap:6px } }
+</style>
+</head>
+<body>
+<main>
+  <h1>宝珠换光实验</h1>
+  <p>把灯移到右边，再打开“底色残留高光”。哪些亮斑会跟着灯走？</p>
+  <div class="lab">
+    <div class="pair">
+      <figure>
+        <canvas id="photo" width="480" height="440" role="img" aria-label="拍摄时宝珠的高光固定在左上方"></canvas>
+        <figcaption>固定参考图<small>左 50° · 粗糙度 0.28</small></figcaption>
+      </figure>
+      <figure>
+        <canvas id="live" width="480" height="440" role="img" aria-label="按当前灯位和粗糙度重新着色的宝珠"></canvas>
+        <figcaption>重新打光<small id="current"></small></figcaption>
+      </figure>
+    </div>
+    <div class="controls">
+      <div>
+        <label for="angle">灯光方位 <output for="angle" id="az"></output></label>
+        <input type="range" id="angle" min="-80" max="80" value="-50">
+      </div>
+      <div>
+        <label for="rough">表面粗糙度 <output for="rough" id="rv"></output></label>
+        <input type="range" id="rough" min="0.12" max="0.9" step="0.01" value="0.28">
+      </div>
+    </div>
+    <div class="actions">
+      <label><input type="checkbox" id="baked">底色残留高光</label>
+      <button id="reset" type="button">恢复拍摄条件</button>
+    </div>
+    <p id="note" aria-live="polite"></p>
+  </div>
+  <footer>固定相机和球体，金线仅改变底色。两幅图都由本地程序计算，使用简化的微表面反射模型，未运行 AI 模型。</footer>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const angle = byId("angle"), rough = byId("rough"), baked = byId("baked");
+const photo = byId("photo").getContext("2d"), live = byId("live").getContext("2d");
+const {width, height} = photo.canvas;
+const image = photo.createImageData(width, height);
+const {sin, cos, sqrt, abs, pow, max, min, PI} = Math;
+const captureAngle = -50, captureRoughness = 0.28;
+
+// 视线沿 +Z，灯的仰角固定在 30°。半程向量用于计算镜面项。
+function lighting(degrees, q) {
+  const phi = degrees * PI / 180;
+  const lx = sin(phi) * sqrt(0.75), ly = 0.5, lz = cos(phi) * sqrt(0.75);
+  const norm = 1 / sqrt(2 + 2 * lz);
+  const hx = lx * norm, hy = ly * norm, hz = (1 + lz) * norm;
+  const a2 = pow(q, 4) + 0.0014, k = (q + 1) ** 2 / 8, F = 0.04 + 0.96 * pow(1 - hz, 5);
+  return (x, y, z) => {
+    const nl = max(0, x * lx + y * ly + z * lz);
+    const nh = max(0, x * hx + y * hy + z * hz);
+    const b = nh * nh * (a2 - 1) + 1;
+    const spec = F * a2 * nl / (4 * b * b * (z * (1 - k) + k) * (nl * (1 - k) + k));
+    return {diffuse: 0.125 + 0.064 * y + nl * 0.96, spec};
+  };
+}
+
+// 缓存每个可见点的法线、底色和参考灯位产生的亮斑，换灯时只重算光照。
+const points = [];
+const reference = lighting(captureAngle, captureRoughness);
+const radius = 207;
+for (let j = 0; j < height; j++) {
+  for (let i = 0; i < width; i++) {
+    const x = (i + 0.5 - width / 2) / radius, y = (height / 2 - j - 0.5) / radius;
+    const z2 = 1 - x * x - y * y;
+    if (z2 <= 0) continue;
+    const z = sqrt(z2), u = Math.atan2(x, z), v = Math.asin(y);
+    const f = 7*v + 3*u + 1.6*sin(4*u - 2*v) + 0.52*sin(11*u + 7*v) + 0.16*sin(22*v - 17*u);
+    const vein = pow(0.5 + 0.5*cos(2*f + 0.32*sin(27*u + 18*v)), 13);
+    const pat = 0.5 + 0.24*sin(f) + 0.17*cos(2*f) + 0.09*sin(3*f + 0.22*cos(50*v));
+    const t = v + 0.21*x - 0.14*z;
+    const line = abs(abs(t) - 0.083) < 0.012 || (abs(t) < 0.052 && abs(sin(22*u) + t*21) < 0.18);
+    const color = line ? [0.87, 0.61, 0.26] : [0.018+0.074*pat+0.21*vein, 0.052+0.26*pat+0.29*vein, 0.24+0.38*pat+0.23*vein];
+    const offset = 4 * (j * width + i);
+    const stain = min(1, reference(x,y,z).spec * 1.25);
+    points.push({offset, x, y, z, color, stain, rim: pow(1-z,4) * (0.22 + 0.13*y)});
+    image.data[offset + 3] = 255 * min(1, z2 * radius * 0.5);
+  }
+}
+const curve = Uint8ClampedArray.from({length:8193}, (_,i) => 255 * pow(i / (i + 1010), 1/2.2));
+function draw(ctx, degrees, q, keepSpot) {
+  const light = lighting(degrees, q);
+  for (const p of points) {
+    const {diffuse, spec} = light(p.x, p.y, p.z);
+    for (let c = 0; c < 3; c++) {
+      const base = keepSpot ? p.color[c] * (1 - p.stain) + p.stain : p.color[c];
+      const value = base * diffuse * 1220 + (spec + p.rim) * 1250;
+      image.data[p.offset + c] = curve[min(8192, Math.floor(value))];
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
+function update() {
+  const a = angle.valueAsNumber, q = rough.valueAsNumber;
+  const direction = a === 0 ? "正前方" : (a < 0 ? "左 " : "右 ") + abs(a) + "°";
+  byId("az").value = direction;
+  angle.setAttribute("aria-valuetext", direction);
+  byId("rv").value = q.toFixed(2);
+  byId("current").textContent = direction + " · 粗糙度 " + q.toFixed(2);
+  let message = "观察右图中高光相对金线的位置，再增大粗糙度，看高光如何变宽、变淡。";
+  if (baked.checked) {
+    message = "原灯位的亮斑混进了底色。把灯左右移动，左上方的浅斑会留在原处，亮度仍会受新灯位影响。";
+  } else if (a === captureAngle && q === captureRoughness) {
+    message = "两侧使用相同的灯位和粗糙度。将灯移到右侧 50°，观察哪一侧的高光发生了变化。";
+  }
+  if (byId("note").textContent !== message) byId("note").textContent = message;
+  draw(live, a, q, baked.checked);
+}
+function reset() {
+  angle.value = captureAngle;
+  rough.value = captureRoughness;
+  baked.checked = false;
+  update();
+}
+for (const input of [angle, rough, baked]) input.addEventListener("input", update);
+byId("reset").addEventListener("click", reset);
+draw(photo, captureAngle, captureRoughness, false);
+reset();
+</script>
+</body>
+</html>

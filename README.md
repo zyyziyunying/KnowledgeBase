@@ -11,7 +11,7 @@
 | Flutter | Framework 组件模型、Engine 跨层模型、原生视图集成、Scene 渲染与交互 | [Flutter](knowledge/flutter/README.md) |
 | AI | 基础概念、模型学习机制与大模型入门 | [AI](knowledge/ai/README.md) |
 | 产品 | 用户价值、增长留存与商业化基础 | [产品](knowledge/product/README.md) |
-| 游戏 | 游戏设计与实现、操作手感与交互反馈 | [游戏](knowledge/game/README.md) |
+| 游戏 | 操作手感与交互反馈、AI 辅助的游戏研发与自动化 | [游戏](knowledge/game/README.md) |
 
 新增领域时，在 `knowledge/<domain>/` 下建立自己的索引，并在这里增加一个入口。不要把不同领域的内容堆进同一份总文档。
 

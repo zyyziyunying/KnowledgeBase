@@ -1,0 +1,298 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.ai-game-development.overview",
+  "topic_document": "../../../../knowledge/game/ai-game-development/AI原生游戏研发与自动化.md",
+  "verified_at": "2026-12-16",
+  "baseline_note": "固定 glTF 规范、Hunyuan3D 2.1、RTXNS、Holodeck 和 gym-pcgrl 仓库文件。论文按作者发布版本或出版页登记为一手文档，数据按所引版本人工核读，联网检查仅验证文档可访问性。教学实验、验收建议和研究顺序不属于论文测量结果。",
+  "claims": [
+    {
+      "id": "surface",
+      "section": "1 一张图能告诉我们多少材质信息",
+      "statement": "纹理生成与单图估计的输入、输出及条件扩散实例。",
+      "source_ids": [
+        "texture",
+        "estimate",
+        "matfusion"
+      ]
+    },
+    {
+      "id": "channels",
+      "section": "1 一张图能告诉我们多少材质信息",
+      "statement": "glTF 2.0 金属度与粗糙度工作流的通道约定和颜色编码。",
+      "source_ids": [
+        "gltf"
+      ]
+    },
+    {
+      "id": "unwrap",
+      "section": "2 纹理怎样贴回三维表面",
+      "statement": "网格纹理坐标、混元的展开调用及学习接缝和参数化的研究实例。",
+      "source_ids": [
+        "gltf",
+        "uv",
+        "paint",
+        "artuv"
+      ]
+    },
+    {
+      "id": "neural",
+      "section": "3 玩家移动灯光时，哪些计算会重做",
+      "statement": "着色器推理、神经外观表示与已发布游戏的重建案例。",
+      "source_ids": [
+        "rtxns",
+        "appearance",
+        "dlss"
+      ]
+    },
+    {
+      "id": "production",
+      "section": "4 怎样把一次生成变成可复查的资产生产流程",
+      "statement": "贴图管线中几何准备、多视图生成、回投和缺失区域处理的调用位置。",
+      "source_ids": [
+        "paint",
+        "uv"
+      ]
+    },
+    {
+      "id": "layout",
+      "section": "5 谁来决定物体摆在哪里",
+      "statement": "空间约束的解析与求解，以及固定物件后不同布局法的人评口径。",
+      "source_ids": [
+        "floor",
+        "holodeck"
+      ]
+    },
+    {
+      "id": "playability",
+      "section": "6 怎样知道玩家能拿到宝珠并打开门",
+      "statement": "有限搜索、解长度阈值与论文可解比例的不同统计口径。",
+      "source_ids": [
+        "solver",
+        "pcgrl"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "gltf",
+      "source_class": "official_source",
+      "title": "KhronosGroup/glTF / specification/2.0/Specification.adoc",
+      "publisher": "KhronosGroup",
+      "retrieved_at": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "repository_url": "https://github.com/KhronosGroup/glTF",
+      "revision": "5fee79829eb718a9a62c5913de82ef0b02f81f05",
+      "path": "specification/2.0/Specification.adoc",
+      "web_url": "https://github.com/KhronosGroup/glTF/blob/5fee79829eb718a9a62c5913de82ef0b02f81f05/specification/2.0/Specification.adoc",
+      "raw_url": "https://raw.githubusercontent.com/KhronosGroup/glTF/5fee79829eb718a9a62c5913de82ef0b02f81f05/specification/2.0/Specification.adoc",
+      "raw_encoding": "identity",
+      "sha256": "f0337220fb50db9bc520f12fe0bd6052c2ff718010edf4721bdabadfec44653e",
+      "assertions": [
+        "`TEXCOORD_` string",
+        "`baseColorTexture` property",
+        "decoded from sRGB",
+        "Its green channel contains roughness values, and its blue channel contains metalness values.",
+        "This texture **MUST** be encoded with the linear transfer function."
+      ]
+    },
+    {
+      "id": "paint",
+      "source_class": "official_source",
+      "title": "Tencent-Hunyuan/Hunyuan3D-2.1 / hy3dpaint/textureGenPipeline.py",
+      "publisher": "Tencent-Hunyuan",
+      "retrieved_at": "2026-12-16",
+      "license": "根目录 Tencent Hunyuan 3D 2.1 Community License Agreement，文件头另有 Non-Commercial 字样，使用前需核实适用条款",
+      "repository_url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+      "revision": "82920d643c0dc2f7bfd7255f45f62d386edfe60c",
+      "path": "hy3dpaint/textureGenPipeline.py",
+      "web_url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/82920d643c0dc2f7bfd7255f45f62d386edfe60c/hy3dpaint/textureGenPipeline.py",
+      "raw_url": "https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/82920d643c0dc2f7bfd7255f45f62d386edfe60c/hy3dpaint/textureGenPipeline.py",
+      "raw_encoding": "identity",
+      "sha256": "b940f03354fee976229f8acf2007517ab4ca6e6029e69072fb3bcbe0490622e8",
+      "assertions": [
+        "mesh = mesh_uv_wrap(mesh)",
+        "normal_maps = self.view_processor.render_normal_multiview(",
+        "position_maps = self.view_processor.render_position_multiview(",
+        "multiviews_pbr = self.models[\"multiview_model\"](",
+        "multiviews_pbr[\"albedo\"]",
+        "multiviews_pbr[\"mr\"]",
+        "texture, mask = self.view_processor.bake_from_multiview(",
+        "texture_mr = self.view_processor.texture_inpaint(texture_mr, mask_mr_np)",
+        "self.render.save_mesh(output_mesh_path, downsample=True)"
+      ]
+    },
+    {
+      "id": "uv",
+      "source_class": "official_source",
+      "title": "Tencent-Hunyuan/Hunyuan3D-2.1 / hy3dpaint/utils/uvwrap_utils.py",
+      "publisher": "Tencent-Hunyuan",
+      "retrieved_at": "2026-12-16",
+      "license": "根目录 Tencent Hunyuan 3D 2.1 Community License Agreement，文件头另有 Non-Commercial 字样，使用前需核实适用条款",
+      "repository_url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+      "revision": "82920d643c0dc2f7bfd7255f45f62d386edfe60c",
+      "path": "hy3dpaint/utils/uvwrap_utils.py",
+      "web_url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/82920d643c0dc2f7bfd7255f45f62d386edfe60c/hy3dpaint/utils/uvwrap_utils.py",
+      "raw_url": "https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/82920d643c0dc2f7bfd7255f45f62d386edfe60c/hy3dpaint/utils/uvwrap_utils.py",
+      "raw_encoding": "identity",
+      "sha256": "52936fbcc1719c6a6b2e424d9177ac19e106489b4c958c23605ab7f44bcd233b",
+      "assertions": [
+        "def mesh_uv_wrap(mesh):",
+        "vmapping, indices, uvs = xatlas.parametrize(mesh.vertices, mesh.faces)"
+      ]
+    },
+    {
+      "id": "rtxns",
+      "source_class": "official_source",
+      "title": "NVIDIA-RTX/RTXNS / README.md",
+      "publisher": "NVIDIA-RTX",
+      "retrieved_at": "2026-12-16",
+      "license": "NVIDIA RTX SDKs LICENSE",
+      "repository_url": "https://github.com/NVIDIA-RTX/RTXNS",
+      "revision": "cf17371cd6bf5bfa90f825f95549489ad4e3d141",
+      "path": "README.md",
+      "web_url": "https://github.com/NVIDIA-RTX/RTXNS/blob/cf17371cd6bf5bfa90f825f95549489ad4e3d141/README.md",
+      "raw_url": "https://raw.githubusercontent.com/NVIDIA-RTX/RTXNS/cf17371cd6bf5bfa90f825f95549489ad4e3d141/README.md",
+      "raw_encoding": "identity",
+      "sha256": "525961430287724bc1e6ceb2738c3fd0641f6a4e13c4a1e1e9799fd53fd9ebbe",
+      "assertions": [
+        "inference alongside conventional graphics rendering",
+        "Vulkan Cooperative Vector extension",
+        "training a neural network to represent a shader or texture"
+      ]
+    },
+    {
+      "id": "floor",
+      "source_class": "official_source",
+      "title": "allenai/Holodeck / ai2holodeck/generation/floor_objects.py",
+      "publisher": "allenai",
+      "retrieved_at": "2026-12-16",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/allenai/Holodeck",
+      "revision": "362b8ed948b867b69a72f1f9491f4caa88419bfc",
+      "path": "ai2holodeck/generation/floor_objects.py",
+      "web_url": "https://github.com/allenai/Holodeck/blob/362b8ed948b867b69a72f1f9491f4caa88419bfc/ai2holodeck/generation/floor_objects.py",
+      "raw_url": "https://raw.githubusercontent.com/allenai/Holodeck/362b8ed948b867b69a72f1f9491f4caa88419bfc/ai2holodeck/generation/floor_objects.py",
+      "raw_encoding": "identity",
+      "sha256": "1fd62f7fdabef3987c6eae6115a7cbc6073e9d34e456a86edd3225270dc8da86",
+      "assertions": [
+        "constraint_plan = self.llm(constraint_prompt)",
+        "constraints = self.parse_constraints(constraint_plan, object_names)",
+        "solver = DFS_Solver_Floor(",
+        "solution = solver.get_solution("
+      ]
+    },
+    {
+      "id": "solver",
+      "source_class": "official_source",
+      "title": "amidos2006/gym-pcgrl / gym_pcgrl/envs/probs/sokoban_prob.py",
+      "publisher": "amidos2006",
+      "retrieved_at": "2026-12-16",
+      "license": "MIT",
+      "repository_url": "https://github.com/amidos2006/gym-pcgrl",
+      "revision": "0385b2e7c20ad6726f9855eb83d033f08c6bac02",
+      "path": "gym_pcgrl/envs/probs/sokoban_prob.py",
+      "web_url": "https://github.com/amidos2006/gym-pcgrl/blob/0385b2e7c20ad6726f9855eb83d033f08c6bac02/gym_pcgrl/envs/probs/sokoban_prob.py",
+      "raw_url": "https://raw.githubusercontent.com/amidos2006/gym-pcgrl/0385b2e7c20ad6726f9855eb83d033f08c6bac02/gym_pcgrl/envs/probs/sokoban_prob.py",
+      "raw_encoding": "identity",
+      "sha256": "1ec0db030efb0e8411f4cb381883f73ec58efccc7d9f4582c888c25feb93dc6b",
+      "assertions": [
+        "self._target_solution = 18",
+        "kwargs.get('min_solution', self._target_solution)",
+        "bfsAgent.getSolution(state, self._solver_power)",
+        "aStarAgent.getSolution(state, 1, self._solver_power)",
+        "return len(new_stats[\"solution\"]) >= self._target_solution"
+      ]
+    },
+    {
+      "id": "texture",
+      "source_class": "official_document",
+      "title": "Generative Workflows",
+      "publisher": "Adobe",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://experienceleague.adobe.com/en/docs/substance-3d-sampler/using/features-and-workflows/generative-workflows",
+      "last_updated": "2026-04-07",
+      "applies_to": "Substance 3D Sampler 文本生成纹理和后续转换入口，功能状态以所引页面为限。"
+    },
+    {
+      "id": "estimate",
+      "source_class": "official_document",
+      "title": "Image To Material",
+      "publisher": "Adobe",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://experienceleague.adobe.com/en/docs/substance-3d-sampler/using/filters/tools/image-to-material",
+      "last_updated": "2026-04-07",
+      "applies_to": "Sampler 的 AI Powered 和 B2M 两条处理路径及其通道说明。"
+    },
+    {
+      "id": "matfusion",
+      "source_class": "official_document",
+      "title": "MatFusion: A Generative Diffusion Model for SVBRDF Capture",
+      "publisher": "MatFusion 作者，arXiv v1",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://arxiv.org/abs/2406.06539v1",
+      "last_updated": "2024-04-24",
+      "applies_to": "作者提交的 v1 日期。条件扩散在不同拍摄条件下估计材质的研究设计。"
+    },
+    {
+      "id": "artuv",
+      "source_class": "official_document",
+      "title": "ArtUV: Artist-style UV Unwrapping",
+      "publisher": "ArtUV 作者，arXiv v1",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://arxiv.org/abs/2509.20710v1",
+      "last_updated": "2025-09-25",
+      "applies_to": "v1 摘要的接缝预测与参数化分工，不代表混元使用此方法。"
+    },
+    {
+      "id": "appearance",
+      "source_class": "official_document",
+      "title": "Real-Time Neural Appearance Models",
+      "publisher": "NVIDIA Research / ACM Transactions on Graphics",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://research.nvidia.com/publication/_real-time-neural-appearance-models",
+      "last_updated": "2024-06-23",
+      "applies_to": "DOI 10.1145/3659577 在线发表日期。研究原型的特征纹理、神经解码和材质表示。"
+    },
+    {
+      "id": "holodeck",
+      "source_class": "official_document",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments",
+      "publisher": "Yang 等，arXiv v1",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://arxiv.org/html/2312.09067v1",
+      "last_updated": "2023-12-14",
+      "applies_to": "作者提交的 v1，§3 和 §4.3 表 1。保留原表行名和数值，评估限于该室内布局任务。"
+    },
+    {
+      "id": "pcgrl",
+      "source_class": "official_document",
+      "title": "PCGRL: Procedural Content Generation via Reinforcement Learning",
+      "publisher": "Khalifa 等，AAAI / AIIDE",
+      "retrieved_at": "2026-12-16",
+      "license": "版权归原权利人，仅引用链接和书目信息",
+      "url": "https://cdn.aaai.org/ojs/7416/7416-52-10717-1-2-20200923.pdf",
+      "last_updated": "2020-10-01",
+      "applies_to": "DOI 10.1609/aiide.v16i1.7416。Sokoban 任务设置和 Results 的 Figure 4c 讨论，比例取自正文。"
+    },
+    {
+      "id": "dlss",
+      "source_class": "authoritative_blog",
+      "title": "Get Ready For Cyberpunk 2077: Phantom Liberty With NVIDIA DLSS 3.5 & Full Ray Tracing",
+      "publisher": "NVIDIA GeForce",
+      "retrieved_at": "2026-12-16",
+      "license": "© NVIDIA，仅引用链接和发布信息",
+      "url": "https://www.nvidia.com/en-eu/geforce/news/dlss-3-5-cyberpunk-2077-september-21-launch/",
+      "author": "Andrew Burnes",
+      "published_at": "2023-09-21",
+      "applies_to": "《赛博朋克 2077》2.0 的 Overdrive 模式与 DLSS 3.5 Ray Reconstruction。",
+      "credibility_note": "厂商发布记录仅用于确认该版本的集成案例，不采用宣传性能数字。"
+    }
+  ]
+}
