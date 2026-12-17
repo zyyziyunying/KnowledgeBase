@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一张长椅，七种画法 · 场景美术实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173731;--dim:#516961;--green:#176452;--line:#d6e1db;--mist:#edf4ef}
+body{margin:0;background:#f6f8f4;color:var(--ink);font:16px/1.55 system-ui,"PingFang SC",sans-serif}
+main{max-width:1350px;margin:auto;padding:clamp(18px,3.2vw,48px) clamp(14px,4vw,56px)}
+header,.row,button,.kicker,.title,.tools,summary{display:flex;align-items:center;gap:9px}
+header,.row,.tools{justify-content:space-between}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kicker{font-size:13px;font-weight:650;letter-spacing:.12em;color:var(--green)}
+h1{margin:6px 0 2px;font-size:clamp(26px,3vw,39px);letter-spacing:-.04em;line-height:1.35}
+p{margin:0;color:var(--dim)}
+header{align-items:flex-start;margin-bottom:21px}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;font-weight:550;justify-content:center;font-size:14px;padding:9px 15px;white-space:nowrap}
+button:hover{border-color:var(--green);background:#f0f7f3}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+:focus-visible{outline:3px solid #da862e;outline-offset:3px}
+#reset{margin-top:6px}
+.tools{margin-bottom:14px;flex-wrap:wrap}
+#presets,.group{display:flex;gap:6px}
+.hint,details,.control,.note{font-size:14px}
+.hint{display:flex;align-items:center;gap:6px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+figure,.control{border-radius:18px;background:white;border:1px solid var(--line);margin:0;overflow:hidden}
+.title{padding:14px 17px;font-size:18px;font-weight:650}
+.title b{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font:700 14px system-ui;background:#ffefd5;color:#8d4b11}
+#views{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#views figure:nth-child(4){border-color:#258da1}
+#views figure:nth-child(4) b{color:#096276;background:#d6f4f6}
+#views figure:nth-child(2){border-color:#9d89c8}
+figure:nth-child(2) b,.layers b{color:#68479a;background:#eee6ff}
+figure:nth-child(3) b{color:#305e96;background:#e4efff}
+figure:nth-child(5) b{color:#176452;background:#dbf2e4}
+#views figure:nth-child(6){border-color:#d69250}
+figure:nth-child(6) b{color:#8a4417;background:#ffe1c6}
+#views figure:nth-child(7){border-color:#c17591}
+figure:nth-child(7) b{color:#913256;background:#ffe1eb}
+canvas{display:block;width:100%;height:auto;user-select:none;
+ background:linear-gradient(#bce0e5,#e6f5ed 61%,#d1eae0)}
+#views canvas{cursor:grab;touch-action:pan-y}
+#views canvas:active{cursor:grabbing}
+.crop{overflow:hidden}
+.zoom canvas{transform:scale(1.85);transform-origin:50% 55%}
+.zoom.seated canvas{transform-origin:78% 37%}
+.zoom.lit canvas{transform-origin:50% 74%}
+.actions{display:flex;align-items:center;gap:16px}
+figcaption{padding:14px 17px 16px;font-size:14px;color:var(--dim)}
+figcaption strong{color:var(--ink);display:block;font-size:15px;margin-bottom:3px}
+.control{padding:19px 22px;margin:17px 0 14px;gap:0}
+.control>div{padding:0 7%;border-left:1px solid var(--line)}
+.control>div:first-child{padding-left:0;border:none}
+.control>div:last-child{padding-right:0}
+.row{font-weight:600;font-size:15px}
+label,.label{display:flex;align-items:center;gap:7px}
+output{color:var(--green);font-variant-numeric:tabular-nums;font-size:14px}
+input{width:100%;height:34px;margin:7px 0 0;accent-color:var(--green);cursor:pointer}
+.group{margin-top:9px}
+.group button{padding:6px 1px;flex:1}
+.note{display:flex;align-items:baseline;gap:14px;padding:13px 18px;background:#e5f0e8;border-radius:12px;color:#244f40}
+.note strong{white-space:nowrap}
+details{color:var(--dim);margin:16px 4px}
+summary{cursor:pointer;font-weight:600;width:fit-content}
+summary:before{content:"＋"}
+details[open] summary:before{content:"－"}
+details p{margin:8px 0}
+.layers{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:14px;margin-top:12px;padding:8px 16px;border-radius:12px;background:#f0ecfa;color:#533780}
+.layers b{display:flex;align-items:center;gap:6px;background:transparent}
+.layers input{width:17px;height:17px;margin:0;accent-color:#68479a}
+.layers label{cursor:pointer;min-height:30px}
+.layers button{margin-left:auto;border:0;color:inherit;padding:5px 10px}
+.layers button[aria-pressed=true]{background:#68479a;color:white}
+#parts:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;margin-top:10px;font-size:13px}
+#parts canvas{background:repeating-conic-gradient(#e0e7e3 0 25%,#f1f6f4 0 50%) 0/20px 20px;border-radius:10px}
+#parts p{grid-column:1/-1}
+@media(max-width:900px){
+ #views{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #views .title{padding:5px 10px}
+ #views figcaption{padding:6px 9px;font-size:12px}
+ #views strong{display:none}
+ .layers{gap:4px 14px;padding:6px 10px}
+
+ .grid{gap:8px}.control{gap:14px;padding:14px}.control>div{padding:0;border:none}
+ .title,figcaption{padding:10px}.hint{display:none}.title{font-size:16px}
+}
+@media(min-width:701px) and (max-height:850px){
+ main{padding-top:16px;max-width:clamp(920px,178vh,1350px)}
+ h1{font-size:29px;margin:2px 0}
+ header,.tools{margin-bottom:10px}
+ .title{padding:8px 13px}
+ figcaption{padding:8px 13px 10px}
+ .control{margin:10px 0;padding:12px 17px}
+}
+@media(min-width:701px) and (max-height:730px){
+ .kicker,figcaption strong{display:none}
+ header p{font-size:14px}
+ .control{padding:9px 15px}
+}
+@media(max-width:700px){
+ main{padding:18px 12px}
+ .actions{position:absolute;right:101px;top:14px}
+ .actions button{padding:5px 9px;font-size:13px}
+ .actions svg{display:none}
+ .kicker{font-size:12px;letter-spacing:0}
+ @media(max-width:350px){.kicker svg{display:none}}header{position:relative;display:block;margin-bottom:13px}
+ #reset{position:absolute;top:-10px;right:0;padding:5px 10px;font-size:13px}
+ h1{margin-top:14px}header p{font-size:14px}
+ #presets{width:100%}#presets button{flex:1;padding:8px 2px;gap:4px;font-size:13px}
+ .tools{margin-bottom:8px}.grid{gap:5px}.title{padding:8px 0;justify-content:center;font-size:14px}
+ .title b{width:19px;height:19px;font-size:12px}
+ .layers{font-size:13px;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px}
+ .layers b{grid-column:1/3}
+ .layers button{grid-row:1;grid-column:3;justify-self:end;font-size:13px}
+
+ .layers label{gap:4px;justify-content:center}
+ .layers input{height:15px;width:15px}
+ #parts:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{border-radius:11px}
+ figcaption{padding:7px;font-size:12px;line-height:1.5}figcaption strong{display:none}
+ .control{grid-template-columns:1fr 1fr;gap:10px 15px;margin:10px 0;padding:13px}
+ .control>div:nth-child(2){grid-row:2;grid-column:1/-1;display:flex;gap:10px;align-items:center}
+ .group{margin:0;flex:1}.row,.group button,output{font-size:13px}.group button{min-height:36px}
+ .note{display:block;padding:10px 12px}.note strong{display:block}
+ .row svg{display:none}input{margin-top:2px}
+}
+@media(max-width:380px){#presets svg{display:none}.row{gap:2px}output{font-size:12px}.title{font-size:13px}}
+.proxy{background:#e0f3f6;color:#115865;margin-top:8px}
+.proxy b,.proxy input{color:inherit;accent-color:#09687b}
+.proxy button[aria-pressed=true]{background:#09687b}
+.proxy button+button{margin-left:0}
+.proxy span{font-size:13px}
+#views.pair{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;margin:auto}
+#views.pair figure:nth-child(-n+3),#views.pair+.layers{display:none}
+#legend{margin:8px 0 0;color:#115865;font-size:14px}
+@media(min-width:901px){
+ #views .title{padding:10px 11px;font-size:clamp(15px,1.35vw,18px)}
+ #views figcaption{padding:9px 11px}
+ #views strong{font-size:14px}
+ .layers{gap:6px 16px}
+}
+@media(max-width:900px){
+ #views:not(.pair){grid-template-columns:repeat(6,minmax(0,1fr))}
+ #views:not(.pair) figure{grid-column:span 2}
+ #views:not(.pair) figure:nth-child(n+4){grid-column:span 2}
+ .proxy span{display:none}
+}
+@media(max-width:700px){
+ #views{gap:5px}
+ #views .title{font-size:13px;padding:6px 1px;gap:4px}
+ #views:not(.pair) figure:nth-child(-n+3) figcaption{display:none}
+ .proxy b{grid-column:1}
+ .proxy button{grid-column:2;grid-row:1;padding:5px 6px}
+ .proxy button+button{grid-column:3}
+ .layers{margin-top:7px}
+}
+#views[data-pair="de"] figure:nth-child(n+6),#views[data-pair="df"] figure:nth-child(5),
+#views[data-pair="df"] figure:nth-child(7),#views[data-pair="fg"] figure:nth-child(4),
+#views[data-pair="fg"] figure:nth-child(5),#views[data-pair="de"]~.mixbar,
+#views[data-pair="df"]~.mixbar,
+#views[data-pair="de"]~.angles{display:none}
+.angles{background:#fff0dd;color:#834316;margin-top:8px;gap:8px 14px}
+.angles b{color:inherit}
+.angles button{margin:0;padding:5px 11px}
+.angles button[aria-pressed=true]{background:#924c1d}
+.angles .group{margin:0;gap:4px}
+.angles .group button{padding:5px 10px}
+#frameStatus{font-variant-numeric:tabular-nums}
+#df{margin-left:auto}
+@media(min-width:901px) and (max-width:1100px){
+ #views:not(.pair) .title{font-size:14px;gap:4px;padding:8px 5px}
+ #views:not(.pair) figcaption{font-size:13px;padding:7px}
+ #views:not(.pair) strong{display:none}
+}
+@media(max-width:900px){
+ .angles{gap:6px 10px}
+ #frameStatus{order:5;width:100%}
+}
+@media(max-width:700px){
+ .angles{display:flex;gap:4px 7px}
+ .angles b{order:0}
+ .angles button,.angles .group button{padding:4px 7px;font-size:12px;min-height:29px}
+ #frameStatus{font-size:12px}
+ #views:not(.pair) figcaption{display:none}
+ #views:not(.pair) .title{font-size:12px;gap:2px}
+ #views:not(.pair) .title b{font-size:10px;width:15px;height:17px}
+ .proxy b{font-size:12px}
+}
+@media(max-width:380px){
+ #df{margin-left:0}
+ .angles .group{flex:1}
+}
+@media(max-width:1050px){
+ #frameStatus{order:5;width:100%}
+}
+@media(max-width:700px){
+ .angles .group:nth-child(3){order:4}
+ .angles .group button{padding:4px 6px}
+ .angles .group:nth-child(2){flex:1}
+ #df{order:3;margin-left:auto}
+}
+.mixbar{color:#79284c;background:#f9e7ef;gap:8px 14px}
+.mixbar b{color:inherit}
+.mixbar button{margin:0}
+.mixbar button[aria-pressed=true]{background:#913256}
+.mixbar #fg{margin-left:auto}
+#blendStatus{font-variant-numeric:tabular-nums}
+@media(min-width:901px) and (max-width:1250px){
+ #views:not(.pair) .title{font-size:14px;padding:8px 4px;gap:4px;justify-content:center}
+ #views:not(.pair) .title b{width:19px;height:20px;font-size:12px}
+ #views:not(.pair) strong{display:none}
+ #views:not(.pair) figcaption{font-size:13px;padding:7px}
+}
+@media(max-width:900px){
+ #views:not(.pair) figure:nth-child(n+4){grid-column:span 3}
+ #views:not(.pair) figure:nth-child(-n+3) figcaption{display:none}
+}
+@media(max-width:700px){
+ .mixbar{display:flex;gap:5px}
+ .mixbar b{font-size:12px}
+ .mixbar button{padding:5px 8px;font-size:12px}
+ #blendStatus{order:4;flex:1 0 100%;font-size:12px}
+ .angles .group:nth-child(2){flex:1}
+ #views:not(.pair) figure:nth-child(n+4) .title{font-size:13px}
+}
+@media(max-width:390px){
+ .proxy b{font-size:11px}
+ .proxy button{padding:4px;font-size:12px}
+ .mixbar button{padding:5px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="chair" viewBox="0 0 24 24"><path d="M5 11V5h14v6M3 12v5h18v-5M6 17v3m12-3v3M3 14h18"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><path d="M5 8C-2 11 3 18 12 18c12 0 14-10 0-11m3-3-3 3 3 3"/><circle cx="12" cy="12" r="1"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div><div class="kicker"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>场景美术 · 交互实验</div>
+<h1>一张长椅，七种画法</h1>
+<p>七栏共用同一只小熊、同一盏灯和同一台相机。只有长椅的画法不同。</p></div>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>重置</button>
+</header>
+<div class="tools">
+<div id="presets" role="group" aria-label="对照场景">
+<button data-test="sun"><svg><use href="#sun"/></svg>光照换边</button>
+<button data-test="seat"><svg><use href="#chair"/></svg>坐到扶手旁</button>
+<button data-test="turn"><svg><use href="#orbit"/></svg>绕到背后</button>
+</div>
+<div class="actions">
+<div class="hint"><svg><use href="#orbit"/></svg>左右拖动，同步转动相机</div>
+<button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>放大细节</button>
+</div>
+</div>
+<div class="grid" id="views">
+<figure><div class="title"><b>A</b>单张精灵</div>
+<div class="crop"><canvas width="540" height="450" aria-label="一张固定视角成品图，整椅排序"></canvas></div>
+<figcaption><strong>固定成品图</strong><span></span></figcaption></figure>
+<figure><div class="title"><b>B</b>分层精灵</div>
+<div class="crop"><canvas width="540" height="450" aria-label="纯二维长椅，分层排序并混合预制椅影和明暗遮罩"></canvas></div>
+<figcaption><strong>前后层 + 椅影 + 明暗遮罩</strong><span></span></figcaption></figure>
+<figure><div class="title"><b>C</b>2.5D</div>
+<div class="crop"><canvas width="540" height="450" aria-label="基于单视角深度和法线的重投影"></canvas></div>
+<figcaption><strong>单层深度 + 法线</strong><span></span></figcaption></figure>
+<figure><div class="title"><b>D</b>精灵＋简模</div>
+<div class="crop"><canvas width="540" height="450" aria-label="固定精灵配合隐藏的三维盒子，计算动态椅影和角色遮挡"></canvas></div>
+<figcaption><strong>单张精灵 + 隐藏模型</strong><span></span></figcaption></figure>
+<figure><div class="title"><b>E</b>完整三维</div>
+<div class="crop"><canvas width="540" height="450" aria-label="从当前相机绘制完整网格"></canvas></div>
+<figcaption><strong>完整网格</strong><span></span></figcaption></figure>
+<figure><div class="title"><b>F</b>多向＋简模</div>
+<div class="crop"><canvas width="540" height="450" aria-label="最近方向的预渲染精灵配合与 D 相同的简化模型"></canvas></div>
+<figcaption><strong>最近方向选图</strong><span></span></figcaption></figure>
+<figure><div class="title"><b>G</b>相邻角混合</div>
+<div class="crop"><canvas width="540" height="450" aria-label="将相邻两个方向的预渲染精灵按角度混合，共用 F 的代理模型"></canvas></div>
+<figcaption><strong>双图交叉淡化</strong><span></span></figcaption></figure>
+</div>
+<div class="layers" role="group" aria-label="分层精灵选项">
+<b>只调整 B 栏</b>
+<label><input type="checkbox" id="split" checked>前后分层</label>
+<label><input type="checkbox" id="cast" checked>独立椅影</label>
+<label><input type="checkbox" id="relight" checked>明暗遮罩</label>
+<button id="inspect" aria-controls="parts" aria-pressed="false">拆看图层</button>
+</div>
+<div class="layers proxy" role="group" aria-label="精灵与简化模型选项">
+<b>D / F / G 简模</b>
+<label><input type="checkbox" id="proxyCast" checked>动态投影</label>
+<label><input type="checkbox" id="proxyDepth" checked>深度遮挡</label>
+<label><input type="checkbox" id="rails" checked>补上扶手</label>
+<span id="boxCount"></span>
+<button id="overlay" aria-pressed="false">叠看简模</button>
+<button id="pair" aria-pressed="false">只看 D / E</button>
+</div>
+<div class="layers angles" role="group" aria-label="多角度精灵选项">
+<b>F / G 方向数</b>
+<div class="group" role="group" aria-label="一圈预渲染的方向数">
+<button data-count="4">4</button><button data-count="8">8</button>
+<button data-count="16">16</button><button data-count="32">32</button>
+</div>
+<div class="group" role="group" aria-label="相机角度示例">
+<button data-angle="22">+22°</button><button data-angle="23">+23°</button><button data-angle="45">+45°</button>
+</div>
+<span id="frameStatus"></span>
+<button id="df" aria-pressed="false">只看 D / F</button>
+</div>
+<div class="layers mixbar" role="group" aria-label="相邻角度混合对照">
+<b>G 插值</b>
+<button id="play" aria-pressed="false">播放换图</button>
+<button id="midpoint">停在中点</button>
+<span id="blendStatus"></span>
+<button id="fg" aria-pressed="false">只看 F / G</button>
+</div>
+<p id="legend" hidden></p>
+<div class="control grid">
+<div><div class="row"><label for="light"><svg><use href="#sun"/></svg>灯光方位</label><output for="light" id="sunValue"></output></div>
+<input type="range" id="light" min="-90" max="90" value="-60" step="1"></div>
+<div><div class="row"><div class="label" id="bearLabel"><svg><use href="#chair"/></svg>小熊位置</div></div>
+<div class="group" id="pose" role="group" aria-labelledby="bearLabel">
+<button data-pose="back">椅后</button><button data-pose="seat">坐下</button><button data-pose="front">椅前</button><button data-pose="none">移开</button>
+</div></div>
+<div><div class="row"><label for="angle"><svg><use href="#orbit"/></svg>相机绕转</label><output for="angle" id="angleValue"></output></div>
+<input type="range" id="angle" min="-180" max="180" value="0" step="0.125"></div>
+</div>
+<div id="parts" hidden>
+<div><canvas width="540" height="450" aria-label="长椅后层"></canvas>后层 · 椅身</div>
+<div><canvas width="540" height="450" aria-label="长椅前层"></canvas>前层 · 近侧扶手</div>
+<div><canvas width="540" height="450" aria-label="地面阴影图"></canvas>独立椅影 · 地面俯视图</div>
+<div><canvas width="540" height="450" aria-label="椅身明暗遮罩"></canvas>明暗遮罩 · 白亮黑暗</div>
+<p id="recipe"></p>
+</div>
+<div class="note" role="status"><strong id="focus"></strong><span id="guide"></span></div>
+<details><summary>七栏分别保留了哪些数据？</summary>
+<p>A 在初始视角和左侧灯光下拍一张长椅，整张图始终朝向屏幕。地面另留一张固定的椅影。坐下时把整只小熊画在长椅前，试着找出遮挡错误。</p>
+<p>B 将近侧扶手和椅身分开。坐下时先画椅身，再画小熊，最后画扶手。地面椅影和椅身明暗遮罩各备左 60°、正前方、右 60° 三张图。拖动灯光时，按角度混合相邻两张，超出范围沿用最近一张。关闭任一光影开关，该项就固定在左 60°。三个开关都关掉，B 回到 A 的画法。</p>
+<p>这些图片在页面打开时从同一模型预先生成。交互时 B 只使用二维图层、地面贴图和灰度遮罩。它无法自动生成新视角，椅影也不会投到小熊身上。</p>
+<p>C 从同一视角为每个像素保留底色、法线和最近表面的深度。转动相机后，把这些点投回新画面并做深度比较。点稍微铺宽以减少采样缝隙，没有为新露出的面补图。缺失的表面也不能完整投影。</p>
+<p>D 显示 A 的成品图，用六个长方体代表座面、靠背和四条腿。「补上扶手」再加两根横梁和四根立柱。开启动态投影时，从灯光方向绘制简模，让草地和小熊接收它的影子。关闭后沿用 A 的固定椅影。精灵本身保留原先画好的光影。</p>
+<p>开启深度遮挡时，只有精灵与简模共同覆盖的像素才比较小熊与简模的深度。精灵透明处不会凭空挡住小熊。缺少简模的地方仍按整张精灵排序。「叠看简模」只为观察轮廓，颜色覆盖在最终画面上。</p>
+<p>E 保留木板、支架和铆钉的各面，每次按当前视角和灯位重新计算可见面和阴影。七栏中的小熊都用同一个三维模型。灯光方位以长椅正前方为零，相机角度以初始斜视图为零。</p>
+<p>F 在页面打开时按相同的俯角、灯位和中心点，预先拍好一圈 32 张长椅。切换方向数会等间隔抽取其中的图片。相机转动时直接选最近的一张，不平滑过渡。D 和 F 共用当前相机下的简模深度和投影，只有显示的图片不同。</p>
+<p>选「只看 D / F」，点「+45°」，打开「叠看简模」。再选 8 个方向，在 +22° 和 +23° 之间切换。注意换图时的跳动，以及两张图片之间的角度偏差。青色越多通常越贴合，但轮廓重合不保证深度正确。</p>
+<p>G 与 F 共用同一组预渲染图、角色、简模深度与投影。G 分别合成两张相邻方向图，再按相机角度对预乘透明度的颜色和透明度一起插值。每一帧只计算一次当前视角的背景与小熊。相邻两图里位置不同的椅脚会同时出现。</p>
+<p>点「只看 F / G」和「播放换图」，相机在 0° 与第一个相邻方向之间往返。点「停在中点」查看两图各占一半的状态。切换方向数后可再点中点，比较同样混合比例下的重影。叠看简模时 G 的两张诊断图也参与淡化。</p>
+<p>这是对七种具体实现的对照。2.5D 也能补充多视图或简化模型。这里的圆形草地、柔化阴影和漫反射用于看清差别，不能用来比较设备性能。</p>
+</details>
+<noscript>请启用 JavaScript 后重新打开实验。</noscript>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvases = [...document.querySelectorAll('#views canvas')];
+const W = canvases[0].width, H = canvases[0].height, N = W*H;
+const {sin,cos,PI,max,min,round,abs,floor} = Math;
+const rad = PI/180, scale = W/6.55, centerY = H*.5, target = 1.02;
+
+// 世界坐标中 Y 向上，长椅面向 +Z，正交相机从右前方观察。
+function view(yaw, pitch=23) {
+  const a=yaw*rad, b=pitch*rad, x=sin(a), z=cos(a), h=sin(b), k=cos(b);
+  return {xx:z,xz:-x, yx:x*h,yy:-k,yz:z*h, zx:x*k,zy:h,zz:z*k};
+}
+const initial = view(32);
+const vertices = [];
+function patch(rows, cols, color, position) {
+  const start=vertices.length;
+  for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++)
+    vertices.push(position(i/cols,j/rows));
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+    const a=start+j*(cols+1)+i, b=a+cols+1;
+    mesh.push(a,a+1,b,color, b,b+1,a+1,color);
+  }
+}
+let mesh=[];
+// 六个带倒角的面。各面共享相同的边界坐标。
+function box(x,y,z,w,h,d,c,r=.045) {
+  const half=[w/2,h/2,d/2];
+  r=min(r,...half);
+  const steps=half.map(a=>[-a,-a+r,0,a-r,a]);
+  for(let k=0;k<3;k++) for(const sign of [-1,1]){
+    const i=(k+1)%3,j=(k+2)%3;
+    patch(4,4,c,(u,v)=>{
+      const p=[0,0,0]; p[k]=sign*half[k];p[i]=steps[i][u*4];p[j]=steps[j][v*4];
+      const q=p.map((t,l)=>max(r-half[l],min(half[l]-r,t)));
+      let n=p.map((t,l)=>t-q[l]);
+      const len=Math.hypot(...n);
+      n=n.map(t=>t/len);
+      return [x+q[0]+r*n[0],y+q[1]+r*n[1],z+q[2]+r*n[2],...n];
+    });
+  }
+}
+function ball(x,y,z,w,h,d,c,res=14,tilt=0) {
+  patch(res/2,res,c,(u,v)=>{
+    const a=2*PI*u,b=PI*(v-.5), i=cos(a)*cos(b),j=sin(b),k=sin(a)*cos(b);
+    const len=Math.hypot(i/w,j/h,k/d),s=sin(tilt),t=cos(tilt);
+    return [x+i*w*t-j*h*s,y+j*h*t+i*w*s,z+k*d,
+      (i/w*t-j/h*s)/len,(j/h*t+i/w*s)/len,k/d/len];
+  });
+}
+function geometry(draw) {
+  mesh=[]; draw(); return mesh;
+}
+const arm=[],body=geometry(()=>{
+  const frame=0x226058, gold=0xffbe53;
+  for(const side of [-1,1]){
+    const x=side*1.82;
+    for(const z of [-.58,.58]){
+      box(x,.55,z,.22,1.10,.23,frame);
+      box(x,.085,z,.34,.17,.34,0x174943);
+      const start=mesh.length;
+      box(x,1.35,z,.17,.72,.18,frame);
+      if(side===1 && z>0)arm.push(...mesh.splice(start));
+    }
+    const start=mesh.length;
+    box(x,1.77,0,.33,.19,1.69,0x235950,.08);
+    if(side===1)arm.push(...mesh.splice(start));
+    box(x,.87,0,.25,.22,1.66,frame);
+    box(x,1.74,-.72,.21,1.89,.17,frame);
+    for(let j=0;j<3;j++)
+      ball(side*1.62,1.48+j*.45,-.458,.052,.052,.024,gold,10);
+  }
+  for(let i=0;i<4;i++)
+    box(0,1,.57-i*.38,4.24,.16,.35,[0xd67b38,0xf1a149,0xe48a3e,0xf2a758][i]);
+  for(let i=0;i<3;i++){
+    const y=1.48+i*.45;
+    box(0,y,-.57,4.24,.39,.19,[0xd87632,0xea883c,0xf49b45][i],.065);
+    for(let j=0;j<3;j++)
+      box(-1.08+j*.89,y+.07*sin(i*2+j),-.472,.24+.39*abs(sin(j+i)),.019,.009,0xc56932);
+  }
+});
+
+const bench=body.concat(arm);
+
+// D 和 F 的模型只写深度。每个长方体有 6 个面、12 个三角形，不含倒角、缝隙和装饰。
+function block(x,y,z,w,h,d){
+  const size=[w,h,d];
+  for(let k=0;k<3;k++)for(const sign of [-1,1]){
+    patch(1,1,0,(u,v)=>{
+      const p=[x,y,z],a=(k+1)%3,b=(k+2)%3;
+      p[k]+=sign*size[k]/2;
+      p[a]+=(u-.5)*size[a];p[b]+=(v-.5)*size[b];
+      return p;
+    });
+  }
+}
+const proxyBase=geometry(()=>{
+  block(0,1,0,4.24,.16,1.49);
+  block(0,1.93,-.57,4.24,1.29,.19);
+  for(const x of [-1.82,1.82])for(const z of [-.58,.58])block(x,.5,z,.22,1,.23);
+});
+const proxyWithRails=proxyBase.concat(geometry(()=>{
+  for(const x of [-1.82,1.82]){
+    block(x,1.77,0,.33,.19,1.69);
+    for(const z of [-.58,.58])block(x,1.38,z,.17,.66,.18);
+  }
+}));
+
+// 熊的几个姿态共用身体比例。坐姿故意靠近右侧扶手，方便检查袖口。
+const positions={seat:[1.13,1.08,.07],front:[.46,.37,1.54],back:[1.40,.37,-1.50]};
+function bear(pose) {
+  if(pose==='none')return [];
+  return geometry(()=>{
+    const sitting=pose==='seat', [px,py,pz]=positions[pose];
+    const fur=0xffdfac, muzzle=0xfff3d5, dark=0x422e2b, ear=0xd58859;
+    const coat=0x239992,scarf=0xe85434;
+    const part=(x,y,z,...args)=>ball(px+x,py+y,pz+z,...args);
+    part(0,.46,0,.49,.55,.39,coat,22);
+    for(const sign of [-1,1]){
+      const x=sign*.26;
+      part(x,sitting?.17:-.14,sitting?.46:.08,.212,sitting?.19:.245,sitting?.34:.235,fur);
+      if(sitting)part(x,.17,.786,.125,.116,.028,ear);
+      part(sign*.44,.44,.08,.167,.319,.20,coat,16,sign*.24);
+      part(sign*.50,.235,.158,.159,.16,.17,fur);
+      part(sign*.484,1.70,-.015,.229,.224,.17,fur,20);
+      part(sign*.484,1.71,.118,.137,.135,.058,ear);
+    }
+    part(0,.832,.025,.535,.166,.431,scarf,24);
+    part(-.237,.61,.39,.124,.255,.065,scarf,16,-.28);
+    part(0,1.316,0,.695,.584,.562,fur,36);
+    part(0,1.22,.50,.288,.192,.13,muzzle,24);
+    part(0,1.284,.631,.094,.065,.041,dark,16);
+    part(0,1.189,.632,.015,.048,.012,dark,10);
+    for(const sign of [-1,1]){
+      part(sign*.257,1.379,.518,.049,.065,.039,dark,16);
+      part(sign*.257-.014,1.4,.552,.013,.017,.011,0xffffff,8);
+      part(sign*.395,1.234,.458,.094,.051,.023,0xff9375);
+      part(sign*.043,1.153,.628,.051,.012,.012,dark,10,sign*.27);
+    }
+  });
+}
+const bears=Object.fromEntries(['none','seat','front','back'].map(key=>[key,bear(key)]));
+const field=geometry(()=>{
+  // 草地和花朵在世界中固定，提供转向参照。
+  const ring=(a,b,y,t,c)=>patch(1,96,c,(u,v)=>{
+    const angle=u*2*PI,r=a+(b-a)*v;
+    const h=a===b?0:1;
+    return [r*cos(angle),y+v*(t-y),r*sin(angle),(1-h)*cos(angle),h,(1-h)*sin(angle)];
+  });
+  ring(0,3.05,0,0,0xa8cf72);
+  ring(3.05,3.05,0,-.19,0x83b456);
+  ring(3,3,-.19,-.42,0xbc8350);
+  ring(2.92,2.92,-.42,-.51,0x986640);
+  let seed=117;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<55;i++){
+    const a=rand()*PI*2,r=2.24+rand()*.67,x=cos(a)*r,z=sin(a)*r;
+    if(abs(x)<1.15 && abs(z)>2)continue;
+    const green=i%2?0x6dae49:0x83b844;
+    for(let side of [-1,1])
+      ball(x+side*.043,.066,z,.044,.113,.039,green,6,-side*.55);
+    if(i%4===0) {
+      for(let j=0;j<5;j++){
+        const t=j*PI*.4;
+        ball(x+.073*cos(t),.181+.060*sin(t),z,.058,.053,.049,i%3?0xfff7da:0xff9785,8);
+      }
+      ball(x,.185,z+.039,.052,.054,.043,0xffb92e,8);
+    }
+  }
+  for(const [x,z,r] of [[-2.43,-.72,.32],[-2.18,-1.19,.42],[-1.8,-1.69,.28],[2.33,-1.42,.25],[2.54,-1.09,.19]]){
+    ball(x,r*.45,z,r*1.1,r,r,0x52a46e,14);
+    ball(x+.12,r*.29,z+.18,r*.8,r*.72,r*.8,0x83be51,12);
+  }
+  for(const [x,z,r] of [[-2.3,.77,.19],[-2,.99,.12],[2.48,.71,.135]]){
+    ball(x,r*.68,z,r*.54,r*.74,r*.54,0xffedbf,10);
+    ball(x,r*1.43,z,r,r*.68,r,0xf46942);
+    ball(x+.035,r*1.99,z+.034,.039,.021,.039,0xfff2cc,8);
+  }
+});
+// 同一个光栅器既从相机绘制，也从灯光方向写入阴影深度。
+function buffer(depthOnly=false){
+  const z=new Float32Array(N).fill(-100);
+  return depthOnly?{z}:{z,c:new Uint32Array(N),nx:new Float32Array(N),ny:new Float32Array(N),nz:new Float32Array(N)};
+}
+const projected=new Float32Array(vertices.length*3);
+function draw(dst,v,tri){
+  const {z,c,nx,ny,nz}=dst;
+  const t=projected;
+  for(let i=0;i<vertices.length;i++){
+    const p=vertices[i],x=p[0],y=p[1]-target,w=p[2];
+    t[3*i]=W*.5+scale*(v.xx*x+v.xz*w);
+    t[3*i+1]=centerY+scale*(v.yx*x+v.yy*y+v.yz*w);
+    t[3*i+2]=v.zx*x+v.zy*y+v.zz*w;
+  }
+  for(let m=0;m<tri.length;m+=4){
+    const a=tri[m]*3,b=tri[m+1]*3,d=tri[m+2]*3;
+    const x=t[a],y=t[a+1],ux=t[b]-x,uy=t[b+1]-y,vx=t[d]-x,vy=t[d+1]-y;
+    const det=ux*vy-uy*vx;
+    if(abs(det)<.0001)continue;
+    const x0=max(0,Math.ceil(min(x,t[b],t[d]))),x1=min(W-1,floor(max(x,t[b],t[d])));
+    const y0=max(0,Math.ceil(min(y,t[b+1],t[d+1]))),y1=min(H-1,floor(max(y,t[b+1],t[d+1])));
+    const A=vertices[a/3],B=vertices[b/3],D=vertices[d/3];
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+      const u=((i-x)*vy-(j-y)*vx)/det, f=((j-y)*ux-(i-x)*uy)/det, g=1-u-f;
+      if(min(u,f,g)<-.00001)continue;
+      const depth=g*t[a+2]+u*t[b+2]+f*t[d+2], idx=j*W+i;
+      if(depth<=z[idx])continue;
+      z[idx]=depth;
+      if(!c)continue;
+      c[idx]=tri[m+3];
+      nx[idx]=g*A[3]+u*B[3]+f*D[3];
+      ny[idx]=g*A[4]+u*B[4]+f*D[4];
+      nz[idx]=g*A[5]+u*B[5]+f*D[5];
+    }
+  }
+}
+const capture=buffer();
+draw(capture,initial,bench);
+// C 唯一的几何输入来自初始深度。正交基的逆变换就是转置。
+function unproject(src,v) {
+  const points=[];
+  for(let i=0;i<N;i++){
+    if(!src.c[i])continue;
+    const x=(i%W-W*.5)/scale,y=(floor(i/W)-centerY)/scale,d=src.z[i];
+    points.push(v.xx*x+v.yx*y+v.zx*d,v.yy*y+v.zy*d,v.xz*x+v.yz*y+v.zz*d,i);
+  }
+  return new Float32Array(points);
+}
+const surface=unproject(capture,initial);
+function reproject(dst,v) {
+  const {z,c,nx,ny,nz}=dst;
+  for(let p=0;p<surface.length;p+=4){
+    const x=surface[p],y=surface[p+1],w=surface[p+2],i=surface[p+3];
+    const a=floor(W*.5+scale*(v.xx*x+v.xz*w)),b=floor(centerY+scale*(v.yx*x+v.yy*y+v.yz*w));
+    if(a<0||a>=W-1||b<0||b>=H-1)continue;
+    const d=v.zx*x+v.zy*y+v.zz*w;
+    // 每个样本覆盖相邻 2×2 像素，仅填采样间隙，不生成背面。
+    for(let s=0;s<4;s++){
+      const j=b*W+a+(s&1)+(s>>1)*W;
+      if(d<=z[j])continue;
+      z[j]=d;
+      if(c){
+        c[j]=capture.c[i];nx[j]=capture.nx[i];ny[j]=capture.ny[i];nz[j]=capture.nz[i];
+      }
+    }
+  }
+}
+function visibility(map,light,x,y,z) {
+  const sx=round(W*.5+scale*(light.xx*x+light.xz*z)),
+        sy=round(centerY+scale*(light.yx*x+light.yy*y+light.yz*z));
+  if(sx<3||sx>=W-3||sy<3||sy>=H-3)return 1;
+  const d=light.zx*x+light.zy*y+light.zz*z+.064;
+  let n=0;
+  for(let j=-2;j<=2;j+=2)for(let i=-2;i<=2;i+=2)
+    n+=map.z[(sy+j)*W+sx+i]<d;
+  return n/9;
+}
+const bakedLight=view(-60,42),bakedShadow=buffer(true);
+draw(bakedShadow,bakedLight,bench);
+function shade(dst,src,cam,light,shadow,ground) {
+  const out=dst.data;
+  out.fill(0);
+  for(let i=0;i<N;i++){
+    const color=src.c[i];
+    if(!color)continue;
+    const a=(i%W-W*.5)/scale,b=(floor(i/W)-centerY)/scale,d=src.z[i];
+    const x=cam.xx*a+cam.yx*b+cam.zx*d, y=cam.yy*b+cam.zy*d, z=cam.xz*a+cam.yz*b+cam.zz*d;
+    const nx=src.nx[i],ny=src.ny[i],nz=src.nz[i];
+    const facing=max(0,nx*light.zx+ny*light.zy+nz*light.zz);
+    let vis=facing>0?visibility(shadow,light,x,y,z):0;
+    if(ground && abs(y+target)<.012)vis=min(vis,1-groundAlpha(ground,x,z));
+    // 近似半球环境光，给暗面少量冷色。数值应用于显示色，仅作风格化演示。
+    const ambient=.655+ny*.11,direct=vis*facing;
+    out[4*i]=(color>>16)*(ambient+.50*direct);
+    out[4*i+1]=((color>>8)&255)*(ambient+.41*direct)+5;
+    out[4*i+2]=(color&255)*(ambient+.28*direct)+13;
+    out[4*i+3]=255;
+  }
+}
+const photo=new ImageData(W,H);
+shade(photo,capture,initial,bakedLight,bakedShadow);
+const sprites=new Uint32Array(photo.data.buffer);
+// F 只保存 RGBA，所有方向共用同一世界坐标原点、俯角、缩放和烘焙灯位。
+function bakeDirections(){
+  const atlas=[sprites],surface=buffer();
+  for(let i=1;i<32;i++){
+    const cam=view(32+i*360/32);
+    surface.c.fill(0);surface.z.fill(-100);
+    draw(surface,cam,bench);
+    const shot=new ImageData(W,H);
+    shade(shot,surface,cam,bakedLight,bakedShadow);
+    atlas.push(new Uint32Array(shot.data.buffer));
+  }
+  return atlas;
+}
+const atlas=bakeDirections();
+let directions=8;
+function nearestFrame(angle,count){
+  const step=360/count, slot=round(angle/step);
+  // 先取整再环绕，确保 +180°、-180° 共用一张图。等距时取角度较大的一侧。
+  const index=((slot%count+count)%count)*(atlas.length/count);
+  return {sprite:atlas[index],angle:slot*step,error:abs(angle-slot*step)};
+}
+// G 使用同一圈图片。对负角度向下取整，使得 0° 两侧和 ±180° 都能首尾相接。
+function adjacentFrames(angle,count){
+  const step=360/count,slot=floor(angle/step),start=slot*step;
+  const at=n=>atlas[((n%count+count)%count)*(atlas.length/count)];
+  return {a:at(slot),b:at(slot+1),start,end:start+step,t:(angle-start)/step};
+}
+function degrees(value){return (value>0?'+':'')+value+'°'}
+
+// 模拟资产导出。B 的交互阶段只读取两张 RGBA 图和三组灰度图。
+// 地面图按草地平面坐标存储，与观察相机无关。椅身遮罩按精灵像素对齐。
+const mapSize=360;
+function bakeLayers(){
+  const frontOnly=buffer(), rearOnly=buffer(), rearPhoto=new ImageData(W,H);
+  draw(frontOnly,initial,arm);
+  draw(rearOnly,initial,body);
+  shade(rearPhoto,rearOnly,initial,bakedLight,bakedShadow);
+  const rear=new Uint32Array(rearPhoto.data.buffer),front=new Uint32Array(N);
+  for(let i=0;i<N;i++){
+    if(frontOnly.c[i] && frontOnly.z[i]>=rearOnly.z[i])front[i]=sprites[i];
+  }
+  const keys=[-60,0,60].map(degrees=>{
+    const light=view(degrees,42), map=buffer(true),sample=new ImageData(W,H);
+    draw(map,light,bench);
+    shade(sample,capture,initial,light,map);
+    const tone=new Uint8Array(N),ground=new Uint8Array(mapSize*mapSize);
+    for(let i=0;i<N;i++){
+      const j=i*4;
+      tone[i]=round((sample.data[j]+2*sample.data[j+1]+sample.data[j+2])/4);
+    }
+    for(let j=0;j<mapSize;j++)for(let i=0;i<mapSize;i++){
+      const x=((i+.5)/mapSize-.5)*6.4,z=((j+.5)/mapSize-.5)*6.4;
+      ground[j*mapSize+i]=round(255*(1-visibility(map,light,x,-target,z)));
+    }
+    return {tone,ground};
+  });
+  return {front,rear,keys};
+}
+const layers=bakeLayers();
+function blendLayers(azimuth){
+  const t=min(2,max(0,1+azimuth/60)),lo=min(1,floor(t)),mix=t-lo;
+  const a=layers.keys[lo],b=layers.keys[lo+1];
+  const ground=new Uint8Array(mapSize*mapSize),tone=new Uint8Array(N);
+  for(let i=0;i<ground.length;i++)ground[i]=round(a.ground[i]*(1-mix)+b.ground[i]*mix);
+  for(let i=0;i<N;i++)tone[i]=round(a.tone[i]*(1-mix)+b.tone[i]*mix);
+  return {ground,tone};
+}
+function groundAlpha(map,x,z){
+  const u=floor((x/6.4+.5)*mapSize),v=floor((z/6.4+.5)*mapSize);
+  return map[v*mapSize+u]/255;
+}
+function compositeLayers(pose,behind,tone){
+  const seated=pose==='seat' && $('split').checked;
+  const base=layers.keys[0].tone, out=pixels.data;
+  for(let i=0;i<N;i++){
+    const front=layers.front[i];
+    // 已画好的小熊作为二维透明剪影参与排序，不读小熊或长椅的深度。
+    if(actor.c[i] && !behind && !(seated && front))continue;
+    const color=front||layers.rear[i];
+    if(!color)continue;
+    image[i]=color;
+    if(tone[i]===base[i])continue;
+    const gain=tone[i]/max(1,base[i]);
+    for(let k=4*i;k<4*i+3;k++)out[k]*=gain;
+  }
+}
+function inspectLayers(maps,azimuth){
+  const panels=document.querySelectorAll('#parts canvas');
+  const preview=new ImageData(W,H),rgba=new Uint32Array(preview.data.buffer);
+  function put(n){panels[n].getContext('2d').putImageData(preview,0,0)}
+  rgba.set(layers.rear);put(0);
+  rgba.set(layers.front);put(1);
+  rgba.fill(0);
+  for(let j=0;j<mapSize;j++)for(let i=0;i<mapSize;i++){
+    const p=(j+(H-mapSize)/2)*W+i+(W-mapSize)/2;
+    preview.data[4*p+3]=maps.ground[j*mapSize+i];
+  }
+  put(2);rgba.fill(0);
+  for(let i=0;i<N;i++)if(layers.front[i]||layers.rear[i]){
+    const j=i*4;
+    preview.data[j]=preview.data[j+1]=preview.data[j+2]=maps.tone[i];
+    preview.data[j+3]=255;
+  }
+  put(3);
+  const pct=round(min(1,abs(azimuth)/60)*100);
+  $('recipe').textContent='上方展示分层素材和当前灯位的候选图。正前方 '+(100-pct)+'% ＋ '+(azimuth>0?'右':'左')+' 60° '+pct+'%。关闭对应开关后，B 栏的这项光影固定在左 60°。';
+}
+const pixels=new ImageData(W,H), image=new Uint32Array(pixels.data.buffer);
+const scene=buffer(), shadow=buffer(true), actor=buffer();
+const proxyView=buffer(true),proxyBackground=new Uint32Array(N);
+let overlay=false, pair=false;
+// 同一套简模分两次使用。相机深度用于和角色比较，灯光深度交给 shade。
+// 精灵之外没有可见的椅子，那里即使简模更近也不剔除小熊。
+function compositeProxy(behind,sprite){
+  const depth=$('proxyDepth').checked;
+  const out=pixels.data;
+  let covered=0,total=0,union=0;
+  for(let i=0;i<N;i++){
+    const hasModel=proxyView.z[i]>-100;
+    if(sprite[i]){
+      const inFront=depth && hasModel ? proxyView.z[i]>actor.z[i] : behind;
+      if(!actor.c[i] || inFront)image[i]=sprite[i];
+    }
+    if(!overlay || (!sprite[i] && !hasModel))continue;
+    union++;
+    if(sprite[i])total++;
+    if(sprite[i] && hasModel)covered++;
+    const color=hasModel ? (sprite[i]?shared:modelOnly) : spriteOnly;
+    const j=4*i;
+    for(let k=0;k<3;k++)out[j+k]=out[j+k]*.38+color[k]*.62;
+    out[j+3]=255;
+  }
+  if(overlay)return {coverage:round(100*covered/total),iou:round(100*covered/union)};
+}
+// 两个方向各自与同一帧背景合成。先按 alpha 预乘再混合，写回 ImageData 时还原直通色。
+// 不能把一张半透明的图直接盖在另一张半透明的图上，否则重合处也会透出背景。
+const nearestPixels=new Uint8ClampedArray(N*4);
+function crossfade(first,second,t){
+  for(let i=0;i<second.length;i+=4){
+    const a=first[i+3]*(1-t),b=second[i+3]*t,alpha=a+b;
+    if(alpha===0)continue;
+    for(let k=i;k<i+3;k++)second[k]=(first[k]*a+second[k]*b)/alpha;
+    second[i+3]=alpha;
+  }
+}
+const shared=[0,213,224],modelOnly=[255,54,83],spriteOnly=[255,218,34];
+function render(pose,angle,azimuth){
+  const cam=view(32+angle),light=view(azimuth,42);
+  const character=bears[pose];
+  actor.z.fill(-100);actor.c.fill(0);
+  draw(actor,cam,character);
+  const maps=pair?null:blendLayers(azimuth),fixed=layers.keys[0];
+  if(!$('parts').hidden)inspectLayers(maps,azimuth);
+  const model=$('rails').checked?proxyWithRails:proxyBase;
+  const dynamic=$('proxyCast').checked;
+  const pos=positions[pose];
+  const behind=pos && pose!=='seat' && pos[0]*cam.zx+pos[2]*cam.zz<0;
+  for(let mode=pair?3:0;mode<5;mode++){
+    if(mode===4 && (pair==='df'||pair==='fg'))continue;
+    scene.z.fill(-100);scene.c.fill(0);shadow.z.fill(-100);
+    draw(scene,cam,field);
+    draw(shadow,light,character);
+    if(mode===2){
+      if(angle===0){
+        // 拍摄机位可直接读取各通道，不需要重新采样。
+        for(let i=0;i<N;i++)if(capture.z[i]>scene.z[i]){
+          scene.z[i]=capture.z[i];scene.c[i]=capture.c[i];
+          scene.nx[i]=capture.nx[i];scene.ny[i]=capture.ny[i];scene.nz[i]=capture.nz[i];
+        }
+      }else reproject(scene,cam);
+      reproject(shadow,light);
+    }else if(mode===3){
+      proxyView.z.fill(-100);
+      if($('proxyDepth').checked || overlay)draw(proxyView,cam,model);
+      if(dynamic)draw(shadow,light,model);
+    }else if(mode===4){
+      draw(scene,cam,bench);
+      draw(shadow,light,bench);
+    }
+    for(let i=0;i<N;i++)if(actor.z[i]>scene.z[i]){
+      scene.z[i]=actor.z[i];scene.c[i]=actor.c[i];
+      scene.nx[i]=actor.nx[i];scene.ny[i]=actor.ny[i];scene.nz[i]=actor.nz[i];
+    }
+    let ground=null;
+    if(mode===0 || (mode===3 && !dynamic))ground=fixed.ground;
+    if(mode===1)ground=($('cast').checked?maps:fixed).ground;
+    shade(pixels,scene,cam,light,shadow,ground);
+    if(mode===3){
+      // D、F、G 共用本次相机的深度、阴影、角色与地面。G 复用 F 的结果作为一个端点。
+      if(pair!=='de')proxyBackground.set(image);
+      let fixedStats;
+      if(pair!=='fg'){
+        fixedStats=compositeProxy(behind,sprites);
+        canvases[3].getContext('2d').putImageData(pixels,0,0);
+      }
+      if(pair!=='de'){
+        const frame=nearestFrame(angle,directions);
+        image.set(proxyBackground);
+        const multiStats=compositeProxy(behind,frame.sprite);
+        canvases[5].getContext('2d').putImageData(pixels,0,0);
+        $('frameStatus').textContent='F 选图 '+degrees(frame.angle)+' · 偏差 '+frame.error+'° · 间隔 '+360/directions+'°';
+        if(pair!=='df'){
+          const {a,b,start,end,t}=adjacentFrames(angle,directions);
+          if(t>0){
+            nearestPixels.set(pixels.data);
+            image.set(proxyBackground);
+            const firstIsA=frame.sprite===a;
+            compositeProxy(behind,firstIsA?b:a);
+            crossfade(nearestPixels,pixels.data,firstIsA?t:1-t);
+          }
+          canvases[6].getContext('2d').putImageData(pixels,0,0);
+          const pct=round(1000*t)/10;
+          $('blendStatus').textContent=degrees(start)+' 占 '+round(1000*(1-t))/10+'%　'+degrees(end)+' 占 '+pct+'%';
+        }
+        if(overlay)$('legend').textContent=pair==='fg'
+          ? '青色重合，红色只有简模，黄色只有精灵。G 随角度混合两张叠图，关闭叠图可观察重影。'
+          : '精灵覆盖率 D '+fixedStats.coverage+'% / F '+multiStats.coverage+'%　轮廓交并比 D '+fixedStats.iou+'% / F '+multiStats.iou+'%。青色重合，红色只有简模，黄色只有精灵。';
+      }else if(overlay){
+        $('legend').textContent='青色重合，红色只有简模，黄色只有精灵。D 的精灵覆盖率为 '+fixedStats.coverage+'%。轮廓重合不保证深度正确。';
+      }
+      continue;
+    }
+    if(mode<2){
+      if(mode===1)compositeLayers(pose,behind,($('relight').checked?maps:fixed).tone);
+      else for(let i=0;i<N;i++)if(sprites[i] && (behind||!actor.c[i]))image[i]=sprites[i];
+    }
+    canvases[mode].getContext('2d').putImageData(pixels,0,0);
+  }
+}
+const presets={sun:['none',0,60],seat:['seat',0,-60],turn:['none',135,-60]};
+const state={pose:'seat',angle:0,light:-60};
+let pending=false;
+function refresh(){
+  if(pending)return;
+  pending=true;
+  requestAnimationFrame(()=>{
+    pending=false;
+    const {pose,angle,light}=state;
+    $('views').classList.toggle('seated',pose==='seat' && angle===0);
+    $('views').classList.toggle('lit',pose==='none' && angle===0);
+    $('angle').value=angle;$('light').value=light;
+    $('angleValue').textContent=(angle>0?'+':'')+angle+'°';
+    $('sunValue').textContent=light===0?'正前方':(light<0?'左 ':'右 ')+abs(light)+'°';
+    for(const b of document.querySelectorAll('[data-pose]'))b.setAttribute('aria-pressed',pose===b.dataset.pose);
+    for(const b of document.querySelectorAll('[data-test]')){
+      const [p,a,l]=presets[b.dataset.test];
+      b.setAttribute('aria-pressed',pose===p&&angle===a&&light===l);
+    }
+    const split=$('split').checked;
+    const shadowLabel=$('cast').checked?'椅影随灯混合':'椅影固定';
+    const maskLabel=$('relight').checked?'椅身按遮罩变亮或变暗':'椅身明暗固定';
+    const rails=$('rails').checked;
+    const occlusion=$('proxyDepth').checked, dynamic=$('proxyCast').checked;
+    $('boxCount').textContent=rails?'12 个长方体':'6 个长方体';
+    const castText=dynamic?'简模重新投影，椅身明暗仍固定。':'地面沿用固定椅影，椅身明暗不变。';
+    const depthText=!occlusion?'整张精灵排序，袖子挡住扶手。':rails?'简模的近侧扶手挡住袖口。':'简模缺少扶手，袖口露了出来。';
+    let info;
+    if(angle!==0)info=['看轮廓','把相机从 0° 缓慢转到 +135°。留意靠背、椅脚和座面之间，哪些空隙来自原来的木板间隔，哪些是后来才出现的？',
+      '长椅一直朝向屏幕，地面在转。','图层始终朝向屏幕，无法露出椅背。','只移动拍到的表面，转得越远越容易露出缺口。','简模随视角转动，精灵仍是正面。','按当前视角重新判断哪一面可见。'];
+    else if(pose==='seat')info=['看右扶手','分别切换 B 栏的「前后分层」与 D 栏的「补上扶手」。对比两种画法如何挡住同一只袖子。',
+      '小熊整只盖在椅子上，挡住了近侧扶手。',split?'先画椅身，再画小熊，最后盖上扶手。':'分层关闭，袖子也盖到了扶手上。','用记录的深度把扶手画在袖子前面。',depthText,'逐像素比较小熊与长椅的远近。'];
+    else if(pose!=='none')info=['看穿插','在「椅后」和「椅前」间切换，观察木板缝里的小熊。再试试坐下时，能否只挡住一部分袖子。',
+      '整张椅子和整只小熊交换前后。','小熊在椅子外时，整椅排序就够用。','按拍到的表面深度遮挡小熊。',occlusion?'只在精灵和简模重合处比较深度。':'按整张精灵与小熊的顺序绘制。','小熊与每块木板都参与深度比较。'];
+    else info=['看椅脚的影子','把灯拉到右 30°，比较 B、D、E 的地面椅影。再看扶手落在座面上的影子，哪一栏还留在左侧灯位？',
+      '亮面与地面椅影都停在拍摄时的位置。',shadowLabel+'，'+maskLabel+'。','按法线重新计算明暗，投影只来自拍到的面。',castText,'全部表面参与换光和投影。'];
+    if(pair){
+      if(angle!==0)info[1]='点「叠看简模」，把相机拉回 0° 再转出去。看看简模从哪里开始偏离精灵。';
+      else if(pose==='seat')info[1]='先开「深度遮挡」，再切换「补上扶手」。留意 D 栏右侧袖口，精灵始终没有换图。';
+      else if(pose==='none')info[1]='把灯从左移到右，对比两栏的地面椅影和座面亮暗。再切到「椅后」，观察小熊收到的阴影。';
+      else info[1]='选「椅后」，把灯调到左 30°，切换「动态投影」。观察小熊身上的阴影和草地上的椅影。';
+    }
+    const frame=nearestFrame(angle,directions);
+    info.push(angle===0?'初始方向与 D 使用同一张图。':'使用 '+degrees(frame.angle)+' 的图，偏差 '+frame.error+'°。');
+    if(pair==='df'){
+      info[0]='看换图边界';
+      info[1]='选 8 个方向。点「+45°」看对齐效果，再交替点「+22°」和「+23°」，观察椅背何时跳到下一张图。';
+    }
+    const neighbors=adjacentFrames(angle,directions);
+    info.push(neighbors.t===0?'正好在拍摄方向，与 F 同图。':'两张图同时可见，注意椅脚和木板缝。');
+    if(pair==='fg'){
+      info[0]='看换图与重影';
+      info[1]='点「播放换图」，看 F 的椅背何时跳变。点「停在中点」，对照 G 的椅脚和扶手，再试 32 个方向。';
+    }
+    if(overlay)info[5]='固定 0° 的精灵与简模叠加。';
+    for(const button of document.querySelectorAll('[data-angle]'))button.setAttribute('aria-pressed',+button.dataset.angle===angle);
+    for(const button of document.querySelectorAll('[data-count]'))button.setAttribute('aria-pressed',+button.dataset.count===directions);
+    $('focus').textContent=info[0];$('guide').textContent=info[1];
+    document.querySelectorAll('figcaption span').forEach((node,i)=>node.textContent=info[i+2]);
+    render(pose,angle,light);
+  });
+}
+// 6 秒往返一个方向间隔，手动设置机位时停止。
+let playback=0;
+function stopPlayback(){
+  if(playback)cancelAnimationFrame(playback);
+  playback=0;
+  $('play').setAttribute('aria-pressed',false);
+  $('play').textContent='播放换图';
+}
+$('play').onclick=()=>{
+  if(playback){stopPlayback();return}
+  $('play').setAttribute('aria-pressed',true);
+  $('play').textContent='暂停换图';
+  const start=performance.now();
+  const tick=now=>{
+    const phase=(now-start)*2*PI/6000;
+    state.angle=round((1-cos(phase))*180/directions*8)/8;
+    refresh();
+    playback=requestAnimationFrame(tick);
+  };
+  playback=requestAnimationFrame(tick);
+};
+$('midpoint').onclick=()=>{
+  stopPlayback();
+  state.angle=180/directions;
+  refresh();
+};
+function choose(key){
+  stopPlayback();
+  [state.pose,state.angle,state.light]=presets[key];refresh();
+}
+const switches=document.querySelectorAll('.layers input');
+for(const input of switches)input.onchange=refresh;
+function inspect(on){
+  $('parts').hidden=!on;
+  $('inspect').setAttribute('aria-pressed',on);
+  $('inspect').textContent=on?'收起图层':'拆看图层';
+  refresh();
+}
+$('inspect').onclick=()=>inspect($('parts').hidden);
+for(const el of document.querySelectorAll('[data-test]'))el.onclick=()=>choose(el.dataset.test);
+for(const el of document.querySelectorAll('[data-pose]'))el.onclick=()=>{state.pose=el.dataset.pose;refresh()};
+for(const key of ['angle','light'])$(key).oninput=e=>{if(key==='angle')stopPlayback();state[key]=+e.target.value;refresh()};
+function zoom(on){
+  $('views').classList.toggle('zoom',on);
+  $('zoom').setAttribute('aria-pressed',on);
+  $('zoom').lastChild.textContent=on?'查看全景':'放大细节';
+}
+$('zoom').onclick=()=>zoom(!$('views').classList.contains('zoom'));
+function showOverlay(on){
+  overlay=on;
+  $('overlay').setAttribute('aria-pressed',on);
+  $('overlay').textContent=on?'隐藏简模':'叠看简模';
+  $('legend').hidden=!on;
+  refresh();
+}
+function showPair(on){
+  stopPlayback();
+  pair=on;
+  $('views').dataset.pair=on||'';
+  if(on)inspect(false);
+  $('views').classList.toggle('pair',!!on);
+  $('pair').setAttribute('aria-pressed',on==='de');
+  $('pair').textContent=on==='de'?'全部七栏':'只看 D / E';
+  $('df').setAttribute('aria-pressed',on==='df');
+  $('df').textContent=on==='df'?'全部七栏':'只看 D / F';
+  $('fg').setAttribute('aria-pressed',on==='fg');
+  $('fg').textContent=on==='fg'?'全部七栏':'只看 F / G';
+  refresh();
+}
+$('overlay').onclick=()=>showOverlay(!overlay);
+$('pair').onclick=()=>showPair(pair==='de'?false:'de');
+$('fg').onclick=()=>showPair(pair==='fg'?false:'fg');
+$('df').onclick=()=>showPair(pair==='df'?false:'df');
+for(const button of document.querySelectorAll('[data-angle]')){
+  button.onclick=()=>{stopPlayback();state.angle=+button.dataset.angle;refresh()};
+}
+for(const button of document.querySelectorAll('[data-count]')){
+  button.onclick=()=>{directions=+button.dataset.count;refresh()};
+}
+$('reset').onclick=()=>{
+  for(const input of switches)input.checked=true;
+  directions=8;
+  showOverlay(false);showPair(false);zoom(false);inspect(false);choose('seat');
+};
+for(const canvas of canvases){
+  let start,angle;
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    stopPlayback();
+    canvas.setPointerCapture(e.pointerId);start=e.clientX;angle=state.angle;
+  };
+  canvas.onpointermove=e=>{
+    if(!canvas.hasPointerCapture(e.pointerId))return;
+    state.angle=round(8*max(-180,min(180,angle+(start-e.clientX)*180/canvas.clientWidth)))/8;
+    refresh();
+  };
+}
+refresh();
+</script>
+</body>
+</html>

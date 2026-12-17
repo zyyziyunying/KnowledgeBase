@@ -5,6 +5,7 @@
 | 想了解的问题 | 专题入口 |
 | --- | --- |
 | 按键如何变成角色动作，触摸又如何产生形变和材质反馈？ | [游戏手感与交互反馈](game-feel/README.md) |
+| 道具怎样融入场景，让角色坐得准、走进树荫时也看起来自然？ | [场景美术](scene-art/README.md) |
 | Shader 怎样改变形状、受光和画面中的玩法提示？ | [游戏 Shader 与实时视觉效果](shaders/README.md) |
 | AI 如何参与资产制作、实时渲染、场景与关卡组装？ | [AI 原生游戏研发与自动化](ai-game-development/README.md) |
 

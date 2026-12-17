@@ -1,0 +1,250 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-art.props",
+  "topic_document": "../../../../knowledge/game/scene-art/游戏道具如何融入场景.md",
+  "verified_at": "2026-12-18",
+  "baseline_note": "Three.js r180 的 WebGL 着色器片段提供实现参照。五个案例只追溯公开分享。长椅对照实验使用独立的软件光栅器，画面对照、分层方案与数值示例均为教学设计，不验证游戏内部实现或目标设备性能。",
+  "claims": [
+    {
+      "id": "props-light",
+      "section": "2 为什么角色走进树荫还在发亮",
+      "statement": "方向光阴影采样、法线点积与间接漫反射的 AO 调制分别在哪一步发生。",
+      "source_ids": [
+        "sunlight",
+        "shadow",
+        "lambert",
+        "ao"
+      ]
+    },
+    {
+      "id": "props-surface",
+      "section": "3 一张图能恢复多少三维信息",
+      "statement": "片元法线、顶点位移与透视深度解码的输入和作用范围。单层缺面由可见面假设推导。",
+      "source_ids": [
+        "normal",
+        "displacement",
+        "depth"
+      ]
+    },
+    {
+      "id": "props-style",
+      "section": "4 五个公开案例",
+      "statement": "家具尺寸参照、细节取舍与跨材质的风格统一。",
+      "source_ids": [
+        "furniture",
+        "stylized"
+      ]
+    },
+    {
+      "id": "props-pipeline",
+      "section": "4 五个公开案例",
+      "statement": "预渲染分层、混合场景中的角色遮光与精灵辅助纹理。",
+      "source_ids": [
+        "combinator",
+        "pillars",
+        "harvest"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "displacement",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "bcb7ce41aca931d9bc13bf34d5d010d07c772a27ec5c779d2d910b1c3b3589ec",
+      "assertions": [
+        "transformed += normalize( objectNormal ) * ( texture2D( displacementMap, vDisplacementMapUv ).x * displacementScale + displacementBias );"
+      ]
+    },
+    {
+      "id": "normal",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "12e259e9fc6cc918cc9d981b0626106bd486255d888755ea4076d9156d7adcbf",
+      "assertions": [
+        "vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;",
+        "normal = normalize( tbn * mapN );"
+      ]
+    },
+    {
+      "id": "sunlight",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "8275f4d42336bc715ec466c87b9dda2873c91a36858c2f585f3308533f04368d",
+      "assertions": [
+        "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]",
+        "vDirectionalShadowCoord[ i ] ) : 1.0;"
+      ]
+    },
+    {
+      "id": "lambert",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "1b4146e447c9fc15356058907f2bc544da644b5db6c6693e17d86ca67a4acce8",
+      "assertions": [
+        "float dotNL = saturate( dot( geometryNormal, directLight.direction ) );",
+        "vec3 irradiance = dotNL * directLight.color;",
+        "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );"
+      ]
+    },
+    {
+      "id": "ao",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "fefcc44a84254b93317a2002f02f408915b26961228314538b49ae019ea584ca",
+      "assertions": [
+        "texture2D( aoMap, vAoMapUv ).r",
+        "reflectedLight.indirectDiffuse *= ambientOcclusion;"
+      ]
+    },
+    {
+      "id": "depth",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/packing.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/packing.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/packing.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/packing.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "0a83da52570b06621fd8973a9e76c3557fac877b8d5493e66712a1ef0755398a",
+      "assertions": [
+        "float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far )",
+        "return ( near * far ) / ( ( far - near ) * depth - far );"
+      ]
+    },
+    {
+      "id": "shadow",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "7dc71646fc224152f251bb7878660fc7b0d7e99851fbf43c41e84551db1b83b3",
+      "assertions": [
+        "shadowCoord.xyz /= shadowCoord.w;",
+        "texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z )"
+      ]
+    },
+    {
+      "id": "furniture",
+      "source_class": "authoritative_blog",
+      "title": "『あつまれ どうぶつの森』で目指した、想像のスキマを残し、可能性を広げる記号的デザイン〖CEDEC 2020〗",
+      "publisher": "ファミ通.com",
+      "author": "ファミ通.com 编辑部（会议报道）",
+      "published_at": "2020-09-05",
+      "retrieved_at": "2026-12-18",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://www.famitsu.com/news/202009/05205296.html",
+      "applies_to": "《集合啦！动物森友会》CEDEC 2020 美术分享",
+      "credibility_note": "可追溯到任天堂团队的演讲，仅用报道中的床和灯塔解释尺寸与细节取舍。"
+    },
+    {
+      "id": "combinator",
+      "source_class": "authoritative_blog",
+      "title": "Friday Facts #194 - Automated combinator pipeline",
+      "publisher": "Wube Software",
+      "author": "V453000",
+      "published_at": "2017-06-09",
+      "retrieved_at": "2026-12-18",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://www.factorio.com/blog/post/fff-194",
+      "applies_to": "Factorio 第 194 期开发日志中的运算器制作流程",
+      "credibility_note": "作者展示 Blender 渲染、地面接合与精灵合成步骤，仅作资产制作案例。"
+    },
+    {
+      "id": "pillars",
+      "source_class": "authoritative_blog",
+      "title": "Update #79: Graphics and Rendering",
+      "publisher": "Obsidian Entertainment",
+      "author": "Adam Brennecke",
+      "published_at": "2014-05-28",
+      "retrieved_at": "2026-12-18",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://forums.obsidian.net/topic/66254-update-79-graphics-and-rendering/?comment=1453190&do=findComment",
+      "applies_to": "《永恒之柱》开发期第 79 次更新",
+      "credibility_note": "项目主程序介绍背景分层和角色阴影控制，仅说明该次更新展示的方案。"
+    },
+    {
+      "id": "harvest",
+      "source_class": "authoritative_blog",
+      "title": "Happy Harvest demo: See the latest 2D techniques",
+      "publisher": "Unity Technologies",
+      "author": "Shanti Zachariah",
+      "published_at": "2023-07-05",
+      "retrieved_at": "2026-12-18",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://unity.com/blog/games/happy-harvest-demo-latest-2d-techniques",
+      "applies_to": "Unity 2022 LTS、URP 2D 的 Happy Harvest 样例",
+      "credibility_note": "官方样例介绍精灵主图与辅助纹理的分工，仅作二维换光案例。"
+    },
+    {
+      "id": "stylized",
+      "source_class": "authoritative_blog",
+      "title": "New Release: Stylized Demo",
+      "publisher": "Epic Games",
+      "author": "Crystal Voliva",
+      "published_at": "2014-05-15",
+      "retrieved_at": "2026-12-18",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://www.unrealengine.com/blog/new-release-stylized-demo",
+      "applies_to": "Unreal Engine 4 的 Stylized Demo",
+      "credibility_note": "原文采访场景美术师 Kendall Tucker，记录笔触遮罩与后处理的使用范围。"
+    }
+  ]
+}
