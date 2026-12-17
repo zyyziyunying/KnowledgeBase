@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="460" viewBox="0 0 990 460" role="img" aria-labelledby="title desc">
+<title id="title">两个色块，一棵 Stack，三种淡出范围</title>
+<desc id="desc">同一组重叠色块直接画时共用一份 Picture。分别套 Opacity 时有两份 Picture 和两个 OpacityLayer，重叠点 alpha 为 192。整组套时各一份，重叠点 alpha 为 128。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244}
+.h{font-size:20px;font-weight:650}
+.code{font:16px ui-monospace,monospace}
+.note{fill:#566174;font-size:16px}
+.rose{fill:#a53341}.sea{fill:#087261}
+</style>
+<defs>
+  <rect id="a" width="78" height="66" rx="9" fill="#ff6049"/>
+  <rect id="b" x="44" width="78" height="66" rx="9" fill="#09b596"/>
+  <g id="sample"><circle cx="61" cy="33" r="7" fill="none" stroke="#263040" stroke-width="4"/><circle cx="61" cy="33" r="7" fill="none" stroke="white" stroke-width="2"/></g>
+  <g id="picture"><rect width="177" height="48" rx="9" fill="#e8edf6"/><text x="88" y="30" text-anchor="middle">PictureLayer</text></g>
+  <g id="opacity"><rect width="168" height="44" rx="10" fill="#d9f5ee"/><text x="84" y="29" text-anchor="middle" class="sea">OpacityLayer</text><path d="M168 22h30m-7 -6 7 6-7 6" stroke="#087261" stroke-width="2" fill="none"/></g>
+</defs>
+<rect width="990" height="460" fill="#f7f6f2" rx="16"/>
+<path d="M20 61H970M20 170H970M20 308H970M20 413H970" stroke="#d3d7de"/>
+<text x="30" y="39" class="h">Widget 怎么包</text>
+<text x="325" y="39" class="h">重绘边界内的关键 Layer</text>
+<text x="760" y="39" class="h">白圈处的 Alpha</text>
+<text x="30" y="108" class="h">直接画</text>
+<text x="30" y="136" class="code">Stack [桃, 薄荷]</text>
+<text x="325" y="123" class="note">两块共用一份记录</text>
+<use href="#picture" x="526" y="91"/>
+<g transform="translate(747 82)"><use href="#a"/><use href="#b"/><use href="#sample"/></g>
+<text x="888" y="123" class="h">255</text>
+<text x="30" y="230" class="h rose">分别包</text>
+<text x="30" y="258" class="code">Stack [淡(桃), 淡(薄荷)]</text>
+<use href="#opacity" x="325" y="188"/><use href="#picture" x="526" y="186"/>
+<use href="#opacity" x="325" y="247"/><use href="#picture" x="526" y="245"/>
+<g transform="translate(747 206)"><use href="#a" opacity=".5"/><use href="#b" opacity=".5"/><use href="#sample"/></g>
+<text x="888" y="247" class="h rose">192</text>
+<text x="30" y="353" class="h sea">一起包</text>
+<text x="30" y="381" class="code">淡(Stack [桃, 薄荷])</text>
+<use href="#opacity" x="325" y="339"/><use href="#picture" x="526" y="337"/>
+<g transform="translate(747 328)"><g opacity=".5"><use href="#a"/><use href="#b"/></g><use href="#sample"/></g>
+<text x="888" y="369" class="h sea">128</text>
+<text x="30" y="444" class="note">淡(…) 表示 Opacity 为 0.5。色块为示意，数字来自 Flutter 3.47.8 测试，取样时背景透明。</text>
+</svg>

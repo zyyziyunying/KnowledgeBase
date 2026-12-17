@@ -1,0 +1,293 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.compositing",
+  "topic_document": "../../../../knowledge/game/shaders/渲染管线与图层合成.md",
+  "verified_at": "2026-12-17",
+  "baseline_note": "沿用果冻篇的 Flutter 3.44.1。Framework、dart:ui、DisplayList 与 Impeller 均取自同一固定提交。此处核对绘制和合成路径，未测量设备上的渲染通道数、纹理分配次数或耗时。 WebGL 2 实验用于比较合成语义。Flutter 像素复查另用 3.47.8，不推断该版本的后端路径。",
+  "claims": [
+    {
+      "id": "compositing-webgl",
+      "section": "1 果冻画一帧，究竟画了几次",
+      "statement": "顶点和片元处理、绘制指令、深度测试与帧缓冲的边界。具体次数与开关行为由随文实验复查。",
+      "source_ids": [
+        "gles",
+        "webgl2"
+      ]
+    },
+    {
+      "id": "compositing-frame",
+      "section": "2 Flutter 画一帧时，Layer 在哪一步出现",
+      "statement": "从 Element 构建、RenderObject 绘制和重绘边界，到 PictureLayer 记录与 RenderView 提交 Scene 的入口。",
+      "source_ids": [
+        "frame",
+        "painting-context",
+        "render-view"
+      ]
+    },
+    {
+      "id": "compositing-group",
+      "section": "3 两块果冻都设为半透明，重叠处为什么不同",
+      "statement": "默认 srcOver 下逐次绘制与整组应用 Paint 的区别，以及 save、saveLayer 和 restore 的作用范围。",
+      "source_ids": [
+        "canvas",
+        "source-over",
+        "gles",
+        "webgl2"
+      ]
+    },
+    {
+      "id": "compositing-intermediate",
+      "section": "4 什么时候才需要中间画面",
+      "statement": "DisplayList 的重叠与绘制属性检查、整组不透明度的分发标记，以及 Impeller 在保存状态和创建中间渲染目标之间的选择。",
+      "source_ids": [
+        "dl-compatibility",
+        "dl-builder",
+        "impeller-dispatcher",
+        "impeller-canvas"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "frame",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/widgets/binding.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/widgets/binding.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/widgets/binding.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/widgets/binding.dart",
+      "raw_encoding": "identity",
+      "sha256": "fcd4ba2eff740aedff6249dda167fe1a6a4c5a0c83b052c2c78b25cb163133d1",
+      "assertions": [
+        "dirty [Element]s",
+        "dirty [RenderObject]s",
+        "The compositing bits phase",
+        "This generates the [Layer] tree.",
+        "turned into a [Scene]",
+        "buildOwner!.buildScope(rootElement!);",
+        "super.drawFrame();"
+      ]
+    },
+    {
+      "id": "painting-context",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/rendering/object.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/rendering/object.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/rendering/object.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/rendering/object.dart",
+      "raw_encoding": "identity",
+      "sha256": "1e9b767b32c2bcb4ed48b5193360518dbcb6b1ccbb0919f19e8b0e2c12f6c5f5",
+      "assertions": [
+        "void paintChild(RenderObject child, Offset offset) {",
+        "if (child.isRepaintBoundary) {",
+        "stopRecordingIfNeeded();",
+        "_compositeChild(child, offset);",
+        "child._paintWithContext(this, offset);",
+        "if (child._needsPaint || !child._wasRepaintBoundary) {",
+        "appendLayer(childOffsetLayer);",
+        "_currentLayer = PictureLayer(estimatedBounds);",
+        "_recorder = RendererBinding.instance.createPictureRecorder();",
+        "_canvas = RendererBinding.instance.createCanvas(_recorder!);",
+        "_containerLayer.append(_currentLayer!);",
+        "_currentLayer!.picture = _recorder!.endRecording();",
+        "final OpacityLayer layer = oldLayer ?? OpacityLayer();",
+        "pushLayer(layer, painter, Offset.zero);"
+      ]
+    },
+    {
+      "id": "render-view",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/rendering/view.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/rendering/view.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/rendering/view.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/rendering/view.dart",
+      "raw_encoding": "identity",
+      "sha256": "666a8fbfd5e29cb34b503f97d1be42c94d0c03ce77d66dd80418a2251d05bfea",
+      "assertions": [
+        "void compositeFrame() {",
+        "final ui.SceneBuilder builder = RendererBinding.instance.createSceneBuilder();",
+        "final ui.Scene scene = layer!.buildScene(builder);",
+        "_view.render(scene, size: configuration.toPhysicalSize(size));",
+        "scene.dispose();"
+      ]
+    },
+    {
+      "id": "canvas",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting.dart",
+      "raw_encoding": "identity",
+      "sha256": "86c1ec022b68de69556838c7122db3387bd526445ec1c948693681e476f0d2b0",
+      "assertions": [
+        "\"Source over Destination\"",
+        "srcOver,",
+        "current transform and clip",
+        "void save();",
+        "painted individually",
+        "entire group can be made transparent",
+        "apply the paint to the group.",
+        "void saveLayer(Rect? bounds, Paint paint);",
+        "void restore();"
+      ]
+    },
+    {
+      "id": "dl-compatibility",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/display_list/dl_builder.h",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/display_list/dl_builder.h",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/dl_builder.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/dl_builder.h",
+      "raw_encoding": "identity",
+      "sha256": "c09e9a7a7594c883153af9c9070e0daeafd7895d3749603b7330e9b71a40a3d9",
+      "assertions": [
+        "bool is_group_opacity_compatible() const {",
+        "return !opacity_incompatible_op_detected &&",
+        "!layer_local_accumulator.overlap_detected();",
+        "return (mode == DlBlendMode::kSrcOver);",
+        "current_.getColorFilter() == nullptr &&",
+        "!current_.isInvertColors() &&",
+        "!current_.usesRuntimeEffect() &&",
+        "IsOpacityCompatible(current_.getBlendMode());"
+      ]
+    },
+    {
+      "id": "dl-builder",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/display_list/dl_builder.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/display_list/dl_builder.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/dl_builder.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/dl_builder.cc",
+      "raw_encoding": "identity",
+      "sha256": "0b9877b48db01fdd0097f12e43bfba60807c12d437d5212afec7bc12967f381c",
+      "assertions": [
+        "void DisplayListBuilder::RestoreLayer() {",
+        "DlRect content_bounds = current_layer().layer_local_accumulator.GetBounds();",
+        "layer_op->options = layer_op->options.with_content_is_clipped();",
+        "if (current_layer().is_group_opacity_compatible()) {",
+        "layer_op->options = layer_op->options.with_can_distribute_opacity();",
+        "layer_op->options = layer_op->options.with_content_is_unbounded();",
+        "current_layer().layer_local_accumulator.record_overlapping_bounds();"
+      ]
+    },
+    {
+      "id": "impeller-dispatcher",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "raw_encoding": "identity",
+      "sha256": "c435e211699a64996870d8dbbc5d5d913b3b41979434670af8818e91f0ea3a62",
+      "assertions": [
+        "void DlDispatcherBase::saveLayer(const DlRect& bounds,",
+        "GetCanvas().SaveLayer(",
+        "options.can_distribute_opacity() && !options.content_is_unbounded(),"
+      ]
+    },
+    {
+      "id": "impeller-canvas",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/display_list/canvas.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/display_list/canvas.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/canvas.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/canvas.cc",
+      "raw_encoding": "identity",
+      "sha256": "344ab733a3451d616118ceac92064c49d7a761edfdb375c11bf7017e55d140e9",
+      "assertions": [
+        "void Canvas::SaveLayer(const Paint& paint,",
+        "if (can_distribute_opacity && !backdrop_filter &&",
+        "Paint::CanApplyOpacityPeephole(paint) &&",
+        "bounds_promise != ContentBoundsPromise::kMayClipContents) {",
+        "Save(total_content_depth);",
+        "transform_stack_.back().distributed_opacity *= paint.color.alpha;",
+        "std::optional<Rect> maybe_subpass_coverage = ComputeSaveLayerCoverage(",
+        "render_passes_.push_back(",
+        "CreateRenderTarget(renderer_,",
+        "subpass_size,",
+        "Color::BlackTransparent()",
+        "bool Canvas::Restore() {",
+        "std::shared_ptr<Contents> contents = CreateContentsForSubpassTarget(",
+        "lazy_render_pass.GetInlinePassContext()->GetTexture(),",
+        "lazy_render_pass.GetInlinePassContext()->EndPass();",
+        "element_entity.Render(",
+        "*render_passes_.back().GetInlinePassContext()->GetRenderPass()",
+        "entity.SetInheritedOpacity(transform_stack_.back().distributed_opacity);"
+      ]
+    },
+    {
+      "id": "gles",
+      "source_class": "official_document",
+      "title": "OpenGL ES 3.0.6",
+      "publisher": "Khronos Group",
+      "retrieved_at": "2026-12-17",
+      "license": "© Khronos Group. All rights reserved.",
+      "url": "https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.pdf",
+      "last_updated": "2019-11-01",
+      "applies_to": "绘制、光栅化、片元操作、混合、帧缓冲与像素读取。"
+    },
+    {
+      "id": "webgl2",
+      "source_class": "official_document",
+      "title": "WebGL 2 Specification 2.0.0 (editor’s draft)",
+      "publisher": "Khronos Group",
+      "retrieved_at": "2026-12-17",
+      "license": "© Khronos Group. All rights reserved.",
+      "url": "https://registry.khronos.org/webgl/specs/2.0.0/",
+      "last_updated": "2017-04-11",
+      "applies_to": "WebGL 2 上下文、帧缓冲、纹理和 readPixels 接口。"
+    },
+    {
+      "id": "source-over",
+      "source_class": "official_document",
+      "title": "Compositing and Blending Level 1, Candidate Recommendation Draft",
+      "publisher": "W3C",
+      "retrieved_at": "2026-12-17",
+      "license": "W3C Software and Document License",
+      "url": "https://www.w3.org/TR/2024/CRD-compositing-1-20240321/",
+      "last_updated": "2024-03-21",
+      "applies_to": "§5、§8、§9 的透明度、合成组和 Porter–Duff source-over 公式。"
+    }
+  ]
+}

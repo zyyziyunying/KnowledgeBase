@@ -8,6 +8,7 @@
 2. [Android Platform Views 与原生渲染](Android-Platform-Views与原生渲染.md)：原生控件与外部纹理的选择，VD、TLHC、HC、HCPP 的合成路径，以及创建、交互与验证边界。
 3. [对应证据包](../../../evidence/flutter/rendering/android-platform-views/manifest.json)：固定源码版本、哈希、断言和官方文档元数据。
 4. [动态背景滤镜与帧耗时归因](动态背景滤镜与帧耗时归因.md)涵盖背景、模糊和 shader 的绘制过程，以及用 Android fence 和对照实验定位瓶颈的方法。
+5. [渲染管线与图层合成](../../game/shaders/渲染管线与图层合成.md)通过果冻实验对照 Flutter 的 Layer、Canvas 和分组透明度。
 
 Flutter Scene 库及 Lantern Spirit 案例的渲染、动画与交互文档统一由 [Scene 专题](../scene/README.md)管理。
 

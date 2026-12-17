@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两块果冻怎样一起淡出 · 图层合成实验</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#252d3c;--dim:#566174;--line:#e1e1df;--rose:#ad3945;--sea:#087261}
+body{margin:0;background:#f7f6f2;color:var(--ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1112px;padding:32px 24px;margin:auto}
+header,.row,.read,.bar,.steps{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}
+small,.note,footer{font-size:14px;color:var(--dim)}
+.kicker{font:bold 12px/2 ui-monospace,monospace;letter-spacing:.12em;color:var(--rose)}
+button,input{font:inherit;cursor:pointer;accent-color:var(--sea)}
+button{background:#fff;border:1px solid #d8dada;border-radius:10px;color:inherit;font-weight:550;padding:7px 14px}
+button:hover{border-color:#798499}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+article,.box{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+article{--accent:var(--rose)}article+article{--accent:var(--sea)}
+.caption,.read{padding:14px 20px}
+h2{font-size:20px;color:var(--accent)}
+.caption p{color:var(--dim);font-size:14px}
+.pad{position:relative;background:repeating-conic-gradient(#edeeef 0 25%,#f9fafa 0 50%) 0 0 / 36px 36px}
+.dark .pad{background:repeating-conic-gradient(#202937 0 25%,#2b3547 0 50%) 0 0 / 36px 36px}
+canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.pin{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #182839,inset 0 0 0 1px #182839}
+.read{gap:4px;font-size:14px}.read b{font-size:27px;color:var(--accent);margin-right:10px}
+.read>span{display:flex;align-items:center}.read small{font-variant-numeric:tabular-nums}
+.box{padding:18px 20px}.steps{justify-content:start;gap:8px}
+#guide{margin-top:10px;font-size:16px}
+.bar{gap:10px;margin-top:8px}.bar label{display:flex;align-items:center;gap:6px}
+.sliders{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.sliders label{display:flex;gap:12px;align-items:center;font-weight:600}
+input[type=range]{min-width:50px;flex:1;width:0}
+output{font-variant-numeric:tabular-nums;color:var(--sea);min-width:3em;text-align:right}
+footer{margin:16px 2px}a{color:var(--sea)}#error{color:var(--rose)}
+@media(max-width:710px){
+ main{padding:14px 10px}.grid{gap:10px;grid-template-columns:1fr}
+ .caption,.read{padding:8px 12px}.box{padding:12px}h2{font-size:17px}
+ .sliders{grid-template-columns:1fr;gap:10px}button{font-size:14px;padding:7px 9px}
+ .steps{gap:4px}.read b{font-size:21px}body{font-size:14px}
+}
+</style>
+<main>
+<header>
+ <div><div class="kicker">SHADER　/　图层合成实验</div><h1>两块果冻怎样一起淡出？</h1></div>
+ <button id="reset">恢复初始对比</button>
+</header>
+<p class="note">点任一画面取样，方向键微调白圈。读数来自前景像素，尚未叠到棋盘上。</p>
+<p id="error" role="alert"></p>
+<section class="grid" aria-label="绘制对照" aria-live="polite">
+ <article>
+  <div class="caption"><h2>A　每块分别淡出</h2><p id="pathA"></p></div>
+  <div class="pad"><canvas id="direct" width="960" height="480" tabindex="0" aria-label="逐块绘制，方向键移动取样点"></canvas><i class="pin"></i></div>
+  <div class="read"><span><b id="a"></b><small id="bytesA"></small></span><small id="drawA"></small></div>
+ </article>
+ <article>
+  <div class="caption"><h2>B　整组一起淡出</h2><p id="pathB"></p></div>
+  <div class="pad"><canvas id="group" width="960" height="480" tabindex="0" aria-label="整组绘制，方向键移动取样点"></canvas><i class="pin"></i></div>
+  <div class="read"><span><b id="b"></b><small id="bytesB"></small></span><small id="drawB"></small></div>
+ </article>
+</section>
+<section class="box">
+ <div class="steps" role="group" aria-label="查看绘制步骤">
+  <button data-step="1">① 画第一块</button><button data-step="2">② 画第二块</button><button data-step="3" aria-pressed="true">③ 看结果</button>
+ </div>
+ <p id="guide"></p>
+ <div class="sliders">
+  <label>不透明度<input type="range" min="0" max="100" value="50" id="alpha"><output for="alpha" id="amount"></output></label>
+  <label>两块间距<input type="range" min="0" max="100" value="48" id="gap"><output for="gap" id="distance"></output></label>
+ </div>
+ <div class="bar">
+  <div class="steps">
+   <button id="apart">分开</button><button id="swap">交换前后</button><button id="center">取样回中心</button>
+  </div>
+  <label><input type="checkbox" id="flat">纯色对照</label><label><input type="checkbox" id="dark">深色背景</label>
+ </div>
+</section>
+<footer>间距从完全重合到分开。A 直接画到画布，B 先画进透明纹理，前两步展示这张中间画面。次数只统计果冻和整组的 draw 调用，预览复制与取样另计。<br>
+这是用 WebGL 2 绘制的简化果冻。<a href="渲染管线与图层合成.md">阅读讲义</a>　·　<a href="果冻按压实验.html">回到原版四格</a></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const vert=`#version 300 es
+out vec2 uv;
+void main(){
+  uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const frag=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 pixel;
+uniform float offset,opacity;
+uniform bool mint,solid,flatten;
+uniform sampler2D layer;
+float blob(vec2 p, vec2 center, vec2 size){
+  float d=length((p-center)/size);
+  return 1.-smoothstep(.74,1.,d);
+}
+void main(){
+  if(flatten){
+    // 纹理已预乘。整组淡出时 RGB 和 alpha 同时缩小。
+    pixel=texture(layer,uv)*opacity;
+    return;
+  }
+  vec2 p=(uv-.5)*vec2(2.,1.);
+  p.x-=offset;
+  p/=vec2(.425,.36);
+  p.x*=1.+.11*p.y;
+  vec2 q=abs(p);
+  float d=pow(pow(q.x,2.7)+pow(q.y,2.7),1./2.7);
+  float aa=fwidth(d)*.55;
+  float a=opacity*(1.-smoothstep(1.-aa,1.+aa,d));
+  vec3 base=(mint?vec3(9,181,150):vec3(255,96,73))/255.;
+  vec3 rgb=base;
+  if(!solid){
+    float top=length((p-vec2(0,.43))*vec2(1.06,1.91));
+    rgb*=.89+.14*p.y+.17*cos(2.9*p.x);
+    rgb=mix(rgb,base*1.09+.09, .72*(1.-smoothstep(.86,.91,top)));
+    rgb+=vec3(.28,.22,.12)*exp(-150.*pow(abs(d-.89),2.));
+    rgb+=vec3(.55)*blob(p,vec2(-.48,.66),vec2(.25,.085));
+    rgb+=vec3(.46)*blob(p,vec2(-.18,.68),vec2(.06,.05));
+    rgb+=vec3(.30)*blob(p,vec2(.77,-.1),vec2(.055,.30));
+    for(int i=0;i<6;i++){
+      float t=float(i)*2.399;
+      vec2 c=vec2(sin(t)*.61,cos(t)*.31-.28);
+      float r=.044+.015*sin(t);
+      rgb+=.22*blob(p,c,vec2(r))+.27*blob(p,c+vec2(-.01,.01),vec2(.015));
+    }
+  }
+  pixel=vec4(clamp(rgb,0.,1.)*a,a);
+}`;
+function renderer(canvas,group){
+  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});
+  if(!gl) throw Error('请使用支持 WebGL 2 的浏览器并开启图形加速。');
+  const {width:w,height:h}=canvas;
+  const program=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+  }
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const location=name=>gl.getUniformLocation(program,name);
+  const u=Object.fromEntries(['offset','opacity','mint','solid','flatten'].map(k=>[k,location(k)]));
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  let target=null,texture=null;
+  if(group){
+    texture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    target=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法创建中间画面。');
+  }
+  return function paint({step,alpha,gap,swap,flat,x,y}){
+    let draws=0;
+    function draw(amount){
+      gl.uniform1f(u.opacity,amount);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      draws++;
+    }
+    gl.bindTexture(gl.TEXTURE_2D,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1i(u.flatten,false);
+    gl.uniform1i(u.solid,flat);
+    for(const mint of (swap?[true,false]:[false,true]).slice(0,step)){
+      gl.uniform1i(u.mint,mint);
+      gl.uniform1f(u.offset,(mint?1:-1)*gap*.5);
+      draw(group?1:alpha);
+    }
+    if(group && step===3){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.uniform1i(u.flatten,true);
+      draw(alpha);
+    }else if(group){
+      // 预览子画面，复制到默认帧缓冲，不应用组透明度。
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    }
+    const rgba=new Uint8Array(4);
+    gl.readPixels(x,h-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+    return {rgba,draws};
+  };
+}
+const state={step:3,swap:false,x:480,y:240};
+let direct,group;
+function update(){
+  if(!direct || !group)return;
+  const {x,y,step,swap}=state;
+  const percent=$('alpha').value+'%';
+  $('amount').value=percent;
+  $('distance').value=$('gap').value+'%';
+  document.body.classList.toggle('dark',$('dark').checked);
+  for(const pin of document.querySelectorAll('.pin')){
+    pin.style.left=(x+.5)/9.6+'%';
+    pin.style.top=(y+.5)/4.8+'%';
+  }
+  for(const el of document.querySelectorAll('[data-step]'))el.setAttribute('aria-pressed',+el.dataset.step===step);
+  const names=swap?['薄荷','桃子']:['桃子','薄荷'];
+  const order=names.slice(0,step).join(' → ');
+  $('pathA').textContent=order+'　·　每块 '+percent;
+  $('pathB').textContent=order+(step===3?'　·　整组 '+percent:'　·　组内 100%');
+  const config={...state,alpha:+$('alpha').value/100,gap:+$('gap').value/100,flat:$('flat').checked};
+  const results=[direct(config),group(config)];
+  results.forEach(({rgba,draws},i)=>{
+    const key=i?'B':'A';
+    $(key.toLowerCase()).textContent=Math.round(rgba[3]/255*100)+'%';
+    $('bytes'+key).textContent='α '+rgba[3]+' / 255';
+    $('draw'+key).textContent=draws+' 次绘制'+(i&&step<3?' · 中间画面':'');
+  });
+  const delta=results[0].rgba[3]-results[1].rgba[3];
+  $('guide').textContent=step===1?'先画'+names[0]+'。A 直接使用 '+percent+' 不透明度，B 先用原色画进透明纹理。':
+    step===2?'再画'+names[1]+'。A 每块各用 '+percent+' 不透明度，B 仍用原色。点「看结果」才会调整整组的不透明度。':
+    Math.abs(delta)>1?'白圈里，A 叠了两次半透明颜色，B 只把合好的画面淡化一次。点「分开」看差异怎样消失。':
+    '白圈里，两种画法的不透明度相同或接近。让两块相交，设为 50%，再点「取样回中心」。';
+}
+function showError(message){
+  direct=group=null;
+  $('error').textContent=message;
+  document.querySelector('.grid').hidden=true;
+  for(const el of document.querySelectorAll('button,input'))el.disabled=true;
+  $('guide').textContent='可以先打开下方讲义查看分步截图。';
+}
+function init(){
+  try{
+    direct=renderer($('direct'),false);
+    group=renderer($('group'),true);
+    $('error').textContent='';
+    update();
+  }catch(e){showError(e.message);}
+}
+for(const el of document.querySelectorAll('input'))el.oninput=update;
+for(const el of document.querySelectorAll('[data-step]'))el.onclick=()=>{state.step=+el.dataset.step;update()};
+$('swap').onclick=()=>{state.swap=!state.swap;update()};
+$('apart').onclick=()=>{$('gap').value=100;update()};
+$('center').onclick=()=>{state.x=480;state.y=240;update()};
+$('reset').onclick=()=>{
+  $('alpha').value=50;$('gap').value=48;
+  $('flat').checked=$('dark').checked=false;
+  state.step=3;state.swap=false;$('center').click();
+};
+for(const el of document.querySelectorAll('canvas')){
+  const clamp=(n,max)=>Math.max(0,Math.min(max-1,Math.floor(n)));
+  el.onclick=e=>{
+    state.x=clamp(e.offsetX*el.width/el.clientWidth,el.width);
+    state.y=clamp(e.offsetY*el.height/el.clientHeight,el.height);
+    update();
+  };
+  el.onkeydown=e=>{
+    const move={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!move)return;
+    e.preventDefault();
+    state.x=clamp(state.x+move[0]*6,el.width);
+    state.y=clamp(state.y+move[1]*6,el.height);
+    update();
+  };
+  el.addEventListener('webglcontextlost',e=>{e.preventDefault();showError('图形上下文中断，请刷新页面。')});
+}
+init();
+</script>
+</html>

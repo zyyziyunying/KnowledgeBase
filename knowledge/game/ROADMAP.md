@@ -5,6 +5,7 @@
 ## 已有成果
 
 - Shader 01 · [果冻按压与回弹](shaders/果冻按压与回弹.md) · [四格对照实验](shaders/果冻按压实验.html) · [源码证据](../../evidence/game/shaders/jelly/manifest.json)
+- 延伸篇 · [渲染管线与图层合成](shaders/渲染管线与图层合成.md) · [双果冻合成实验](shaders/图层合成实验.html) · [源码证据](../../evidence/game/shaders/compositing/manifest.json)
 
 ## 下次从这里开始
 
@@ -32,7 +33,6 @@
 
 ## 暂缓与重新开启条件
 
-- 渲染管线与图层合成留作独立篇章。以果冻的阴影、主体和触点标记为例，对照 Flutter 的 Layer 与 `saveLayer`，追踪哪些效果在一次着色中完成、哪些需要额外绘制或离屏合成。
 - 大规模海洋模拟、体积云雾和复杂毛发先保留方向。若简化方案在目标镜头中出现可重复的破绽，带着失败样例单独深入。
 - 神经着色与神经材质沿用 [AI 原生游戏研发与自动化](ai-game-development/AI原生游戏研发与自动化.md)末尾的研究问题。先准备好可重放的传统着色对照，再比较误差和运行成本。
 
