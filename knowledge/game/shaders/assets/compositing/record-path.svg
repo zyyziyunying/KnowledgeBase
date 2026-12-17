@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="726" viewBox="0 0 920 726" role="img" aria-labelledby="title desc">
+<title id="title">两个边界都标脏，F4 的主体为什么只画一次？</title>
+<desc id="desc">比较只通知白圈和两者都通知时的处理顺序。右侧较深的主体边界先画，外框接回已更新的主体，最后只组装一次场景，再把任务交给光栅线程。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="726" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">两个边界都标脏，F4 的主体为什么只画一次？</text>
+<text x="334" y="85" class="label" style="fill:#07695b">只通知白圈</text>
+<text x="716" y="85" class="label" style="fill:#27548b">也通知主体</text>
+<text x="78" y="151" class="label" style="fill:#48566a">收到请求</text>
+<rect x="154" y="109" width="360" height="70" rx="12" fill="#daf2e8"/>
+<text x="334" y="137" class="label" style="fill:#07695b">外框标脏</text>
+<text x="334" y="162" class="hint" style="fill:#07695b">白圈向上通知</text>
+<rect x="536" y="109" width="360" height="70" rx="12" fill="#e1ecfc"/>
+<text x="716" y="137" class="label" style="fill:#27548b">主体边界和外框都标脏</text>
+<text x="716" y="162" class="hint" style="fill:#27548b">两条请求各自找到边界</text>
+<path d="M334 181v22" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<path d="M716 181v22" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<text x="78" y="248" class="label" style="fill:#48566a">处理内层</text>
+<rect x="154" y="206" width="360" height="70" rx="12" fill="#daf2e8"/>
+<text x="334" y="234" class="label" style="fill:#07695b">主体边界干净</text>
+<text x="334" y="259" class="hint" style="fill:#07695b">不在待绘队列里</text>
+<rect x="536" y="206" width="360" height="70" rx="12" fill="#e1ecfc"/>
+<text x="716" y="234" class="label" style="fill:#27548b">清除主体的重绘标记</text>
+<text x="716" y="259" class="hint" style="fill:#27548b">执行画笔，录制新 Picture</text>
+<path d="M334 278v22" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<path d="M716 278v22" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<text x="78" y="345" class="label" style="fill:#48566a">再画外框</text>
+<rect x="154" y="303" width="360" height="70" rx="12" fill="#daf2e8"/>
+<text x="334" y="331" class="label" style="fill:#07695b">接回上一帧的主体</text>
+<text x="334" y="356" class="hint" style="fill:#07695b">新录白圈</text>
+<rect x="536" y="303" width="360" height="70" rx="12" fill="#e1ecfc"/>
+<text x="716" y="331" class="label" style="fill:#27548b">接回刚画好的主体</text>
+<text x="716" y="356" class="hint" style="fill:#27548b">新录白圈，主体无需再画</text>
+<path d="M334 375v22" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<path d="M716 375v22" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<text x="78" y="442" class="label" style="fill:#48566a">组装场景</text>
+<rect x="154" y="400" width="360" height="70" rx="12" fill="#daf2e8"/>
+<text x="334" y="428" class="label" style="fill:#07695b">保留主体，添加白圈</text>
+<text x="334" y="453" class="code" style="fill:#07695b">addRetained + addPicture</text>
+<rect x="536" y="400" width="360" height="70" rx="12" fill="#e1ecfc"/>
+<text x="716" y="428" class="label" style="fill:#27548b">关联旧层，添加两份记录</text>
+<text x="716" y="453" class="hint" style="fill:#27548b">pushOffset + 2 × addPicture</text>
+<path d="M334 472v22" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<path d="M716 472v22" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<text x="78" y="538" class="label" style="fill:#293244">本步合计</text>
+<rect x="154" y="497" width="360" height="69" rx="12" fill="#fff"/>
+<text x="334" y="524" class="label" style="fill:#293244">1 份新记录</text>
+<text x="334" y="549" class="hint" style="fill:#293244">SceneBuilder.build × 1</text>
+<rect x="536" y="497" width="360" height="69" rx="12" fill="#fff"/>
+<text x="716" y="524" class="label" style="fill:#293244">2 份新记录</text>
+<text x="716" y="549" class="hint" style="fill:#293244">SceneBuilder.build × 1</text>
+<path d="M334 568v21" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<path d="M716 568v21" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<rect x="25" y="592" width="870" height="65" rx="12" fill="#e9edf1"/>
+<text x="460" y="617" class="label" style="fill:#48566a">RenderView 提交场景    →    Animator 登记任务，帧末入队    →    Rasterizer 消费任务</text>
+<text x="460" y="642" class="hint" style="fill:#48566a">一帧可以装下多份 Picture。队列里已有任务时，无需再次唤醒消费者。</text>
+<text x="460" y="700" class="" style="fill:#48566a">叶子画笔的调用次数、帧任务数、GPU 绘制次数要分开数。</text>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="516" viewBox="0 0 900 516" role="img" aria-labelledby="title desc">
+<title id="title">白圈从左移到右，哪些画法要重新记录？</title>
+<desc id="desc">上方是三组共有的首帧和末帧。下方每块色条表示一份 Picture。只有把主体单独包住时，主体的记录可以沿用。白圈各画四次。</desc>
+<view id="frames" viewBox="0 0 900 216"/>
+<style>
+text{fill:#283144;font:20px system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+.bold{font-weight:650}
+.note{fill:#566174;font-size:18px}
+.rose{fill:#a33446}.sea{fill:#087261}
+</style>
+<defs>
+  <g id="jelly">
+    <rect x="8" y="8" width="144" height="80" rx="32" fill="#ed687e"/>
+    <ellipse cx="44" cy="22" rx="15" ry="4" fill="#ffd6d4"/>
+    <circle cx="67" cy="21" r="3" fill="#ffd6d4"/>
+  </g>
+  <circle id="ring" cy="52" r="10" fill="none" stroke="white" stroke-width="4"/>
+  <g id="both">
+    <rect width="365" height="48" rx="9" fill="#fbe0df"/>
+    <text x="182" y="31" class="rose" text-anchor="middle">重新记录　主体 ＋ 白圈</text>
+  </g>
+</defs>
+<rect width="900" height="516" rx="18" fill="#f7f6f2"/>
+<g text-anchor="middle">
+  <text x="212" y="38" class="bold">移动前 · F0</text>
+  <text x="688" y="38" class="bold">移动后 · F4</text>
+  <text x="450" y="112">向右移动 4 步</text>
+  <path d="M366 135H534l-13 -10m13 10-13 10" stroke="#566174" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+<g transform="translate(84 48) scale(1.6)"><use href="#jelly"/><use href="#ring" x="40"/></g>
+<g transform="translate(560 48) scale(1.6)"><use href="#jelly"/><use href="#ring" x="120"/></g>
+<path d="M24 216H876 M24 337H876 M24 418H876" stroke="#d5d8df"/>
+<text x="38" y="251" class="bold">重绘边界</text>
+<text x="242" y="251" class="bold">每步怎样处理绘制记录</text>
+<text x="680" y="251" class="bold">主体</text>
+<text x="796" y="251" class="bold">白圈</text>
+<text x="38" y="307">不加</text>
+<use href="#both" x="242" y="276"/>
+<text x="38" y="385" class="bold sea">只包主体</text>
+<rect x="234" y="345" width="180" height="64" rx="12" stroke="#087261" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+<rect x="242" y="353" width="164" height="48" rx="9" fill="#cef0e6"/>
+<text x="324" y="384" class="sea" text-anchor="middle">沿用主体</text>
+<rect x="426" y="353" width="181" height="48" rx="9" fill="#fbe0df"/>
+<text x="517" y="384" class="rose" text-anchor="middle">重新记录白圈</text>
+<text x="38" y="465">包住整个 Stack</text>
+<rect x="234" y="426" width="381" height="64" rx="12" stroke="#087261" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+<use href="#both" x="242" y="434"/>
+<g text-anchor="middle">
+  <text x="700" y="307">4 次</text><text x="816" y="307">4 次</text>
+  <text x="700" y="385" class="bold sea">0 次</text><text x="816" y="385">4 次</text>
+  <text x="700" y="465">4 次</text><text x="816" y="465">4 次</text>
+</g>
+</svg>

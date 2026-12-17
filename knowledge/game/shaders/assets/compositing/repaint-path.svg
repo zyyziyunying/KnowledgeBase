@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="542" viewBox="0 0 920 542" role="img" aria-labelledby="title desc">
+<title id="title">只包主体时，白圈的请求走哪条路？</title>
+<desc id="desc">左图白圈向上通知共同外框，没有经过主体。右图外框往下画时接回主体 J，录制白圈 R4。底部显示两帧的 Picture 组合。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="542" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">只包主体时，白圈的请求走哪条路？</text>
+<rect x="20" y="64" width="430" height="295" rx="12" fill="#fff"/>
+<rect x="470" y="64" width="430" height="295" rx="12" fill="#fff"/>
+<text x="235" y="99" class="label" style="fill:#9f3846">①  向上标脏</text>
+<text x="685" y="99" class="label" style="fill:#27548b">②  向下绘制</text>
+<rect x="100" y="119" width="270" height="47" rx="12" fill="#ffe4e5"/>
+<text x="235" y="148" class="label" style="fill:#9f3846">外框进入待绘队列</text>
+<rect x="150" y="196" width="170" height="44" rx="12" fill="#ffe4e5"/>
+<text x="235" y="224" class="label" style="fill:#9f3846">Stack</text>
+<rect x="44" y="272" width="180" height="63" rx="12" fill="#e9edf1"/>
+<text x="134" y="296" class="label" style="fill:#48566a">主体边界</text>
+<text x="134" y="321" class="hint" style="fill:#48566a">没有收到通知</text>
+<rect x="248" y="272" width="176" height="63" rx="12" fill="#ffe4e5"/>
+<text x="336" y="296" class="label" style="fill:#9f3846">白圈移动</text>
+<text x="336" y="321" class="code" style="fill:#9f3846">markNeedsPaint</text>
+<path d="M336 269V253H276V243" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<path d="M235 194V169" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<path d="M134 269V253H194V243" fill="none" stroke="#a1aab7" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="520" y="119" width="330" height="47" rx="12" fill="#e1ecfc"/>
+<text x="685" y="148" class="label" style="fill:#27548b">外框重新画 Stack</text>
+<rect x="491" y="199" width="180" height="60" rx="12" fill="#daf2e8"/>
+<text x="581" y="222" class="label" style="fill:#07695b">主体边界</text>
+<text x="581" y="247" class="hint" style="fill:#07695b">无需重画</text>
+<rect x="700" y="199" width="180" height="60" rx="12" fill="#e1ecfc"/>
+<text x="790" y="222" class="label" style="fill:#27548b">普通孩子</text>
+<text x="790" y="247" class="hint" style="fill:#27548b">白圈画笔</text>
+<path d="M685 168V182H581V196" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<path d="M685 182H790V196" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M581 261v19" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="491" y="283" width="180" height="62" rx="12" fill="#daf2e8"/>
+<text x="581" y="307" class="label" style="fill:#07695b">接回 J</text>
+<text x="581" y="332" class="code" style="fill:#07695b">appendLayer</text>
+<path d="M790 261v19" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="700" y="283" width="180" height="62" rx="12" fill="#e1ecfc"/>
+<text x="790" y="307" class="label" style="fill:#27548b">新录 R4</text>
+<text x="790" y="332" class="code" style="fill:#27548b">drawCircle</text>
+<rect x="20" y="378" width="880" height="141" rx="12" fill="#fff"/>
+<g transform="translate(48 400)"><rect x="8" y="8" width="144" height="80" rx="32" fill="#ed687e"/><ellipse cx="44" cy="22" rx="15" ry="4" fill="#ffd6d4"/><circle cx="67" cy="21" r="3" fill="#ffd6d4"/><circle cx="100" cy="52" r="10" stroke="white" stroke-width="4" fill="none"/></g>
+<g transform="translate(510 400)"><rect x="8" y="8" width="144" height="80" rx="32" fill="#ed687e"/><ellipse cx="44" cy="22" rx="15" ry="4" fill="#ffd6d4"/><circle cx="67" cy="21" r="3" fill="#ffd6d4"/><circle cx="120" cy="52" r="10" stroke="white" stroke-width="4" fill="none"/></g>
+<text x="312" y="428" class="label" style="fill:#293244">F3  ·  x = 100</text>
+<text x="774" y="428" class="label" style="fill:#293244">F4  ·  x = 120</text>
+<rect x="222" y="449" width="86" height="43" rx="12" fill="#daf2e8"/>
+<text x="265" y="476" class="label" style="fill:#07695b">主体 J</text>
+<text x="321" y="477" class="" style="fill:#293244">+</text>
+<rect x="684" y="449" width="86" height="43" rx="12" fill="#daf2e8"/>
+<text x="727" y="476" class="label" style="fill:#07695b">主体 J</text>
+<text x="783" y="477" class="" style="fill:#293244">+</text>
+<rect x="334" y="449" width="86" height="43" rx="12" fill="#e9edf1"/>
+<text x="377" y="476" class="label" style="fill:#48566a">旧圈 R3</text>
+<rect x="796" y="449" width="86" height="43" rx="12" fill="#e1ecfc"/>
+<text x="839" y="476" class="label" style="fill:#27548b">新圈 R4</text>
+<path d="M439 449H491" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+</svg>

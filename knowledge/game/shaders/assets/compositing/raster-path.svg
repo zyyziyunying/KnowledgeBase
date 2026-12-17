@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="591" viewBox="0 0 920 591" role="img" aria-labelledby="title desc">
+<title id="title">主体 Picture 沿用后，A 点的粉色从哪里来？</title>
+<desc id="desc">在已决定裁剪范围的前提下比较两条路径。指定的 Impeller 表面重放指令。启用缓存时可先生成或复用图像，画图失败仍回落到重放。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="591" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">主体 Picture 沿用后，A 点的粉色从哪里来？</text>
+<rect x="28" y="65" width="864" height="54" rx="12" fill="#fff"/>
+<text x="460" y="98" class="label" style="fill:#293244">Scene 接回主体子树    →    Rasterizer 检查局部重绘条件</text>
+<path d="M245 121v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M675 121v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="41" y="145" width="408" height="62" rx="12" fill="#e1ecfc"/>
+<text x="245" y="169" class="label" style="fill:#27548b">本文的三个 Impeller Surface</text>
+<text x="245" y="194" class="code" style="fill:#27548b">Metal  /  Vulkan  /  OpenGL</text>
+<rect x="471" y="145" width="408" height="62" rx="12" fill="#daf2e8"/>
+<text x="675" y="169" class="label" style="fill:#07695b">其他启用 flow RasterCache 的路径</text>
+<text x="675" y="194" class="hint" style="fill:#07695b">需编入并开启缓存</text>
+<path d="M245 209v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M675 209v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="41" y="233" width="408" height="70" rx="12" fill="#e1ecfc"/>
+<text x="245" y="261" class="label" style="fill:#27548b">Preroll 仍遍历主体</text>
+<text x="245" y="286" class="hint" style="fill:#27548b">不准备这套缓存图</text>
+<rect x="471" y="233" width="408" height="70" rx="12" fill="#daf2e8"/>
+<text x="675" y="261" class="label" style="fill:#07695b">Preroll 判断资格和访问次数</text>
+<text x="675" y="286" class="hint" style="fill:#07695b">在根层 Paint 前尝试准备图像</text>
+<path d="M245 305v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M675 305v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="40" y="329" width="840" height="53" rx="12" fill="#fff"/>
+<text x="460" y="361" class="label" style="fill:#293244">沿树绘制，主体与范围相交吗？  本例相交，若被裁掉就跳过主体</text>
+<path d="M245 384v61" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M675 384v61" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<text x="729" y="419" class="hint" style="fill:#07695b">画图成功</text>
+<path d="M675 396H400V445" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<text x="521" y="423" class="hint" style="fill:#48566a">无可用图或画图失败</text>
+<rect x="41" y="448" width="408" height="70" rx="12" fill="#e1ecfc"/>
+<text x="245" y="476" class="label" style="fill:#27548b">重放圆角矩形等指令</text>
+<text x="245" y="501" class="code" style="fill:#27548b">DrawDisplayList</text>
+<rect x="471" y="448" width="408" height="70" rx="12" fill="#daf2e8"/>
+<text x="675" y="476" class="label" style="fill:#07695b">读取图像，画入目标</text>
+<text x="675" y="501" class="code" style="fill:#07695b">RasterCache::Draw</text>
+<text x="460" y="562" class="" style="fill:#48566a">缓存图可以在本帧刚生成。要证明跨帧复用，还得查上次写入。</text>
+</svg>

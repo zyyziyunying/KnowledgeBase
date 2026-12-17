@@ -37,7 +37,26 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair}
 input[type=range]{min-width:50px;flex:1;width:0}
 output{font-variant-numeric:tabular-nums;color:var(--sea);min-width:3em;text-align:right}
 footer{margin:16px 2px}a{color:var(--sea)}#error{color:var(--rose)}
+#repaint{margin-top:24px}
+#repaint img{width:100%;height:auto;aspect-ratio:900/216;max-width:820px;display:block;margin:12px auto}
+select{font:inherit;border-radius:6px;padding:5px;color:inherit;background:white}
+#counts,#colors{font-weight:650}
+#pixels,#damage{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#pixels img{width:100%;max-width:450px;height:auto;aspect-ratio:450/250}
+#pixels div,#damage div{flex:1 1 290px}
+#pixels p,#damage p{margin:8px 0}
+#damage img{width:100%;max-width:400px;height:auto;aspect-ratio:4/3}
+#damage .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#record{margin-top:16px}
+#record .row{justify-content:start;margin:12px 0}
+#record table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+#record th,#record td{padding:8px 4px;border-bottom:1px solid var(--line)}
+#record tr>:first-child{text-align:left;white-space:nowrap}
+#recordBody{background:#e1f6ee;color:#065948}
+#record[data-sync=true] #recordBody{background:#fbe0df;color:#892634}
+#recordResult{margin:12px 0 4px;font-weight:600}
 @media(max-width:710px){
+ #record table{font-size:13px}#record a{white-space:nowrap}
  main{padding:14px 10px}.grid{gap:10px;grid-template-columns:1fr}
  .caption,.read{padding:8px 12px}.box{padding:12px}h2{font-size:17px}
  .sliders{grid-template-columns:1fr;gap:10px}button{font-size:14px;padding:7px 9px}
@@ -81,10 +100,102 @@ footer{margin:16px 2px}a{color:var(--sea)}#error{color:var(--rose)}
 </section>
 <footer>间距从完全重合到分开。A 直接画到画布，B 先画进透明纹理，前两步展示这张中间画面。次数只统计果冻和整组的 draw 调用，预览复制与取样另计。<br>
 这是用 WebGL 2 绘制的简化果冻。<a href="渲染管线与图层合成.md">阅读讲义</a>　·　<a href="果冻按压实验.html">回到原版四格</a></footer>
+<section id="repaint" class="box" aria-labelledby="question">
+ <h2 id="question">只移动白圈，果冻也要重画吗？</h2>
+ <p>看左上角的高光，它一直没动。猜猜只包主体和包住整组，哪种能让画高光的代码少跑几次？</p>
+ <img src="assets/compositing/repaint.svg#frames" width="900" height="216" alt="移动前白圈在果冻左边，向右移动四步后，高光和轮廓都没变。">
+ <div class="steps">
+  <label>重绘边界 <select id="boundary">
+   <option value="none">不加</option><option value="body">只包主体</option><option value="group">包住整个 Stack</option>
+  </select></label>
+  <output id="counts" for="boundary"></output>
+ </div>
+ <p class="note">这里回放 Flutter 3.47.8 测试结果。统计移动四步的 paint 调用，首帧另计。上方 WebGL 控件不影响这组数据。<a href="../../../tools/compositing_test.dart">查看测试</a></p>
+</section>
+<section class="box" id="pixels" aria-labelledby="old-edge">
+ <img id="edge" src="assets/compositing/raster.svg#f3" width="450" height="250" alt="A 标记原白圈的左缘，B 标记下一帧白圈的右缘。">
+ <div>
+  <h2 id="old-edge">白圈移开，谁补上这点粉色？</h2>
+  <p>从 F3 切到 F4，盯着 A 点。选「只包主体」时，主体的 paint 次数没有增加，那里的颜色却变了。</p>
+  <div class="steps">
+   <label>帧号 <select id="frame"><option value="f3">F3</option><option value="f4">F4</option></select></label>
+   <output id="colors" for="frame"></output>
+  </div>
+  <p class="note">三组的像素读数相同。图按测试坐标绘制，黑圈是注解。这里回放 flutter_test 读数，未采集真机 GPU 命令。</p>
+ </div>
+</section>
+<section class="box" id="damage" aria-labelledby="history-title">
+ <img id="repair" src="assets/compositing/damage.svg#recent" width="320" height="240" alt="F3 补上小框后与 F4 相同">
+ <div>
+  <h2 id="history-title">同一块 F4，贴到哪一帧上？</h2>
+  <p>虚线框里贴入 F4 的像素。把底图从 F3 换成 F2，看看框左边。再试试补上历史。</p>
+  <div class="controls">
+   <label>底图 <select id="previous"><option>F3</option><option>F2</option></select></label>
+   <label><input id="expand" type="checkbox" disabled>补上历史</label>
+  </div>
+  <p id="repairResult" role="status"></p>
+  <p class="note">三组 F3 → F4 都有 574 个像素变色。这里重放 Flutter 测试中的局部复制，橙色标出差异。实际 GPU 写入范围还需抓帧。<a href="渲染管线与图层合成.md#7-拆出白圈后f4-实际写入的范围缩小了吗">读第 7 节</a></p>
+ </div>
+</section>
+<section class="box" id="record" aria-labelledby="recordTitle">
+ <h2 id="recordTitle">画面没变，为什么多录了一份？</h2>
+ <div class="row">
+  <label>触点移动时 <select id="notify"><option value="ring">只通知白圈</option><option value="both">也通知主体</option></select></label>
+  <span>看「只包主体」一行。画笔收到通知，主体仍画在原处。</span>
+ </div>
+ <table aria-label="白圈移动四步的调用总数，首帧另计">
+  <thead><tr><th>边界</th><th>主体 paint</th><th>白圈 paint</th><th>新录 Picture</th><th>组装 Scene</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">不加</th><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+   <tr id="recordBody"><th scope="row">只包主体</th><td id="bodyPaint">0</td><td>4</td><td id="newPicture">4</td><td>4</td></tr>
+   <tr><th scope="row">包整组</th><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+  </tbody>
+ </table>
+ <p id="recordResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试回放 · F1 至 F4 合计，排除首帧。六种设置的同帧像素一致。次数不能换算成耗时。<a href="渲染管线与图层合成.md#8-仍然画整帧给主体包重绘边界省了什么">读第 8 节</a></p>
+</section>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+function showPaintCounts(){
+  const counts={none:[4,4],body:[0,4],group:[4,4]};
+  const [body,ring]=counts[$('boundary').value];
+  $('counts').value='主体 '+body+' 次　白圈 '+ring+' 次';
+}
+$('boundary').onchange=showPaintCounts;
+showPaintCounts();
+function showFrame(){
+  const frame=$('frame').value;
+  $('edge').src='assets/compositing/raster.svg#'+frame;
+  $('colors').value=frame==='f3'?'A 白色　B 粉色':'A 粉色　B 白色';
+}
+$('frame').onchange=showFrame;
+showFrame();
+function showRepair(){
+  const old=$('previous').value==='F2';
+  $('expand').disabled=!old;
+  if(!old)$('expand').checked=false;
+  const expanded=$('expand').checked;
+  const view=!old?'recent':expanded?'repaired':'older';
+  const result=old&&!expanded?'漏掉 262 个像素，旧白圈还留了一截。':'与 F4 完全相同。';
+  $('repair').src='assets/compositing/damage.svg#'+view;
+  $('repair').alt=$('previous').value+' 补 '+(expanded?64:44)+' × 24，'+result;
+  $('repairResult').textContent=result;
+}
+$('previous').onchange=$('expand').onchange=showRepair;
+showRepair();
+function showRecording(){
+  const sync=$('notify').value==='both';
+  $('record').dataset.sync=sync;
+  $('bodyPaint').textContent=sync?4:0;
+  $('newPicture').textContent=sync?8:4;
+  $('recordResult').textContent=sync
+    ?'主体和白圈各录一份，每步共两份。四步都没有沿用主体记录。'
+    :'每步只录白圈，主体接回旧层。与不加边界相比，少录了主体的画法，记录份数相同。';
+}
+$('notify').onchange=showRecording;
+showRecording();
 const vert=`#version 300 es
 out vec2 uv;
 void main(){
@@ -235,7 +346,7 @@ function showError(message){
   direct=group=null;
   $('error').textContent=message;
   document.querySelector('.grid').hidden=true;
-  for(const el of document.querySelectorAll('button,input'))el.disabled=true;
+  for(const el of document.querySelectorAll('button,input:not(#expand)'))el.disabled=true;
   $('guide').textContent='可以先打开下方讲义查看分步截图。';
 }
 function init(){
@@ -246,7 +357,7 @@ function init(){
     update();
   }catch(e){showError(e.message);}
 }
-for(const el of document.querySelectorAll('input'))el.oninput=update;
+for(const el of document.querySelectorAll('input:not(#expand)'))el.oninput=update;
 for(const el of document.querySelectorAll('[data-step]'))el.onclick=()=>{state.step=+el.dataset.step;update()};
 $('swap').onclick=()=>{state.swap=!state.swap;update()};
 $('apart').onclick=()=>{$('gap').value=100;update()};

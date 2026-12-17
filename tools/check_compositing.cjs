@@ -125,6 +125,45 @@ async function compare(page) {
   await page.locator('#group').press('ArrowRight');
   assert.equal(await page.evaluate(()=>state.x),486);
   await check([192,128,2,3]);
+  for(const [mode,body] of [['none',4],['body',0],['group',4]]){
+    await page.selectOption('#boundary',mode);
+    assert.equal(await page.textContent('#counts'),`主体 ${body} 次　白圈 4 次`);
+  }
+  for(const [frame,colors] of [['f3','A 白色　B 粉色'],['f4','A 粉色　B 白色']]){
+    await page.selectOption('#frame',frame);
+    await page.locator('#edge').evaluate(img=>img.decode());
+    assert.equal(await page.textContent('#colors'),colors);
+    assert.equal(await page.getAttribute('#edge','src'),'assets/compositing/raster.svg#'+frame);
+  }
+  await checkRepair(page);
+  await checkRecording(page);
+  assert.ok(await page.evaluate(()=>document.querySelector('#repaint img').naturalWidth>0 &&
+    document.documentElement.scrollWidth<=innerWidth && state.x===486));
+}
+async function checkRecording(page){
+  for(const [choice,body] of [['ring',[0,4,4,4]],['both',[4,4,8,4]],['ring',[0,4,4,4]]]){
+    await page.selectOption('#notify',choice);
+    const rows=await page.locator('#record tbody tr').evaluateAll(rows=>
+      rows.map(row=>Array.from(row.querySelectorAll('td'),td=>Number(td.textContent))));
+    assert.deepEqual(rows,[[4,4,4,4],body,[4,4,4,4]]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+}
+async function checkRepair(page){
+  const result=async(view,expected)=>{
+    await page.locator('#repair').evaluate(img=>img.decode());
+    assert.equal(await page.getAttribute('#repair','src'),'assets/compositing/damage.svg#'+view);
+    assert.match(await page.textContent('#repairResult'),expected);
+  };
+  await result('recent',/完全相同/);
+  assert.ok(await page.isDisabled('#expand'));
+  await page.selectOption('#previous','F2');
+  await result('older',/262/);
+  await page.check('#expand');
+  await result('repaired',/完全相同/);
+  await page.selectOption('#previous','F3');
+  await result('recent',/完全相同/);
+  assert.ok(!await page.isChecked('#expand') && await page.isDisabled('#expand'));
 }
 async function unavailable(page){
   await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null});
@@ -133,6 +172,8 @@ async function unavailable(page){
   assert.ok(await page.isHidden('.grid'));
   assert.equal(await page.locator('button:enabled,input:enabled').count(),0);
   assert.ok(await page.isVisible('a[href="渲染管线与图层合成.md"]'));
+  await checkRepair(page);
+  await checkRecording(page);
 }
 (async()=>{
   const browser=await chromium.connectOverCDP(process.env.BROWSER_CDP,{timeout:10000});

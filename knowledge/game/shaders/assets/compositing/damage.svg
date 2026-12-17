@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="462" viewBox="0 0 960 462" role="img" aria-labelledby="title desc">
+<title id="title">相同的 F4，为什么有时还留着半个白圈？</title>
+<desc id="desc">F3 到 F4 有 574 个像素改变，外接框宽 44 高 24。把这块内容贴回 F3 可以复原，贴到 F2 上还差 262 个像素。向左扩展 20 像素后也能复原。</desc>
+<view id="recent" viewBox="0 222 320 240"/>
+<view id="older" viewBox="320 222 320 240"/>
+<view id="repaired" viewBox="640 222 320 240"/>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244}
+.h{font-weight:650}.title{font-size:24px;font-weight:650}.rose{fill:#a33446}.sea{fill:#076956}.note{fill:#566174}
+</style>
+<defs>
+  <!-- PRINT_DIFF 的输出使用原测试坐标，每条水平线覆盖同一行上连续的像素。 -->
+  <path id="difference" fill="none" stroke="#af304f" d="M95 40.5H105M115 40.5H125M93 41.5H107M113 41.5H127M92 42.5H108M112 42.5H128M91 43.5H109M111 43.5H129M90 44.5H130M89 45.5H97M103 45.5H117M123 45.5H131M89 46.5H95M105 46.5H115M125 46.5H131M88 47.5H94M106 47.5H114M126 47.5H132M88 48.5H94M106 48.5H109M111 48.5H114M126 48.5H132M88 49.5H93M107 49.5H109M111 49.5H113M127 49.5H132M88 50.5H93M107 50.5H109M111 50.5H113M127 50.5H132M88 51.5H93M107 51.5H109M111 51.5H113M127 51.5H132M88 52.5H93M107 52.5H109M111 52.5H113M127 52.5H132M88 53.5H93M107 53.5H109M111 53.5H113M127 53.5H132M88 54.5H93M107 54.5H109M111 54.5H113M127 54.5H132M88 55.5H94M106 55.5H109M111 55.5H114M126 55.5H132M88 56.5H94M106 56.5H109M111 56.5H114M126 56.5H132M89 57.5H95M105 57.5H115M125 57.5H131M89 58.5H97M103 58.5H117M123 58.5H131M90 59.5H130M91 60.5H109M111 60.5H129M92 61.5H108M112 61.5H128M93 62.5H107M113 62.5H127M95 63.5H105M115 63.5H125"/>
+  <path id="residue" fill="none" stroke="#ffb946" d="M75 40.5H85M73 41.5H87M72 42.5H88M71 43.5H88M70 44.5H88M69 45.5H77M83 45.5H88M69 46.5H75M85 46.5H88M68 47.5H74M86 47.5H88M68 48.5H74M86 48.5H88M68 49.5H73M87 49.5H88M68 50.5H73M87 50.5H88M68 51.5H73M87 51.5H88M68 52.5H73M87 52.5H88M68 53.5H73M87 53.5H88M68 54.5H73M87 54.5H88M68 55.5H74M86 55.5H88M68 56.5H74M86 56.5H88M69 57.5H75M85 57.5H88M69 58.5H77M83 58.5H88M70 59.5H88M71 60.5H88M72 61.5H88M73 62.5H87M75 63.5H85"/>
+  <g id="base">
+    <rect x="58" y="34" width="84" height="36" rx="4" fill="#ed687e"/>
+    <circle cx="120" cy="52" r="10" stroke="white" stroke-width="4" fill="none"/>
+  </g>
+  <rect id="patch" x="88" y="40" width="44" height="24" fill="none" stroke="#153e49" stroke-width=".9" stroke-dasharray="2 1"/>
+</defs>
+<rect width="960" height="462" fill="#f7f6f2" rx="18"/>
+<text x="40" y="50" class="title">F3 → F4　哪些像素变了？</text>
+<text x="40" y="93" class="h rose">深红色　574 个变色像素</text>
+<text x="40" y="129">虚线框　44 × 24，共 1,056 个位置</text>
+<text x="40" y="170" class="note">框里还有 482 个位置，颜色没变。</text>
+<g transform="translate(503 24) scale(7) translate(-88 -40)">
+  <rect x="88" y="40" width="44" height="24" fill="#f9dfdd"/>
+  <use href="#difference"/>
+  <rect x="88" y="40" width="44" height="24" fill="none" stroke="#153e49" stroke-width=".38" stroke-dasharray="1 .6"/>
+</g>
+<path d="M24 220H936" stroke="#cdd2d6"/>
+<g text-anchor="middle">
+ <g transform="translate(0 222)">
+  <text x="160" y="34" class="h">底图 F3　补 44 × 24</text>
+  <g transform="translate(160 110) scale(3) translate(-100 -52)"><use href="#base"/><use href="#patch"/></g>
+  <text x="160" y="200" class="h sea">与 F4 完全相同</text>
+ </g>
+ <g transform="translate(320 222)">
+  <text x="160" y="34" class="h">底图 F2　补 44 × 24</text>
+  <g transform="translate(160 110) scale(3) translate(-100 -52)"><use href="#base"/><use href="#residue"/><use href="#patch"/></g>
+  <text x="160" y="200" class="h rose">橙色　还差 262 个像素</text>
+ </g>
+ <g transform="translate(640 222)">
+  <text x="160" y="34" class="h">底图 F2　补 64 × 24</text>
+  <g transform="translate(160 110) scale(3) translate(-100 -52)"><use href="#base"/>
+   <rect x="68" y="40" width="64" height="24" fill="none" stroke="#153e49" stroke-width=".9" stroke-dasharray="2 1"/>
+  </g>
+  <text x="160" y="200" class="h sea">与 F4 完全相同</text>
+ </g>
+</g>
+</svg>

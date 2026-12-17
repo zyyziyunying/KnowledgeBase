@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="624" viewBox="0 0 920 624" role="img" aria-labelledby="title desc">
+<title id="title">F4 能拿到局部裁剪框吗？</title>
+<desc id="desc">每步从右往下判断。左边是退出局部重绘的路径，右边给出能进入损伤比较和保留局部框的条件。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="624" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">F4 能拿到局部裁剪框吗？</text>
+<text x="225" y="82" class="label" style="fill:#9f3846">在这里停下</text>
+<text x="665" y="82" class="label" style="fill:#07695b">满足条件才往下走</text>
+<rect x="437" y="106" width="456" height="72" rx="12" fill="#daf2e8"/>
+<text x="665" y="135" class="label" style="fill:#07695b">Surface 支持局部重绘？</text>
+<text x="665" y="160" class="code" style="fill:#07695b">supports_partial_repaint</text>
+<rect x="23" y="106" width="340" height="72" rx="12" fill="#ffe4e5"/>
+<text x="193" y="135" class="label" style="fill:#9f3846">Android Vulkan / GLES</text>
+<text x="193" y="160" class="hint" style="fill:#9f3846">本文路径不创建 FrameDamage</text>
+<path d="M435 142H366" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<text x="399" y="129" class="hint" style="fill:#9f3846">否</text>
+<path d="M665 180v27" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<text x="688" y="200" class="hint" style="fill:#07695b">是</text>
+<rect x="437" y="210" width="456" height="72" rx="12" fill="#daf2e8"/>
+<text x="665" y="239" class="label" style="fill:#07695b">有历史、允许比较、前树同尺寸？</text>
+<text x="665" y="264" class="hint" style="fill:#07695b">还要排除 force_full_repaint</text>
+<rect x="23" y="210" width="340" height="72" rx="12" fill="#ffe4e5"/>
+<text x="193" y="239" class="label" style="fill:#9f3846">标准 iOS 在此强制全帧</text>
+<text x="193" y="264" class="hint" style="fill:#9f3846">未传前树，按整帧标脏</text>
+<path d="M435 246H366" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<text x="399" y="233" class="hint" style="fill:#9f3846">否</text>
+<path d="M665 284v27" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<text x="688" y="304" class="hint" style="fill:#07695b">是</text>
+<rect x="437" y="314" width="456" height="72" rx="12" fill="#daf2e8"/>
+<text x="665" y="343" class="label" style="fill:#07695b">对照新旧层，再补这块缓冲的历史</text>
+<text x="665" y="368" class="hint" style="fill:#07695b">frame_damage  →  buffer_damage</text>
+<text x="193" y="344" class="" style="fill:#48566a">三组相同的 574 个变色像素</text>
+<text x="193" y="370" class="" style="fill:#48566a">不能直接代入这一步</text>
+<path d="M665 388v27" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="437" y="418" width="456" height="72" rx="12" fill="#daf2e8"/>
+<text x="665" y="447" class="label" style="fill:#07695b">非整帧，宽或高占比 ≤ 0.7？</text>
+<text x="665" y="472" class="code" style="fill:#07695b">ShouldPerformPartialRepaint</text>
+<rect x="23" y="418" width="340" height="72" rx="12" fill="#ffe4e5"/>
+<text x="193" y="447" class="label" style="fill:#9f3846">放弃局部框</text>
+<text x="193" y="472" class="hint" style="fill:#9f3846">提交时 buffer_damage 无值</text>
+<path d="M435 454H366" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<text x="399" y="441" class="hint" style="fill:#9f3846">否</text>
+<path d="M665 492v27" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<text x="688" y="512" class="hint" style="fill:#07695b">是</text>
+<rect x="437" y="522" width="456" height="72" rx="12" fill="#e1ecfc"/>
+<text x="665" y="551" class="label" style="fill:#27548b">保留损伤框，非空时查具体命令</text>
+<text x="665" y="576" class="hint" style="fill:#27548b">ClipRect、scissor、resolve 和复制</text>
+<rect x="23" y="522" width="340" height="72" rx="12" fill="#e9edf1"/>
+<text x="193" y="551" class="label" style="fill:#48566a">无局部损伤裁剪</text>
+<text x="193" y="576" class="hint" style="fill:#48566a">仍须查每次绘制实际覆盖哪里</text>
+</svg>

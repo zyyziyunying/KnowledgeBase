@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="418" viewBox="0 0 920 418" role="img" aria-labelledby="title desc">
+<title id="title">只包主体时，同一步白圈移动可以产生一份或两份新记录</title>
+<desc id="desc">只通知白圈，沿用主体子树，新录白圈。也通知主体时，主体和白圈分开重录。两种情况下都组装一次场景，F4 画面相同。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244;text-anchor:middle}
+.h{font-weight:650;font-size:20px}.note{font-size:16px;fill:#546175}
+.api{font:16px ui-monospace,monospace}
+.rose{fill:#a33446}.sea{fill:#086955}
+</style>
+<defs>
+ <g id="frame">
+  <rect x="-66" y="-42" width="132" height="74" rx="29" fill="#ed687e"/>
+  <ellipse cx="-33" cy="-29" rx="14" ry="3.7" fill="#ffd6d4"/>
+  <circle cx="-12" cy="-30" r="2.7" fill="#ffd6d4"/>
+  <circle cx="37" cy="-1" r="9.2" stroke="#fff" stroke-width="3.7" fill="none"/>
+  <text y="60" class="note">build() × 1</text>
+ </g>
+ <g id="ring">
+  <rect x="-87" y="-36" width="174" height="72" rx="11" fill="#fbe0df"/>
+  <text y="-5" class="rose h">新录白圈</text>
+  <text y="21" class="api">addPicture</text>
+ </g>
+ <path id="arrow" d="M0 0h44l-7 -6m7 6-7 6" stroke="#546175" stroke-width="2" fill="none"/>
+</defs>
+<rect width="920" height="418" rx="16" fill="#f7f6f2"/>
+<path d="M24 62H896 M24 216H896 M24 368H896" stroke="#cdd2d6"/>
+<g class="h">
+ <text x="115" y="39" class="h">谁收到通知</text>
+ <text x="431" y="39" class="h">只包主体 · 本步的两份记录</text>
+ <text x="803" y="39" class="h">场景结果 · F4</text>
+</g>
+<g transform="translate(0 134)">
+ <text x="115" y="-4" class="h">只通知白圈</text>
+ <text x="115" y="25" class="sea">新录 1 份</text>
+ <rect x="226" y="-36" width="174" height="72" rx="11" fill="#cef0e6"/>
+ <text x="313" y="-5" class="sea h">沿用主体</text>
+ <text x="313" y="21" class="api">addRetained</text>
+ <text x="431" y="6">＋</text><use href="#ring" x="549"/>
+ <use href="#arrow" x="662"/><use href="#frame" x="803"/>
+</g>
+<g transform="translate(0 286)">
+ <text x="115" y="-4" class="h">也通知主体</text>
+ <text x="115" y="25" class="rose">新录 2 份</text>
+ <rect x="226" y="-36" width="174" height="72" rx="11" fill="#fbe0df"/>
+ <text x="313" y="-5" class="rose h">新录主体</text>
+ <text x="313" y="21" class="api">addPicture</text>
+ <text x="431" y="6">＋</text><use href="#ring" x="549"/>
+ <use href="#arrow" x="662"/><use href="#frame" x="803"/>
+</g>
+<text x="460" y="398" class="note">每块色条表示一份 Picture。绿色沿用上一帧，粉色在这一帧新录。色条长度不表示耗时。</text>
+</svg>

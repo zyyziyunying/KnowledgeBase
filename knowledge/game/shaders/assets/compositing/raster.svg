@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img" aria-labelledby="title desc">
+<title id="title">白圈移开，A 点怎样变回粉色？</title>
+<desc id="desc">F3 时 A 在白圈左缘，B 在粉色主体上。F4 时 A 露出粉色，B 落在白圈右缘。下方为可能贡献 A 点颜色的两条路径，分别从几何填色和从已有图像取色。</desc>
+<view id="f3" viewBox="0 0 450 250"/>
+<view id="f4" viewBox="450 0 450 250"/>
+<style>
+text{font:20px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244;text-anchor:middle}
+.h{font-weight:650}.rose{fill:#a33446}.sea{fill:#087261}.note{font-size:17px;fill:#566174}
+</style>
+<defs>
+ <g id="jelly">
+  <rect x="8" y="8" width="144" height="80" rx="32" fill="#ed687e"/>
+  <ellipse cx="44" cy="22" rx="15" ry="4" fill="#ffd6d4"/>
+  <circle cx="67" cy="21" r="3" fill="#ffd6d4"/>
+ </g>
+ <circle id="ring" cy="52" r="10" fill="none" stroke="white" stroke-width="4"/>
+ <g id="marks" stroke="#293244" fill="none" stroke-width="2">
+  <circle cx="245" cy="142" r="7"/><circle cx="325" cy="142" r="7"/>
+  <path d="M245 149V212 M325 149V212"/>
+ </g>
+ <path id="arrow" d="M0 0H60l-8 -7m8 7-8 7" fill="none" stroke="#566174" stroke-width="2"/>
+</defs>
+<rect width="900" height="480" fill="#f7f6f2" rx="16"/>
+<text x="225" y="32" class="h">F3　圆心 x = 100</text>
+<text x="675" y="32" class="h">F4　圆心 x = 120</text>
+<g transform="translate(65 38) scale(2)"><use href="#jelly"/><use href="#ring" x="100"/></g>
+<g transform="translate(515 38) scale(2)"><use href="#jelly"/><use href="#ring" x="120"/></g>
+<use href="#marks"/><use href="#marks" x="450"/>
+<text x="245" y="236">A 白</text><text x="325" y="236" class="rose">B 粉</text>
+<text x="695" y="236" class="rose">A 粉</text><text x="775" y="236">B 白</text>
+<path d="M25 254H875" stroke="#d5d8df"/>
+<text x="450" y="288" class="h">看 A 点的粉色来自哪里</text>
+<rect x="30" y="310" width="218" height="58" rx="10" fill="#fbe0df"/>
+<text x="139" y="346" class="h rose">重放圆角矩形</text>
+<use href="#arrow" x="268" y="339"/>
+<rect x="350" y="310" width="260" height="58" rx="10" fill="white"/>
+<text x="480" y="346">顶点变换、片元填色</text>
+<rect x="30" y="390" width="218" height="58" rx="10" fill="#cef0e6"/>
+<text x="139" y="426" class="h sea">命中可用的缓存图</text>
+<use href="#arrow" x="268" y="419"/>
+<rect x="350" y="390" width="260" height="58" rx="10" fill="white"/>
+<text x="480" y="426">绘制图像、取样颜色</text>
+<path d="M630 339H656V419H630M656 379H703l-8 -7m8 7-8 7" fill="none" stroke="#566174" stroke-width="2"/>
+<rect x="725" y="326" width="146" height="106" rx="12" fill="white"/>
+<rect x="782" y="344" width="32" height="32" rx="5" fill="#ed687e"/>
+<text x="798" y="410" class="h">A 点恢复粉色</text>
+</svg>
