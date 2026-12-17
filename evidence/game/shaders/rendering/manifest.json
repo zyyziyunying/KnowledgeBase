@@ -1,0 +1,274 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.rendering",
+  "topic_document": "../../../../knowledge/game/shaders/游戏Shader从水面到护盾.md",
+  "verified_at": "2026-12-17",
+  "baseline_note": "GLSL ES 3.00、Three.js r180 WebGL 路径与 Mindustry v160.8。技术演讲仅作当时设计说明。离线实验、参数和排查步骤为独立教学设计。",
+  "claims": [
+    {
+      "id": "shader-interface",
+      "section": "1 一帧画面里，Shader 在哪里工作",
+      "statement": "顶点、片元的输入输出边界与插值，水面程序的接口。",
+      "source_ids": [
+        "glsl",
+        "mirror"
+      ]
+    },
+    {
+      "id": "shader-mirror",
+      "section": "2 水为什么会动，倒影从哪里来",
+      "statement": "平面反射纹理的生成与采样、法线扰动和视角混合。",
+      "source_ids": [
+        "mirror"
+      ]
+    },
+    {
+      "id": "shader-wave",
+      "section": "2 水为什么会动，倒影从哪里来",
+      "statement": "高度历史的通道、读写目标交换与网格受光。",
+      "source_ids": [
+        "waves",
+        "pingpong"
+      ]
+    },
+    {
+      "id": "shader-style",
+      "section": "3 怎样让玩家一眼看懂浪头",
+      "statement": "Rare 公开的水色、泡沫生成与消散设计。",
+      "source_ids": [
+        "rare"
+      ]
+    },
+    {
+      "id": "shader-shield",
+      "section": "4 护盾的亮边能挡住子弹吗",
+      "statement": "力场判定、绘制分支、图层缓冲、相机参数与片元邻域采样。",
+      "source_ids": [
+        "ability",
+        "layer",
+        "binding",
+        "outline"
+      ]
+    },
+    {
+      "id": "shader-post",
+      "section": "5 画面还差一点时，先改哪一层",
+      "statement": "高亮提取、多尺度模糊与叠加在后处理中的位置。",
+      "source_ids": [
+        "bloom"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "glsl",
+      "source_class": "official_document",
+      "title": "The OpenGL ES Shading Language 3.00, revision 6",
+      "publisher": "Khronos Group",
+      "retrieved_at": "2026-12-17",
+      "license": "© Khronos Group. All rights reserved.",
+      "url": "https://registry.khronos.org/OpenGL/specs/es/3.0/GLSL_ES_Specification_3.00.pdf",
+      "last_updated": "2016-01-29",
+      "applies_to": "GLSL ES 3.00 §2、§4.3、§4.5、§7、§8。限顶点和片元接口、插值与内置运算。"
+    },
+    {
+      "id": "mirror",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/jsm/objects/Water.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/jsm/objects/Water.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/objects/Water.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/objects/Water.js",
+      "raw_encoding": "identity",
+      "sha256": "65e1f76c3c0e0726d5370c25e00e1c855365a942fa5490c639371cd4d10bfc74",
+      "assertions": [
+        "gl_Position = projectionMatrix * mvPosition;",
+        "vec4 noise = getNoise( worldPosition.xz * size );",
+        "texture2D( normalSampler, uv3 )",
+        "mirrorCoord.xy / mirrorCoord.w + distortion",
+        "float rf0 = 0.3;",
+        "pow( ( 1.0 - theta ), 5.0 )",
+        "scope.visible = false;",
+        "renderer.setRenderTarget( renderTarget );",
+        "renderer.render( scene, mirrorCamera );"
+      ]
+    },
+    {
+      "id": "waves",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/webgl_gpgpu_water.html",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/webgl_gpgpu_water.html",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/webgl_gpgpu_water.html",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/webgl_gpgpu_water.html",
+      "raw_encoding": "identity",
+      "sha256": "50f6486b22b33d02b75c38a79da1d849e90f770cf1d4220dd9d4edb03311ec62",
+      "assertions": [
+        "gpuCompute.setVariableDependencies( heightmapVariable, [ heightmapVariable ] );",
+        "waterMesh.material.heightmap = tmpHeightmap;",
+        "float newHeight = ( ( north.x + south.x + east.x + west.x ) * 0.5 - (heightmapValue.y) ) * viscosity;",
+        "newHeight -= ( cos( mousePhase ) + 1.0 ) * deep;",
+        "heightmapValue.y = heightmapValue.x;",
+        "heightmapValue.x = newHeight;",
+        "vec3 objectNormal = vec3(",
+        "vec3 transformed = vec3( position.x, position.y, heightValue );"
+      ]
+    },
+    {
+      "id": "pingpong",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/jsm/misc/GPUComputationRenderer.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/jsm/misc/GPUComputationRenderer.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/misc/GPUComputationRenderer.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/misc/GPUComputationRenderer.js",
+      "raw_encoding": "identity",
+      "sha256": "478b7f1e782ffb1282923b445eba530ebe9bcf15095edde907d5b54281051608",
+      "assertions": [
+        "const nextTextureIndex = this.currentTextureIndex === 0 ? 1 : 0;",
+        "depVar.renderTargets[ currentTextureIndex ].texture",
+        "this.doRenderTarget( variable.material, variable.renderTargets[ nextTextureIndex ] );",
+        "this.currentTextureIndex = nextTextureIndex;",
+        "fragmentShader: computeFragmentShader"
+      ]
+    },
+    {
+      "id": "rare",
+      "source_class": "authoritative_blog",
+      "title": "The Technical Art of Sea of Thieves · SIGGRAPH 2018 Talks",
+      "publisher": "ACM SIGGRAPH / Rare Ltd.",
+      "retrieved_at": "2026-12-17",
+      "license": "© 2018 owner/author(s), see ACM permission notice.",
+      "url": "https://history.siggraph.org/wp-content/uploads/2022/09/2018-Talks-Ang_The-Technical-Art-of-Sea-of-Thieves.pdf",
+      "author": "Nigel Ang, Andrew Catling, Francesco Cifariello Ciardi, Valentine Kozin (Rare Ltd.)",
+      "published_at": "2018-08-12",
+      "applies_to": "2018 年公开的 Sea of Thieves 技术方案 §1.1，DOI 10.1145/3214745.3214820。",
+      "credibility_note": "研发团队的会议短文，补充波峰、交界泡沫与美术控制的设计动机。未公开具体实现与参数，不推断后续版本。"
+    },
+    {
+      "id": "ability",
+      "source_class": "official_source",
+      "title": "Anuken/Mindustry / core/src/mindustry/entities/abilities/ForceFieldAbility.java",
+      "publisher": "Anuken",
+      "retrieved_at": "2026-12-17",
+      "license": "GPL-3.0",
+      "repository_url": "https://github.com/Anuken/Mindustry",
+      "revision": "19a0f40d44514f4802a8b79770456e7e32e34da0",
+      "path": "core/src/mindustry/entities/abilities/ForceFieldAbility.java",
+      "web_url": "https://github.com/Anuken/Mindustry/blob/19a0f40d44514f4802a8b79770456e7e32e34da0/core/src/mindustry/entities/abilities/ForceFieldAbility.java",
+      "raw_url": "https://raw.githubusercontent.com/Anuken/Mindustry/19a0f40d44514f4802a8b79770456e7e32e34da0/core/src/mindustry/entities/abilities/ForceFieldAbility.java",
+      "raw_encoding": "identity",
+      "sha256": "5a0b30975e7c90e30d428be82e389614182fd4d9a8e39d9bc9ad7a98841ff64e",
+      "assertions": [
+        "Intersector.isInRegularPolygon(paramField.sides",
+        "b.absorb();",
+        "paramUnit.shield -= b.type().shieldDamage(b);",
+        "paramField.alpha = 1f;",
+        "if(Vars.renderer.animateShields)",
+        "Fill.poly(unit.x, unit.y, sides, realRad, rotation);",
+        "Lines.poly(unit.x, unit.y, sides, radius, rotation);",
+        "realRad = radiusScale * radius;"
+      ]
+    },
+    {
+      "id": "layer",
+      "source_class": "official_source",
+      "title": "Anuken/Mindustry / core/src/mindustry/core/Renderer.java",
+      "publisher": "Anuken",
+      "retrieved_at": "2026-12-17",
+      "license": "GPL-3.0",
+      "repository_url": "https://github.com/Anuken/Mindustry",
+      "revision": "19a0f40d44514f4802a8b79770456e7e32e34da0",
+      "path": "core/src/mindustry/core/Renderer.java",
+      "web_url": "https://github.com/Anuken/Mindustry/blob/19a0f40d44514f4802a8b79770456e7e32e34da0/core/src/mindustry/core/Renderer.java",
+      "raw_url": "https://raw.githubusercontent.com/Anuken/Mindustry/19a0f40d44514f4802a8b79770456e7e32e34da0/core/src/mindustry/core/Renderer.java",
+      "raw_encoding": "identity",
+      "sha256": "130fc5d6d0ba38867cac94319d067bca284ec8aade54a924fadb4b4b6e0ae49a",
+      "assertions": [
+        "effectBuffer.resize(graphics.getWidth(), graphics.getHeight());",
+        "if(animateShields && Shaders.shield != null)",
+        "Draw.drawRange(Layer.shields, 1f, () -> effectBuffer.begin(Color.clear)",
+        "effectBuffer.blit(Shaders.shield);"
+      ]
+    },
+    {
+      "id": "binding",
+      "source_class": "official_source",
+      "title": "Anuken/Mindustry / core/src/mindustry/graphics/Shaders.java",
+      "publisher": "Anuken",
+      "retrieved_at": "2026-12-17",
+      "license": "GPL-3.0",
+      "repository_url": "https://github.com/Anuken/Mindustry",
+      "revision": "19a0f40d44514f4802a8b79770456e7e32e34da0",
+      "path": "core/src/mindustry/graphics/Shaders.java",
+      "web_url": "https://github.com/Anuken/Mindustry/blob/19a0f40d44514f4802a8b79770456e7e32e34da0/core/src/mindustry/graphics/Shaders.java",
+      "raw_url": "https://raw.githubusercontent.com/Anuken/Mindustry/19a0f40d44514f4802a8b79770456e7e32e34da0/core/src/mindustry/graphics/Shaders.java",
+      "raw_encoding": "identity",
+      "sha256": "7454f246ca2454574f1f2f64a334328edb5411f4f62ae74ef962838a173f9884",
+      "assertions": [
+        "super(\"shield\", \"screenspace\");",
+        "Core.camera.position.x - Core.camera.width / 2",
+        "setUniformf(\"u_invsize\", 1f/Core.camera.width, 1f/Core.camera.height);"
+      ]
+    },
+    {
+      "id": "outline",
+      "source_class": "official_source",
+      "title": "Anuken/Mindustry / core/assets/shaders/shield.frag",
+      "publisher": "Anuken",
+      "retrieved_at": "2026-12-17",
+      "license": "GPL-3.0",
+      "repository_url": "https://github.com/Anuken/Mindustry",
+      "revision": "19a0f40d44514f4802a8b79770456e7e32e34da0",
+      "path": "core/assets/shaders/shield.frag",
+      "web_url": "https://github.com/Anuken/Mindustry/blob/19a0f40d44514f4802a8b79770456e7e32e34da0/core/assets/shaders/shield.frag",
+      "raw_url": "https://raw.githubusercontent.com/Anuken/Mindustry/19a0f40d44514f4802a8b79770456e7e32e34da0/core/assets/shaders/shield.frag",
+      "raw_encoding": "identity",
+      "sha256": "fd06006a16d4a84fb5f2e4d4981d08f4869c526b555a44a2e0a462d003186e60",
+      "assertions": [
+        "#define ALPHA 0.18",
+        "#define step 2.0",
+        "vec2 coords = (T * u_texsize) + u_offset;",
+        "vec2 v = u_invsize;",
+        "T + vec2(0, -step) * v",
+        "texture2D(u_texture, T).a < 0.9 && maxed.a > 0.9",
+        "color.a = ALPHA;"
+      ]
+    },
+    {
+      "id": "bloom",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/jsm/postprocessing/UnrealBloomPass.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/jsm/postprocessing/UnrealBloomPass.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/postprocessing/UnrealBloomPass.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/postprocessing/UnrealBloomPass.js",
+      "raw_encoding": "identity",
+      "sha256": "d92742959879b461f25348b2abddc7ca0d48527e7718340bcfa29fa771e2799a",
+      "assertions": [
+        "this.highPassUniforms[ 'luminosityThreshold' ].value = this.threshold;",
+        "UnrealBloomPass.BlurDirectionX;",
+        "UnrealBloomPass.BlurDirectionY;",
+        "this._fsQuad.material = this.compositeMaterial;",
+        "blending: AdditiveBlending"
+      ]
+    }
+  ]
+}

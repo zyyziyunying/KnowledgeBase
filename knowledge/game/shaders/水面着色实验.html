@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水面着色实验 · 游戏 Shader</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#0c1620;--line:#2c404c;--muted:#aac1cc;--teal:#75e5d0}
+body{margin:0;background:var(--paper);color:#f1f6f8;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:clamp(16px,4vw,46px)}
+header,.row,label,.strip{display:flex;align-items:center;gap:12px}
+header,.row,.strip{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:20px}
+h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:.04em}
+small,output{font:13px/1.6 ui-monospace,monospace;color:var(--teal)}
+p{margin:6px 0;color:var(--muted);font-size:15px}
+button,select{font:inherit;font-size:14px;color:inherit;background:#192b38;border:1px solid #405766;padding:8px 14px;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal)}
+#play{background:var(--teal);color:#102431;font-weight:650;min-width:80px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.scene{position:relative;border-radius:14px;overflow:hidden;background:#142838}
+canvas{display:block;width:100%;height:auto}
+#sea{aspect-ratio:16/10}
+#profile{position:absolute;left:12px;bottom:7px;font-size:12px;color:#bad7e1;pointer-events:none}
+.strip{margin:14px 0 10px}
+.strip select{max-width:100%}
+fieldset{margin:0 0 16px;border:0;padding:0 0 15px;border-bottom:1px solid var(--line)}
+legend{font-size:13px;color:var(--teal);letter-spacing:.06em;padding:0 0 5px}
+label{cursor:pointer;padding:7px 0;font-size:15px}
+label span{margin-left:auto;color:var(--muted);font:13px ui-monospace,monospace}
+input{margin:0;accent-color:var(--teal);cursor:pointer}
+input[type=checkbox]{width:18px;height:18px}
+input[type=range]{width:100%;height:22px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--muted)}
+pre{overflow:auto;background:#071019;padding:16px;border-radius:10px;font:13px/1.6 ui-monospace,monospace}
+#fault{color:#ffbc98;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .lab{grid-template-columns:1fr;gap:14px}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ aside>div{grid-column:1/-1}
+ fieldset{margin:0}
+ label span{display:none}
+ #profile{font-size:10px;bottom:2px}
+}
+@media(max-width:420px){label{font-size:14px;gap:6px}button,select{padding:7px 9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>WEBGL 2　/　GLSL ES 3.00</small><h1>水面着色实验</h1></div>
+  <div class="row"><button id="play">暂停</button><button id="reset">重置</button></div>
+</header>
+<p id="fault" role="alert" hidden></p>
+<div class="lab">
+  <section>
+    <div class="scene">
+      <canvas id="sea" width="1280" height="800" aria-label="暮色中的海湾，水面下方是同一时刻的横截面"></canvas>
+      <span id="profile">横截面 · 距相机前方 5 个单位</span>
+    </div>
+    <div class="strip">
+      <label>观察通道
+        <select id="view"><option>最终画面</option><option>顶点高度</option><option>表面法线</option><option>菲涅耳权重</option><option>浪尖遮罩</option></select>
+      </label>
+      <button id="flat">只留平面</button>
+    </div>
+    <p id="hint" aria-live="polite"></p>
+  </section>
+  <aside>
+    <fieldset><legend>01　顶点阶段</legend>
+      <label><input id="move" type="checkbox" checked>网格起伏<span>height</span></label>
+    </fieldset>
+    <fieldset><legend>02　片元阶段</legend>
+      <label><input id="slope" type="checkbox" checked>随波法线<span>N</span></label>
+      <label><input id="mirror" type="checkbox" checked>环境反射<span>F</span></label>
+      <label><input id="crest" type="checkbox" checked>浪尖亮色<span>mask</span></label>
+    </fieldset>
+    <div>
+      <div class="row"><label for="eye">相机高度</label><output id="eyeText" for="eye"></output></div>
+      <input type="range" id="eye" min="0.55" max="2.60" step="0.05" value="1.25">
+      <div class="row"><label for="wave">波幅倍率</label><output id="waveText" for="wave"></output></div>
+      <input type="range" id="wave" min="0" max="1.5" step="0.05" value="1">
+      <p>暂停后逐项切换。看下方截面判断水面是否真的抬高，再看灯塔和落日的倒影。</p>
+    </div>
+  </aside>
+</div>
+<details><summary>查看本页运行的顶点和片元代码</summary>
+<p>两段程序共用 waves。大浪同时影响位置和坡度，小波只改变法线，倒影采样一张程序绘制的海湾图。</p>
+<h3>顶点着色器</h3><pre id="vs"></pre>
+<h3>片元着色器</h3><pre id="fs"></pre></details>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const sea = el('sea');
+const switches = ['move','slope','mirror','crest'].map(el);
+const view = el('view');
+
+// 绘制一次远景。水面通过同一张纹理取色，图像的下边缘是远岸。
+function coast() {
+  const image = document.createElement('canvas');
+  image.width=1600; image.height=360;
+  const c=image.getContext('2d');
+  let seed=27;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  function shape(color, ...points) {
+    c.fillStyle=color; c.beginPath();
+    for(let i=0;i<points.length;i+=2) c.lineTo(points[i],points[i+1]);
+    c.closePath(); c.fill();
+  }
+  const sky=c.createLinearGradient(0,0,0,360);
+  ['#335480','#8f87ad','#f09489','#ffc17e','#ffdf9f'].forEach((color,i)=>sky.addColorStop(i/4,color));
+  c.fillStyle=sky; c.fillRect(0,0,1600,360);
+  const halo=c.createRadialGradient(1060,211,38,1060,211,390);
+  halo.addColorStop(0,'#ffde80');halo.addColorStop(1,'#fe907000');
+  c.fillStyle=halo;c.fillRect(0,0,1600,360);
+  c.fillStyle='#fffbce';c.beginPath();c.arc(1060,211,58,0,Math.PI*2);c.fill();
+  for(let i=0;i<42;i++){
+    const x=rand()*1600,y=rand()*270,w=30+rand()*180;
+    shape('#ffe4b636',x-w,y,x-w*.2,y-1-rand()*8,x+w,y+2,x,y+3);
+  }
+  for(let i=0;i<4;i++){
+    const x=650+55*i+rand()*21,y=140-i*13+rand()*45;
+    c.strokeStyle='#493c55';c.lineWidth=3;
+    c.beginPath();c.moveTo(x-15,y-6);c.quadraticCurveTo(x-6,y-6,x,y);
+    c.quadraticCurveTo(x+5,y-10,x+16,y-11);c.stroke();
+  }
+  function ridge(color,points,trees) {
+    for(let j=1;j<points.length;j++){
+      const [a,b]=points[j-1], [x,y]=points[j];
+      let last=b;
+      for(let i=a;i<x;i+=4){
+        const h=b+(y-b)*(i-a)/(x-a)+rand()*7;
+        shape(color,i-1,last,i+4,h,i+4,362,i-1,362);
+        last=h;
+        if(trees && rand()<.55 && h<334){
+          const t=rand()*trees+8;
+          shape(color,i-t*.22,h+12,i,h-t,i+t*.22,h+12);
+        }
+      }
+    }
+  }
+  ridge('#bd7880',[[0,215],[320,230],[480,187],[584,243],[760,216],[932,298],[1060,327],[1260,264],[1376,170],[1512,201],[1600,137]]);
+  ridge('#745977',[[0,168],[340,303],[512,260],[608,285],[708,264],[920,341],[1060,366],[1220,323],[1424,228],[1600,204]],14);
+  ridge('#343451',[[0,121],[144,200],[340,259],[504,314],[696,360]],55);
+  ridge('#292f4c',[[1140,360],[1312,304],[1416,290],[1600,182]],39);
+  ridge('#192538',[[0,229],[176,290],[344,271],[432,276],[560,352],[604,360]],0);
+  shape('#22253b',330,286,344,142,369,142,386,286);
+  shape('#ffb078',370,154,386,282,372,282);
+  shape('#161e36',334,160,334,151,380,151,380,160);
+  shape('#ffe89f',344,149,344,125,369,125,369,149);
+  shape('#192339',330,126,357,103,384,126);
+  c.fillStyle='#212539';c.fillRect(355,90,3,22);c.fillRect(355,125,3,25);
+  c.fillStyle='#ffce75';for(const y of [180,212,244]) c.fillRect(356,y,5,12);
+  return image;
+}
+const shared=`#version 300 es
+precision highp float;
+uniform float time, eye, amplitude;
+uniform bool move, slope, mirror, crest;
+
+// x 是高度，yz 是高度对水平坐标的两个偏导。
+vec3 wave(vec2 p, vec2 k, float a, float speed) {
+    float phase = dot(k,p) - speed*time;
+    return a * vec3(sin(phase), k*cos(phase));
+}
+vec3 waves(vec2 p) {
+    return amplitude * (
+        wave(p, vec2(.93, 2.1), .078, 1.35)
+      + wave(p, vec2(-1.4, 4.3), .045, 1.8)
+      + wave(p, vec2(3.7, 6.5), .021, 2.4)
+      + wave(p, vec2(6.2, -10.0), .008, 3.2));
+}
+`;
+const vertex=shared+`
+layout(location=0) in vec2 grid;
+out vec3 point;
+void main() {
+    // +z 向前。远处间距增大，近处保留更多顶点。
+    float z = .35 * pow(100.0, grid.y);
+    vec2 p = vec2(grid.x * z, z);
+    float h = move ? waves(p).x : 0.0;
+    point = vec3(p.x, h, z);
+    // 透视除法后，将静水远边对齐至画面自下而上 60% 处。
+    gl_Position = vec4(p.x, 1.8*(h-eye+eye*z/35.0) + .2*z, z-.5, z);
+}`;
+const fragment=shared+`
+in vec3 point;
+uniform sampler2D bay;
+uniform int channel;
+out vec4 color;
+void main() {
+    vec3 w = waves(point.xz);
+    // 小波只改变法线。屏幕上一个片元跨过太多波纹时逐渐淡出。
+    float fade = 1.0-smoothstep(.025,.14,length(fwidth(point.xz)));
+    w.yz += amplitude * fade * (
+        wave(point.xz,vec2(8.,27.),.004,3.7).yz
+      + wave(point.xz,vec2(-13.,39.),.002,4.3).yz
+      + wave(point.xz,vec2(21.,62.),.001,5.7).yz);
+    vec3 N = slope ? normalize(vec3(-w.y, 1.0, -w.z)) : vec3(0,1,0);
+    vec3 V = normalize(vec3(0,eye,0) - point);
+    float facing = clamp(dot(N,V),0.0,1.0);
+    float F = .06 + .94*pow(1.0-facing,5.0);
+    float peak = smoothstep(.066,.149,point.y);
+    // 用静态远景近似反射，按坡度扭动采样位置。
+    vec2 uv = vec2(.5+.5*point.x/point.z, 2.25*((eye-point.y)/point.z-eye/35.0));
+    uv += N.xz * vec2(.105,.59);
+    vec3 sky = texture(bay,uv).rgb;
+    vec3 water = mix(vec3(.009,.033,.085),vec3(.016,.20,.26),
+                     clamp(.38+.41*N.z+point.y*1.5,0.0,1.0));
+    if (mirror) {
+        water = mix(water,sky, .22+.78*F);
+        float sun = length((uv-vec2(.6625,.414))*vec2(4.44,1.0));
+        water += vec3(1.0,.55,.19)*(1.0-smoothstep(.10,.19,sun));
+    }
+    if (crest) water = mix(water,vec3(.18,.76,.71),peak*.47);
+    // 颜色按 sRGB 编码，调试通道直接显示数值。
+    vec3 rgb = mix(water*12.92,1.055*pow(water,vec3(1.0/2.4))-.055,
+                   step(vec3(.0031308),water));
+    if (channel==1) rgb=vec3(.5+point.y*1.7);
+    if (channel==2) rgb=.5+.5*N;
+    if (channel==3) rgb=vec3(F);
+    if (channel==4) rgb=vec3(peak);
+    color=vec4(rgb,1);
+}`;
+el('vs').textContent=vertex;
+el('fs').textContent=fragment;
+// 远景与横截面。截面采样连续高度函数，使用同一个波函数。
+const quad=`#version 300 es
+out vec2 uv;
+void main() {
+    uv=vec2(gl_VertexID==1 ? 2.0:0.0,gl_VertexID==2 ? 2.0:0.0);
+    gl_Position=vec4(uv*2.0-1.0,0,1);
+}`;
+const backdrop=shared+`
+in vec2 uv;
+uniform sampler2D bay;
+out vec4 color;
+void main(){
+    vec3 s=texture(bay,vec2(uv.x,(uv.y-.60)/.4)).rgb;
+    color=vec4(mix(12.92*s,1.055*pow(s,vec3(1./2.4))-.055,step(vec3(.0031308),s)),1);
+}`;
+const section=shared+`
+in vec2 uv;
+out vec4 color;
+void main() {
+    float x=(uv.x-.5)*10.;
+    float h=move ? waves(vec2(x,5.)).x : 0.;
+    float y=(uv.y-.58)*.82;
+    vec3 ink=mix(vec3(.055,.111,.16),vec3(.07,.20,.25),step(y,h));
+    if(abs(y)<.004 && fract(x*3.)<.5) ink=vec3(.45,.56,.61);
+    float d=abs(y-h)/max(fwidth(y-h),.001);
+    color=vec4(mix(ink,vec3(.45,.94,.85),1.-smoothstep(1.,2.3,d)),1.);
+}`;
+
+function start() {
+  const gl=sea.getContext('webgl2',{alpha:false,antialias:true});
+  if(!gl) throw Error('此实验需要 WebGL 2。请在支持 WebGL 2 的浏览器中打开。');
+  function program(v,f) {
+    const p=gl.createProgram();
+    for (const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]) {
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,src);
+      gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(p,shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const loc=id=>gl.getUniformLocation(p,id);
+    const uniforms=['move','slope','mirror','crest','channel','time','eye','amplitude'].map(loc);
+    return ()=>{
+      gl.useProgram(p);
+      switches.forEach((input,i)=>gl.uniform1i(uniforms[i],+input.checked));
+      gl.uniform1i(uniforms[4],view.selectedIndex);
+      gl.uniform1f(uniforms[5],time);
+      gl.uniform1f(uniforms[6],+el('eye').value);
+      gl.uniform1f(uniforms[7],+el('wave').value);
+    };
+  }
+  const sky=program(quad,backdrop), water=program(vertex,fragment), profile=program(quad,section);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,coast());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
+
+  const vertices=[],indices=[],cols=256,rows=256;
+  for(let j=0;j<=rows;j++){
+    for(let i=0;i<=cols;i++){
+      vertices.push(2*i/cols-1,j/rows);
+      if(i<cols && j<rows){
+        const a=j*(cols+1)+i, b=a+cols+1;
+        indices.push(a,b,a+1,b,b+1,a+1);
+      }
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.enableVertexAttribArray(0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);
+
+  let time=0, last=0, pending=0, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now) {
+    pending=0;
+    if(playing && last) time+=Math.min(.1,(now-last)/1000);
+    last=now;
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.viewport(0,100,1280,700);
+    sky();
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.enable(gl.DEPTH_TEST);
+    water();
+    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_INT,0);
+    gl.disable(gl.DEPTH_TEST);
+    gl.viewport(0,0,1280,100);
+    profile();
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    if(playing) pending=requestAnimationFrame(frame);
+  }
+  function refresh() {
+    el('play').textContent=playing?'暂停':'播放';
+    el('eyeText').value=(+el('eye').value).toFixed(2);
+    el('waveText').value=(+el('wave').value).toFixed(2)+' ×';
+    el('hint').textContent=[
+      '先关闭网格起伏，保留随波法线。截面变直以后，水面还能映出破碎的落日吗？',
+      '灰色代表零高度，越亮越高。关掉网格起伏，整张水面应变成同一种灰色。',
+      '红、绿、蓝分别编码法线的 X、Y、Z 分量。关闭随波法线后，水面会变成均匀的浅绿色。',
+      '白色表示更强的反射权重 F。关掉随波法线，比较近处和远处。此处显示混合前的 F。',
+      '白色是高处的浪尖。此处显示上色前的遮罩，关闭浪尖亮色仍能检查它。'
+    ][view.selectedIndex];
+    if(!pending) pending=requestAnimationFrame(frame);
+  }
+  for(const input of document.querySelectorAll('input,select')) input.oninput=refresh;
+  el('play').onclick=()=>{playing=!playing;last=0;refresh()};
+  el('flat').onclick=()=>{
+    for(const input of switches) input.checked=false;
+    view.selectedIndex=0;
+    refresh();
+  };
+  el('reset').onclick=()=>{
+    for(const input of switches) input.checked=true;
+    for(const input of document.querySelectorAll('input[type=range]')) input.value=input.defaultValue;
+    view.selectedIndex=0;
+    time=last=0;
+    refresh();
+  };
+  refresh();
+}
+function showError(message) {
+  el('fault').hidden=false;
+  el('fault').textContent=message;
+  for(const input of document.querySelectorAll('button,input,select')) input.disabled=true;
+}
+sea.addEventListener('webglcontextlost',()=>showError('WebGL 上下文已丢失，请重新加载本页。'));
+try {start()} catch(error) {showError(error.message)}
+</script>
+</body>
+</html>
