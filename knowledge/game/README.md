@@ -8,4 +8,6 @@
 | Shader 怎样改变形状、受光和画面中的玩法提示？ | [游戏 Shader 与实时视觉效果](shaders/README.md) |
 | AI 如何参与资产制作、实时渲染、场景与关卡组装？ | [AI 原生游戏研发与自动化](ai-game-development/README.md) |
 
+想接着上一次的调研往下做，见[游戏调研路线与完成标准](ROADMAP.md)。
+
 返回[知识地图](../../README.md)。
