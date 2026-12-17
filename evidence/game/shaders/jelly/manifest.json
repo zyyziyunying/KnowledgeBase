@@ -1,0 +1,133 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.jelly",
+  "topic_document": "../../../../knowledge/game/shaders/果冻按压与回弹.md",
+  "verified_at": "2026-12-17",
+  "baseline_note": "Three.js r180 的 Ammo 体积示例与物理材质片段，以及 Flutter 固定版本弹簧求解。Plop 仅作交互观察。页面的解析曲面、材质近似和定时回放均为独立教学设计。",
+  "claims": [
+    {
+      "id": "jelly-geometry",
+      "section": "2 形状和亮斑为什么能分家",
+      "statement": "软体节点与渲染顶点的对应关系，位置与法线的更新入口。",
+      "source_ids": [
+        "volume"
+      ]
+    },
+    {
+      "id": "jelly-light",
+      "section": "3 果冻为什么看起来有一层皮",
+      "statement": "高光的方向与粗糙度、透射射线的投影取样与衰减。",
+      "source_ids": [
+        "specular",
+        "transmission"
+      ]
+    },
+    {
+      "id": "jelly-motion",
+      "section": "4 松手以后，果冻还记得什么",
+      "statement": "弹簧的起始偏移、初速度、两种阻尼分支和停止条件。",
+      "source_ids": [
+        "spring"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "volume",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/physics_ammo_volume.html",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/physics_ammo_volume.html",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/physics_ammo_volume.html",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/physics_ammo_volume.html",
+      "raw_encoding": "identity",
+      "sha256": "e1111a0de40dbc6f8b41965d00e66e5c17548a69fd90eb46319518901dd4ea9e",
+      "assertions": [
+        "softBodyHelpers.CreateFromTriMesh(",
+        "sbConfig.set_kPR( pressure );",
+        "physicsWorld.stepSimulation( deltaTime, 10 );",
+        "const association = geometry.ammoIndexAssociation;",
+        "const nodePos = node.get_m_x();",
+        "const nodeNormal = node.get_m_n();",
+        "volumePositions[ indexVertex ] = x;",
+        "volumeNormals[ indexVertex ] = nx;",
+        "geometry.attributes.position.needsUpdate = true;",
+        "geometry.attributes.normal.needsUpdate = true;"
+      ]
+    },
+    {
+      "id": "specular",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "1b4146e447c9fc15356058907f2bc544da644b5db6c6693e17d86ca67a4acce8",
+      "assertions": [
+        "float roughness = material.roughness;",
+        "float alpha = pow2( roughness );",
+        "vec3 halfDir = normalize( lightDir + viewDir );",
+        "float dotNH = saturate( dot( normal, halfDir ) );",
+        "float D = D_GGX( alpha, dotNH );"
+      ]
+    },
+    {
+      "id": "transmission",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/transmission_pars_fragment.glsl.js",
+      "publisher": "mrdoob",
+      "retrieved_at": "2026-12-17",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/transmission_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/transmission_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/transmission_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "586f774384f3442bdca1270d203b19f4cc318fd56ee522cdecc4a8b1cb9fc8fc",
+      "assertions": [
+        "refract( - v, normalize( n ), 1.0 / ior )",
+        "return normalize( refractionVector ) * thickness * modelScale;",
+        "log2( transmissionSamplerSize.x ) * applyIorToRoughness( roughness, ior )",
+        "vec3 refractedRayExit = position + transmissionRay;",
+        "vec2 refractionCoords = ndcPos.xy / ndcPos.w;",
+        "getTransmissionSample( refractionCoords, roughness, ior );",
+        "volumeAttenuation( length( transmissionRay ), attenuationColor, attenuationDistance )"
+      ]
+    },
+    {
+      "id": "spring",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/physics/spring_simulation.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/physics/spring_simulation.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/physics/spring_simulation.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/physics/spring_simulation.dart",
+      "raw_encoding": "identity",
+      "sha256": "b1314b994ca1b62fbf569308804345bf4390444a07667e85da0f54595edc9af2",
+      "assertions": [
+        "_SpringSolution(spring, start - end, velocity)",
+        "nearZero(_solution.x(time), tolerance.distance)",
+        "nearZero(_solution.dx(time), tolerance.velocity)",
+        "final double c2 = velocity - (r * distance);",
+        "final double c2 = (velocity - r * distance) / w;",
+        "_c1 * math.cos(_w * time) + _c2 * math.sin(_w * time)"
+      ]
+    }
+  ]
+}

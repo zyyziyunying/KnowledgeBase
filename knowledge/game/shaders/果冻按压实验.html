@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>果冻按压实验 · Shader 01</title>
+<style>
+:root{--ink:#342233;--sub:#756675;--line:#e9deda;--red:#bf3155;--peach:#ffebdf;--white:#fffefa;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f9f5ef;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{max-width:1176px;padding:26px 32px 48px;margin:auto}
+header,.row,.pill,.bar,.tag,button,label{display:flex;align-items:center;gap:8px}
+header,.row,.bar{justify-content:space-between}
+header{gap:18px;margin-bottom:18px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.2;letter-spacing:.03em}
+h2{font-size:16px}
+p{font-size:14px;color:var(--sub);line-height:1.65}
+header p{margin-top:6px}
+small,output,.data{font:600 13px/1.4 ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums;color:var(--red)}
+small{letter-spacing:.14em;display:block;margin-bottom:6px;font-size:12px}
+button,select{font:inherit;font-size:14px;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--white);min-height:38px;padding:6px 12px;cursor:pointer;justify-content:center;white-space:nowrap}
+button:hover,select:hover{border-color:#c79da9}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #a454bb;outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:18px;align-items:start}
+.card{background:var(--white);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 12px #60243904}
+.board{overflow:hidden}
+.stage{position:relative;isolation:isolate}
+.stage canvas{width:100%;display:block;touch-action:none;cursor:crosshair;aspect-ratio:1.39}
+.stage canvas:focus-visible{outline-offset:-4px}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cells{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:var(--line)}
+.cells div{background:radial-gradient(ellipse at 50% 45%,#fffefd 5%,#fff9f4 75%,#faf0e9)}
+.cells div:last-child{background:radial-gradient(ellipse,#fffaf7,#ffede8)}
+.tag{position:absolute;left:4%;top:4.8%;color:#5a4250;font-size:14px;font-weight:650;pointer-events:none}
+.tag b{background:#f0e6e1;border-radius:7px;display:grid;place-items:center;width:24px;height:24px;font:700 14px system-ui}
+.tag:nth-child(even){left:54%}
+.tag:nth-child(n+3){top:54.8%}
+.tag:last-child{color:var(--red)}
+.tag:last-child b{background:var(--red);color:white}
+.bar{padding:12px 18px;border-top:1px solid var(--line);gap:16px}
+.bar p{font-size:13px}
+.bar strong{white-space:nowrap;font-size:14px}
+aside{display:grid;gap:14px}
+.group{padding:16px 18px}
+.pill{gap:5px;margin:10px 0 0}
+.pill button{flex:1;padding:6px 4px}
+input{accent-color:var(--red);margin:0;cursor:pointer}
+input[type=range]{width:100%;height:23px;display:block}
+input[type=checkbox]{width:17px;height:17px}
+label{font-size:14px;cursor:pointer}
+.control{margin-top:9px}
+.control .row{margin-bottom:2px}
+.toggles{margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:15px}
+.subline{margin:14px 0;border:0;border-top:1px solid var(--line)}
+.graph{display:block;width:100%;margin:8px 0 2px}
+.graph .axis{stroke:#988895;stroke-dasharray:4 4;fill:none;stroke-width:1.4}
+#state{color:#8f304c;font-weight:650;font-size:13px}
+.legend{font-size:12px}
+.legend b{color:var(--red)}
+.timeline{margin-top:14px;padding:14px 18px}
+.timeline .row{gap:10px;flex-wrap:wrap}
+.timeline .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#play{min-width:90px}
+#ticks{display:flex;justify-content:space-between;gap:4px}
+#ticks button{font-size:13px;padding:0 3px;min-height:28px;border:none;color:var(--sub);background:none}
+#ticks button:hover{color:var(--red);text-decoration:underline}
+#clock{margin-top:10px}
+#readout{margin-left:auto;text-align:right}
+#explain{margin-top:14px}
+details{padding:14px 18px;margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:8px}
+pre{overflow:auto;max-height:350px;background:#312238;color:#fff4ef;padding:14px;border-radius:10px;font:13px/1.55 monospace}
+#fault{background:#ffe6d3;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:940px){
+ main{padding:18px}
+ .layout{grid-template-columns:1fr}
+ aside{grid-template-columns:1fr 1fr}
+ .stage canvas{aspect-ratio:1.47}
+}
+@media(max-width:630px){
+ main{padding:14px 10px 32px}
+ header{align-items:start;margin:4px 4px 14px;position:relative}
+ header p{font-size:13px}
+ header button{position:absolute;right:0;top:10px}
+ header h1{font-size:25px}
+ .layout,aside{gap:10px}
+ aside{grid-template-columns:1fr}
+ .stage canvas{aspect-ratio:1.04}
+ .tag{font-size:12px;gap:5px;top:3%}
+ .tag:nth-child(n+3){top:53%}
+ .tag b{width:19px;height:19px;border-radius:5px;font-size:12px}
+ .bar{gap:8px;padding:9px 12px}
+ .bar strong{display:none}
+ .timeline,.group{padding:12px}
+ .timeline{margin-top:10px}
+ .timeline .actions{gap:5px}
+ .actions button{padding:5px 9px;font-size:13px}
+ #readout{font-size:12px}
+ #ticks button{font-size:12px}
+ .graph{max-height:115px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>SHADER　/　01</small><h1>果冻按压实验</h1>
+  <p>初始画面停在按下去的一刻。先点「松手」，再按住任一块果冻拖动，四格同步响应。</p></div>
+  <button id="reset"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8a6.2 6.2 0 1 1 1 5M3 3v5h5"/></svg>重置</button>
+</header>
+<p id="fault" role="alert" hidden></p>
+<div class="layout">
+<div>
+  <figure class="card board">
+    <div class="stage">
+      <div class="cells" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+      <canvas id="screen" width="1440" height="1040" tabindex="0" aria-label="四格同步按压。按住空格按压，方向键移动，松开空格释放。"></canvas>
+      <svg id="overlay" aria-hidden="true"></svg>
+      <div class="tags">
+        <div class="tag"><b>A</b>静止参照</div>
+        <div class="tag"><b>B</b>只改法线</div>
+        <div class="tag"><b>C</b>只改形状</div>
+        <div class="tag"><b>D</b>形状 ＋ 法线</div>
+      </div>
+    </div>
+    <figcaption class="bar"><strong>看哪里？</strong><p id="guide"></p></figcaption>
+  </figure>
+  <section class="card timeline">
+    <div class="row">
+      <div class="actions">
+        <button class="primary" id="play">▶ 回放</button>
+        <button id="hold">固定按压</button><button id="release">松手</button>
+      </div>
+      <span id="state" aria-live="polite"></span><output id="readout" for="clock"></output>
+    </div>
+    <input id="clock" aria-label="固定动作时间，毫秒" type="range" min="0" max="2400" value="0" step="10">
+    <div id="ticks" role="group" aria-label="跳转到指定动作">
+      <button data-t="0">按住</button><button data-t="500">拖动</button><button data-t="800">松手 ①</button>
+      <button data-t="980">再按</button><button data-t="1330">松手 ②</button><button data-t="2400">结束</button>
+    </div>
+    <p class="legend">上方按钮可跳到指定动作。拖动时间轴回到固定回放，方向键每次移动 10 毫秒。</p>
+  </section>
+</div>
+<aside>
+  <section class="card group">
+    <div class="row"><h2>观察角度</h2><output id="angleText" for="angle"></output></div>
+    <div class="pill" id="angles"><button data-angle="0">正面</button><button data-angle="36">斜看</button><button data-angle="82">侧面</button></div>
+    <div class="control"><input type="range" min="0" max="82" value="36" id="angle" aria-label="观察角度"></div>
+    <hr class="subline">
+    <div class="row"><h2>经过触点的截面</h2><output id="depth"></output></div>
+    <svg class="graph" viewBox="0 0 280 112" role="img" aria-label="灰虚线表示静止上表面，红实线表示发生位移的上表面">
+      <path id="area" fill="#ffded8"/>
+      <path id="ref" class="axis"/>
+      <path id="line" fill="none" stroke="#c33458" stroke-width="2.5"/>
+      <path id="mark" stroke="#783454" stroke-dasharray="2 3"/>
+      <circle r="4" id="dot" fill="#b42551" stroke="white" stroke-width="1.3"/>
+    </svg>
+    <p class="legend">虚线 A / B　<b>实线 C / D</b>　·　数值以静止半径为 1</p>
+    <div class="row control">
+      <label for="compare"><input type="checkbox" id="compare">对照静止位置</label>
+      <output id="offset"></output>
+    </div>
+    <p class="legend" id="offsetHelp" hidden>深色点是按压前的位置，白圈是同一点现在的位置。偏移量按画面中的静止半径折算。</p>
+  </section>
+  <section class="card group">
+    <h2>灯光与材质</h2>
+    <div class="control"><div class="row"><label for="lamp">灯光左右移动</label><output for="lamp" id="lampText"></output></div>
+    <input id="lamp" type="range" min="-80" max="80" value="-48"></div>
+    <div class="control"><div class="row"><label for="rough">粗糙度</label><output for="rough" id="roughText"></output></div>
+    <input id="rough" type="range" min="0.08" max="0.85" value="0.24" step="0.01"></div>
+    <div class="toggles">
+      <label><input id="shell" type="checkbox" checked>透亮外皮</label>
+      <label><input id="fruit" type="checkbox" checked>内层花纹</label>
+    </div>
+    <hr class="subline">
+    <div class="row"><h2>松手反应</h2>
+      <select id="mode" aria-label="松手反应"><option value="spring">弹几下</option><option value="soft">平稳恢复</option><option value="snap">立即复位</option></select>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="slow" checked>回放 ¼ 倍速</label>
+      <label><input type="checkbox" id="marker" checked>触点标记</label>
+    </div>
+    <p id="explain" class="legend">停在「再按」前后，切换松手反应。看红线有没有越过虚线，再看第二次按压从哪儿开始。</p>
+  </section>
+</aside>
+</div>
+<details class="card">
+  <summary>如何读这四格？</summary>
+  <p>横着看，形状相同，法线不同。法线也会影响明暗、边缘光和透亮外皮下的花纹。竖着看，法线设置相同，网格位移不同。先关掉内层花纹，再移动灯光。</p>
+  <p>白圈标出同一个材料点在画面中的位置，即使它被前沿挡住也会显示。拖动以静止顶部的水平面为准，触点限制在中心附近，接近侧面时只沿左右拖动。也可以聚焦画面，按住空格并用方向键操作。</p>
+  <p>页面默认停在中心按住的状态。直接按压会接管当前深度和速度。自由操作不录制，拖时间轴或回放会回到同一条预设轨迹。回放中可暂停，改变材质或角度不会重置进度。</p>
+  <p>这里用弹簧控制一个凹坑和整体压扁量，用弯曲的采样坐标表现夹心。没有模拟液体流动、体积守恒或真实透射。截面只画上表面。</p>
+</details>
+<details class="card"><summary>查看正在运行的 GLSL 着色器</summary>
+<h3>顶点着色器</h3><pre id="vs"></pre><h3>片元着色器</h3><pre id="fs"></pre></details>
+</main>
+<script id="model">
+'use strict';
+// 归一化按压量 d，正值向下。每个事件先按旧目标求解到事件时刻，再改变目标。
+function evolve(state,dt,held,mode) {
+  if(!held && mode==='snap') return {d:0,v:0};
+  const target=held?1:0, omega=held?30:18;
+  const zeta=held || mode==='soft'?1:.28;
+  const a=omega*zeta, w=omega*Math.sqrt(1-zeta*zeta);
+  const c=Math.cos(w*dt), s=w===0?dt:Math.sin(w*dt)/w;
+  const e=Math.exp(-a*dt), x=state.d-target;
+  return {
+    d:target+e*(x*c+(state.v+a*x)*s),
+    v:e*(state.v*c-(a*state.v+omega*omega*x)*s)
+  };
+}
+function replay(ms,mode){
+  const x=ms>200 && ms<750 ? .36*Math.sin(Math.PI*(ms-200)/550)**2 : 0;
+  const state={d:1,v:0};
+  if(ms<800) return {...state,x,held:true,label:ms>200 && ms<750?'拖动':'按住'};
+  const first=evolve(state,Math.min(ms-800,180)/1000,false,mode);
+  if(ms<980) return {...first,x,held:false,label:'第一次松手'};
+  const second=evolve(first,Math.min(ms-980,350)/1000,true,mode);
+  if(ms<1330) return {...second,x,held:true,label:'再次按压'};
+  return {...evolve(second,(ms-1330)/1000,false,mode),x,held:false,label:ms===2400?'回放结束':'第二次松手'};
+}
+function projection(s,c,t,d){
+  const z=height(s.x,s.y,d,s.x,s.y);
+  return [s.x*(1+.16*d),s.y*(1+.16*d)*c+z*t];
+}
+function settled(s,target){
+  return Math.abs(s.d-target)<=.0001 && Math.abs(s.v)<=.001;
+}
+function depthLabel(s){
+  const drop=height(s.x,s.y,0,s.x,s.y)-height(s.x,s.y,s.d,s.x,s.y);
+  if(Math.abs(drop)<.0005) return settled(s,0)?'已回位':'接近原位';
+  return (drop>0?'下沉 ':'上弹 ')+Math.abs(drop).toFixed(3);
+}
+function contact(x,y,cosAngle){
+  if(cosAngle<.35) y=0;
+  const f=Math.max(1,Math.hypot(x,y)/.72);
+  return {x:x/f,y:y/f};
+}
+// 材料坐标在单位圆盘内，z 轴朝上。水平扩展与局部凹坑可以同时观察。
+function height(x,y,d,cx,cy){
+  const r2=x*x+y*y, u=Math.max(0,1-r2*r2);
+  const dent=Math.exp(-((x-cx)**2+(y-cy)**2)/.125);
+  return .54*Math.pow(u,.38)*(1-.26*d)-.54*.26*d-.31*d*u*dent;
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('screen');
+const common=`#version 300 es
+precision highp float;
+uniform vec2 center, scale, tilt;
+uniform float depth;
+uniform bool deform, relight;
+vec3 project(vec3 p){
+  return vec3(p.x, tilt.x*p.y+tilt.y*p.z, tilt.x*p.z-tilt.y*p.y);
+}
+`;
+const vertex=common+`
+layout(location=0) in vec3 disk;   // xy 是材料坐标，z 区分上下表面
+out vec2 xy;
+out vec3 normal;
+out float top;
+void main(){
+  xy=disk.xy;
+  top=disk.z;
+  float r2=dot(xy,xy);
+  float u=r2>.99999 ? 0. : 1.-r2*r2;
+  float z0=top*.54*pow(u,.38);
+  vec2 q=xy-center;
+  float g=exp(-dot(q,q)/.125);
+  float pit=top>0. ? .31*g : 0.;
+  float d=deform?depth:0.;
+  float z=z0*(1.-.26*d)-.54*.26*d-pit*d*u;
+  vec3 p=project(vec3(xy*(1.+.16*d),z));
+  gl_Position=vec4(p.xy*scale,-.5*p.z,1.);
+
+  // 对整个高度求导。横向拉宽后，同一段高度变化分摊到更长距离上。
+  float dn=relight?depth:0.;
+  vec2 du=-4.*r2*xy;
+  vec2 grad=top*.54*.38*pow(max(.00001,u),-.62)*du*(1.-.26*dn)
+            -pit*dn*(du-16.*u*q);
+  normal=project(u==0. ? vec3(xy,0.) : top*normalize(vec3(-grad,1.+.16*dn)));
+}`;
+const fragment=common+`
+in vec2 xy;
+in vec3 normal;
+in float top;
+uniform float lightAngle, rough;
+uniform bool shell, fruit;
+out vec4 frag;
+
+float spot(float r,float edge,float softness){
+  return 1.-smoothstep(edge-softness,edge+softness,r);
+}
+// 夹心中一朵小花和气泡，全部在材料坐标里生成。
+vec3 pattern(vec2 p,vec3 base){
+  vec2 v=p-vec2(-.34,-.31);
+  float angle=atan(v.y,v.x);
+  float r=length(v);
+  vec3 tint=mix(base,vec3(1.,.74,.23),spot(r,.177+.039*cos(angle*5.),.013)*.86);
+  tint=mix(tint,vec3(1.,.97,.68),spot(r,.063,.009));
+  for(int i=0;i<9;i++){
+    float f=float(i);
+    vec2 c=vec2(cos(f*2.4),sin(f*2.4))*(.48+.25*sin(f*7.3));
+    vec2 b=(p-c)/(.022+.032*(.5+.5*sin(f*13.9)));
+    float d=length(b);
+    float bubble=.35*spot(abs(d-.79),.1,.17)+.75*spot(length(b-vec2(-.29,.35)),.25,.13);
+    tint=mix(tint,vec3(1.,.92,.66),bubble);
+  }
+  return tint;
+}
+void main(){
+  vec3 n=normalize(normal);
+  vec3 l=normalize(vec3(sin(lightAngle),.67,cos(lightAngle)));
+  float facing=clamp(n.z,0.,1.);
+  float lit=clamp(.52+.48*dot(n,l),0.,1.);
+  float rim=pow(1.-facing,2.);
+  float band=smoothstep(.52,.99,length(xy));
+  vec3 color=mix(vec3(.27,.004,.042),vec3(1.,.13,.21),lit*lit);
+  color=mix(color,vec3(1.,.22,.043),band*.43);
+  if(shell){
+    // 透亮的边沿和内层暖色。外皮本身不从背景取样。
+    color+=vec3(.24,.067,.032)*pow(facing,3.);
+    float innerGlow=exp(-42.*pow(abs(length(xy)-.87),2.));
+    color+=vec3(.38,.09,.012)*innerGlow*(.5-.5*n.y);
+    color*=.40+.60*smoothstep(.04,.85,facing);
+    color*=.66+.34*smoothstep(.05,.85,lit);
+    color+=vec3(.73,.23,.07)*pow(1.-facing,4.);
+    color+=vec3(.64,.18,.006)*smoothstep(.28,.97,-n.y)*band;
+  }
+  if(fruit){
+    vec2 uv=xy;
+    if(shell) uv-=.125*vec2(n.x,n.y*tilt.x-n.z*tilt.y);
+    color=mix(color,pattern(uv,color),smoothstep(.0,.3,top)*(1.-band));
+  }
+  // 可移动的主高光和固定的柔光条。粗糙度只控制反光的宽度和峰值。
+  vec3 h=normalize(l+vec3(0,0,1));
+  float power=6.+4./(rough*rough);
+  float gloss=pow(max(0.,dot(h,n)),power)*(1.-.91*rough);
+  float strip=length((n.xy-vec2(.66,.36))*vec2(1.,.46));
+  float edgeLight=spot(strip,.039+.10*rough,.011+.14*rough);
+  float lamp=spot(length((n.xy-h.xy)*vec2(.75,1.)),.072,.008+.12*rough);
+  color+=vec3(1.,.89,.84)*(gloss*(.83+lamp)+1.18*edgeLight*(1.-rough)*facing);
+  color+=vec3(.92,.68,.53)*spot(abs(facing-.25),.013,.018+.07*rough)*lit*lit*(1.-rough);
+  color+=vec3(.55,.30,.22)*rim*(.36+.64*lit);
+  vec3 rgb=1.055*pow(max(color,vec3(.0)),vec3(1./2.4))-.055;
+  frag=vec4(rgb,1);
+}`;
+const quad=`#version 300 es
+out vec2 pos;
+void main(){
+  pos=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  gl_Position=vec4(pos,0.,1.);
+}`;
+const shadow=common+`
+in vec2 pos;
+out vec4 frag;
+void main(){
+  vec2 q=pos/scale-vec2(.045,-.57*tilt.y-.065);
+  q/=vec2(.99,.19+.82*tilt.x)*(1.+.16*depth);
+  float r=dot(q,q);
+  float a=.21*exp(-r*1.6)+.19*(1.-smoothstep(.12,1.18,r));
+  frag=vec4(.50,.105,.095,a);
+}`;
+$('vs').textContent=vertex;
+$('fs').textContent=fragment;
+
+function renderer(){
+  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true});
+  if(!gl) throw Error('本实验需要 WebGL 2。请在启用硬件加速且支持 WebGL 2 的浏览器中打开。');
+  function program(v,f){
+    const p=gl.createProgram();
+    for(const [kind,code] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+      const shader=gl.createShader(kind);
+      gl.shaderSource(shader,code);
+      gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(p,shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const locations={};
+    for(let j=0;j<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);j++){
+      const {name}=gl.getActiveUniform(p,j);
+      locations[name]=gl.getUniformLocation(p,name);
+    }
+    return values=>{
+      gl.useProgram(p);
+      for(const name in locations){
+        const loc=locations[name],v=values[name];
+        if(Array.isArray(v)) gl.uniform2fv(loc,v);
+        else if(typeof v==='boolean') gl.uniform1i(loc,+v);
+        else gl.uniform1f(loc,v);
+      }
+    };
+  }
+  const jelly=program(vertex,fragment),ground=program(quad,shadow);
+  const rings=90,slices=160,vertices=[],indices=[];
+  for(const face of [1,-1]){
+    for(let i=0;i<=rings;i++){
+      const r=Math.sin(i/rings*Math.PI*.5);
+      const start=vertices.length/3;
+      for(let j=0;j<slices;j++){
+        const a=2*Math.PI*j/slices;
+        vertices.push(r*Math.cos(a),r*Math.sin(a),face);
+        if(i===rings)continue;
+        const a0=start+j,b=start+(j+1)%slices;
+        indices.push(a0,b,a0+slices,b,b+slices,a0+slices);
+      }
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+  gl.enableVertexAttribArray(0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+  return (s,scale,c,t)=>{
+    const w=canvas.width/2,h=canvas.height/2;
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    for(let i=0;i<4;i++){
+      const deform=i>1,relight=!!(i%2),d=deform?s.d:0;
+      gl.viewport(i%2*w,(i<2?h:0)-Math.round(.047*h),w,h);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(i%2*w,i<2?h:0,w,h);
+      gl.disable(gl.DEPTH_TEST);
+      ground({scale,tilt:[c,t],depth:d});
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.enable(gl.DEPTH_TEST);
+      jelly({scale,tilt:[c,t],deform,relight,center:[s.x,s.y],depth:s.d,
+        lightAngle:+$('lamp').value*Math.PI/180,rough:+$('rough').value,
+        fruit:$('fruit').checked,shell:$('shell').checked});
+      gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+      gl.disable(gl.SCISSOR_TEST);
+    }
+  };
+}
+
+function run(){
+  const render=renderer();
+  let ms=0, playing=false, live=null, previous=0, pending=0, pointer=null;
+  const mode=()=>$('mode').value;
+  const sample=()=>live || {...replay(ms,mode()),y:0};
+  function layout(){
+    const w=canvas.width/2,h=canvas.height/2;
+    const a=+$('angle').value*Math.PI/180;
+    const c=Math.cos(a), t=Math.sin(a);
+    const unit=Math.min(.38*w,h*(.332+.091*t*t));
+    return {c,t,scale:[2*unit/w,2*unit/h]};
+  }
+  function graph(s){
+    const set=(id,key,value)=>$(id).setAttribute(key,value);
+    const extent=Math.sqrt(1-s.y*s.y);
+    const x=(i,d)=>140+106*i*(1+.16*d);
+    const y=(i,d)=>87-90*height(i,s.y,d,s.x,s.y);
+    function curve(d){
+      let path='';
+      for(let j=0;j<=120;j++){
+        const i=extent*(j/60-1);
+        path+=(j?'L':'M')+x(i,d).toFixed(2)+' '+y(i,d).toFixed(2);
+      }
+      return path;
+    }
+    const line=curve(s.d),px=x(s.x,s.d);
+    set('ref','d',curve(0));
+    set('area','d',line+'L'+x(extent,s.d)+' 110H'+x(-extent,s.d)+'Z');
+    set('line','d',line);
+    set('mark','d','M'+px+' 6V108');
+    set('dot','cx',px);
+    set('dot','cy',y(s.x,s.d));
+    $('depth').textContent=depthLabel(s);
+  }
+  function markPoints(s,scale,c,t){
+    const compare=$('compare').checked;
+    const [x0,y0]=projection(s,c,t,0),[x1,y1]=projection(s,c,t,s.d);
+    const w=canvas.clientWidth/2,h=canvas.clientHeight/2;
+    const unit=w*scale[0]/2;
+    $('offset').textContent=compare?'偏移 '+Math.hypot(x1-x0,y1-y0).toFixed(3):'';
+    $('offsetHelp').hidden=!compare;
+    let marks='';
+    if(compare || (s.held && $('marker').checked)){
+      for(let i=0;i<4;i++){
+        const cx=(.5+i%2)*w,cy=(.547+(i>1?1:0))*h;
+        const x=cx+(i>1?x1:x0)*unit, y=cy-(i>1?y1:y0)*unit;
+        if(compare && i>1){
+          const a=cx+x0*unit,b=cy-y0*unit;
+          marks+='<line x1="'+a+'" y1="'+b+'" x2="'+x+'" y2="'+y+'" stroke="#542437" stroke-dasharray="3 3"/>';
+          marks+='<circle cx="'+a+'" cy="'+b+'" r="3.5" fill="#542437"/>';
+        }
+        const circle='<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(6,.09*unit)+'" fill="none"';
+        marks+=circle+' stroke="#75213e80" stroke-width="3"/>'+circle+' stroke="white" stroke-width="1.7"/>';
+      }
+    }
+    $('overlay').innerHTML=marks;
+  }
+  function draw(){
+    const s=sample();
+    const {scale,c,t}=layout();
+    render(s,scale,c,t);
+    markPoints(s,scale,c,t);
+    graph(s);
+    $('clock').value=ms;
+    $('readout').value=live?'自由操作':Math.round(ms)+' ms';
+    const label=live?(s.held?'按压中':(s.d===0 && s.v===0?'已静止':'恢复中')):s.label;
+    if($('state').textContent!==label) $('state').textContent=label;
+    $('play').textContent=playing?'Ⅱ 暂停':(!live && ms>0 && ms<2400?'▶ 继续':'▶ 回放');
+    $('angleText').value=$('angle').value+'°';
+    $('lampText').value=$('lamp').value+'°';
+    $('roughText').value=(+$('rough').value).toFixed(2);
+    for(const b of document.querySelectorAll('[data-angle]')) b.setAttribute('aria-pressed',b.dataset.angle===$('angle').value);
+    $('guide').textContent=t>.86?'看底排的高度和宽度。前沿可能挡住凹坑，再看右侧或下方的红色截面线。':
+      '先横看 A 和 B 的亮斑，再竖看 B 和 D 的轮廓。试试切到侧面。';
+  }
+  function advance(now){
+    const dt=Math.max(0,now-previous);
+    previous=now;
+    if(playing){
+      ms=Math.min(2400,ms+dt*($('slow').checked ? .25 : 1));
+      if(ms>=2400)playing=false;
+    }else if(live){
+      Object.assign(live,evolve(live,dt/1000,live.held,mode()));
+      if(!moving()){live.d=+live.held;live.v=0}
+    }
+  }
+  function moving(){
+    return live && !settled(live,+live.held);
+  }
+  function frame(now){
+    pending=0;
+    advance(Math.max(previous,now));
+    draw();
+    if(playing||moving()) request();
+  }
+  function request(){
+    if(!pending) pending=requestAnimationFrame(frame);
+  }
+  function seek(time){
+    pointer=null;
+    live=null;
+    playing=false;
+    ms=time;
+    request();
+  }
+  function press(held,point){
+    advance(performance.now());
+    const s=sample();
+    playing=false;
+    live={...s,...point,held};
+    if(!held && mode()==='snap') Object.assign(live,{d:0,v:0});
+    request();
+  }
+  function point(e,col,row){
+    const rect=canvas.getBoundingClientRect();
+    const {c,t,scale}=layout();
+    const x=((e.clientX-rect.left)*2/rect.width-col-.5)*2/scale[0];
+    const sy=(.547+row-(e.clientY-rect.top)*2/rect.height)*2/scale[1];
+    // 固定的顶部操作面，侧看时避免除以非常小的余弦。
+    return contact(x,(sy-.54*t)/Math.max(.35,c),c);
+  }
+  canvas.onpointerdown=e=>{
+    if(pointer || e.button!==0 || !e.isPrimary) return;
+    const rect=canvas.getBoundingClientRect();
+    const col=+(e.clientX>=rect.left+rect.width/2),row=+(e.clientY>=rect.top+rect.height/2);
+    canvas.setPointerCapture(e.pointerId);
+    pointer={id:e.pointerId,col,row};
+    press(true,point(e,col,row));
+  };
+  canvas.onpointermove=e=>{
+    if(pointer && pointer.id===e.pointerId && live){
+      Object.assign(live,point(e,pointer.col,pointer.row));
+      request();
+    }
+  };
+  function release(e){
+    if(!pointer || (e && pointer.id!==e.pointerId)) return;
+    pointer=null;
+    press(false);
+  }
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
+  canvas.onkeydown=e=>{
+    if(pointer && pointer.id!=='key')return;
+    if(e.code==='Space'){
+      e.preventDefault();
+      if(!e.repeat){
+        pointer={id:'key'};
+        const {x,y}=sample();
+        press(true,contact(x,y,layout().c));
+      }
+    }else if(e.key.startsWith('Arrow') && pointer){
+      e.preventDefault();
+      const x=live.x+.05*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+      const y=live.y+.05*((e.key==='ArrowUp')-(e.key==='ArrowDown'));
+      Object.assign(live,contact(x,y,layout().c));
+      request();
+    }
+  };
+  canvas.onkeyup=e=>{if(e.code==='Space' && pointer?.id==='key')release()};
+  canvas.onblur=()=>{if(pointer?.id==='key')release()};
+  window.addEventListener('blur',()=>release());
+  $('clock').oninput=e=>seek(+e.target.value);
+  $('hold').onclick=()=>seek(0);
+  $('release').onclick=()=>{pointer=null;press(false)};
+  $('play').onclick=()=>{
+    if(playing){advance(performance.now());playing=false;ms=Math.round(ms/10)*10}
+    else{
+      if(live||ms>=2400)seek(0);
+      previous=performance.now();playing=true;
+    }
+    request();
+  };
+  for(const b of document.querySelectorAll('[data-t]')) b.onclick=()=>seek(+b.dataset.t);
+  for(const b of document.querySelectorAll('[data-angle]')) b.onclick=()=>{
+    $('angle').value=b.dataset.angle;
+    request();
+  };
+  for(const control of document.querySelectorAll('aside input,select')) control.oninput=request;
+  $('compare').oninput=()=>{
+    $('marker').disabled=$('compare').checked;
+    request();
+  };
+  $('reset').onclick=()=>{
+    for(const input of document.querySelectorAll('aside input')){
+      if(input.type==='checkbox') input.checked=input.defaultChecked;
+      else input.value=input.defaultValue;
+    }
+    $('mode').selectedIndex=0;
+    $('marker').disabled=false;
+    seek(0);
+  };
+  new ResizeObserver(()=>{
+    const k=Math.min(2,devicePixelRatio,1600/canvas.clientWidth);
+    canvas.width=2*Math.max(1,Math.round(canvas.clientWidth*k/2));
+    canvas.height=2*Math.max(1,Math.round(canvas.clientHeight*k/2));
+    request();
+  }).observe(canvas);
+  request();
+}
+function fail(message){
+  $('fault').hidden=false;
+  $('fault').textContent=message;
+  for(const c of document.querySelectorAll('input,button,select'))c.disabled=true;
+}
+canvas.addEventListener('webglcontextlost',()=>fail('WebGL 上下文已丢失，请重新加载页面。'));
+try{run()}catch(e){fail(e.message)}
+</script>
+</body>
+</html>
