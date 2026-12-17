@@ -1,0 +1,434 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "flutter-backdrop-filter-frame-attribution",
+  "topic_document": "../../../../knowledge/flutter/rendering/动态背景滤镜与帧耗时归因.md",
+  "verified_at": "2026-12-17",
+  "baseline_note": "Flutter 3.47.9 framework and engine revisions, a fixed AOSP Android 13 EGL producer, and Perfetto GPU data source documentation. Source-level verification of the named implementations with no device performance measurements.",
+  "claims": [
+    {
+      "id": "flutter-backdrop-001",
+      "section": "一次背景滤镜如何绘制",
+      "statement": "BackdropFilter reads already painted content and uses its ancestor clip. ImageFilter.compose applies the inner filter first, and ImageFilter.shader is an Impeller API with a runtime support check. The optional Gaussian blur bounds change sampling and normalization at the boundary.",
+      "source_ids": [
+        "flutter-backdrop-widget",
+        "dart-ui-painting"
+      ]
+    },
+    {
+      "id": "flutter-backdrop-002",
+      "section": "一次背景滤镜如何绘制",
+      "statement": "Impeller Gaussian blur expands input coverage, prepares a downsample pass and two directional passes, and marks the resulting snapshot for runtime-effect rasterization. The runtime effect filter may resnapshot its input to account for the texture transform and padding before supplying the sampler and size.",
+      "source_ids": [
+        "impeller-gaussian-blur",
+        "impeller-snapshot",
+        "impeller-runtime-effect-filter"
+      ]
+    },
+    {
+      "id": "flutter-backdrop-003",
+      "section": "一次背景滤镜如何绘制",
+      "statement": "The backdrop ID groups captures within the scene. Impeller reuses the filtered snapshot when the group has multiple uses and equal filters, and compose equality includes both filters. Runtime-effect equality compares uniform contents. Overlapping users of the same ID see the backdrop before the overlapping filters rendered.",
+      "source_ids": [
+        "dart-ui-compositing",
+        "impeller-first-pass-dispatcher",
+        "impeller-backdrop-canvas",
+        "display-list-compose-filter",
+        "display-list-runtime-effect-filter"
+      ]
+    },
+    {
+      "id": "flutter-backdrop-004",
+      "section": "从光栅慢帧定位到前序提交",
+      "statement": "The pinned Android 13 BufferQueue producer moves the previous acquire fence into a local variable and saves the current acquire fence. The EGL producer then waits outside the lock on the previous fence to throttle production.",
+      "source_ids": [
+        "android-13-buffer-queue-producer"
+      ]
+    },
+    {
+      "id": "flutter-backdrop-005",
+      "section": "从光栅慢帧定位到前序提交",
+      "statement": "FrameTiming.rasterDuration is elapsed time between rasterStart and rasterFinish. Available GPU data source names and counters depend on the Perfetto producer. AGI frame capture offers OpenGL on ANGLE and Vulkan.",
+      "source_ids": [
+        "dart-ui-frame-timing",
+        "perfetto-gpu",
+        "android-gpu-inspector-quickstart"
+      ]
+    },
+    {
+      "id": "flutter-backdrop-006",
+      "section": "用对照实验定位可省的工作",
+      "statement": "Impeller looks up glyphs using the transform's rounded font scale and a subpixel position. CreateGlyphAtlas returns the current atlas when no new glyphs are needed and can draw and upload missing glyphs by appending them to the current texture.",
+      "source_ids": [
+        "impeller-glyph-atlas"
+      ]
+    },
+    {
+      "id": "flutter-backdrop-007",
+      "section": "从光栅慢帧定位到前序提交",
+      "statement": "The pinned Android 13 SurfaceFlinger lists layers and dumps the HWC vsync period followed by desired present, actual present and frame ready times for a named layer. BufferLayer uses the display refresh timestamp if the present fence is invalid on a connected physical display, and the desired present time if the frame ready fence is invalid.",
+      "source_ids": [
+        "android-13-surface-flinger",
+        "android-13-frame-tracker",
+        "android-13-buffer-layer"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "flutter-backdrop-widget",
+      "source_class": "official_source",
+      "title": "Flutter BackdropFilter widget",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "c197ca5199e9ee5661e865596c9c07294dfab51c",
+      "path": "packages/flutter/lib/src/widgets/basic.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/c197ca5199e9ee5661e865596c9c07294dfab51c/packages/flutter/lib/src/widgets/basic.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/c197ca5199e9ee5661e865596c9c07294dfab51c/packages/flutter/lib/src/widgets/basic.dart",
+      "raw_encoding": "identity",
+      "sha256": "620616d73d79e62dcdbdc893ce9d3ae51cf70a429a7998b39891b71d64329efa",
+      "assertions": [
+        "class BackdropFilter extends SingleChildRenderObjectWidget",
+        "The filter will be applied to all the area within its parent or ancestor"
+      ]
+    },
+    {
+      "id": "dart-ui-painting",
+      "source_class": "official_source",
+      "title": "Flutter dart:ui ImageFilter",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/lib/ui/painting.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/lib/ui/painting.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/lib/ui/painting.dart",
+      "raw_encoding": "identity",
+      "sha256": "9858458e34b236815023634099223d845fe13f38bc309f330605fc5ad7a93e9e",
+      "assertions": [
+        "result = outer(inner(source)).",
+        "enables \"bounded blur\" mode",
+        "static bool get isShaderFilterSupported"
+      ]
+    },
+    {
+      "id": "impeller-gaussian-blur",
+      "source_class": "official_source",
+      "title": "Impeller Gaussian blur implementation",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/impeller/entity/contents/filters/gaussian_blur_filter_contents.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/entity/contents/filters/gaussian_blur_filter_contents.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/entity/contents/filters/gaussian_blur_filter_contents.cc",
+      "raw_encoding": "identity",
+      "sha256": "8fec478695a22af6bc8af6a1c2d34b04125ec450ec1e1e1744a84bf0f6d881af",
+      "assertions": [
+        "return output_limit.Expand(Point(blur_radii.x, blur_radii.y));",
+        "fml::StatusOr<RenderTarget> pass1_out = MakeDownsampleSubpass(",
+        "fml::StatusOr<RenderTarget> pass2_out = MakeBlurSubpass(",
+        "fml::StatusOr<RenderTarget> pass3_out = MakeBlurSubpass(",
+        ".needs_rasterization_for_runtime_effects = true"
+      ]
+    },
+    {
+      "id": "impeller-snapshot",
+      "source_class": "official_source",
+      "title": "Impeller runtime-effect snapshot requirements",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/impeller/renderer/snapshot.h",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/renderer/snapshot.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/renderer/snapshot.h",
+      "raw_encoding": "identity",
+      "sha256": "3678c87a99be9a6be814bae677d75ea2a390320c656d5ae7ef1959d60e5af81e",
+      "assertions": [
+        "bool ShouldRasterizeForRuntimeEffects() const",
+        "needs_rasterization_for_runtime_effects;"
+      ]
+    },
+    {
+      "id": "impeller-runtime-effect-filter",
+      "source_class": "official_source",
+      "title": "Impeller runtime effect image filters",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/impeller/entity/contents/filters/runtime_effect_filter_contents.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/entity/contents/filters/runtime_effect_filter_contents.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/entity/contents/filters/runtime_effect_filter_contents.cc",
+      "raw_encoding": "identity",
+      "sha256": "b64b86bf38d2252a0e816aa714388bdbc927fdfbf7d4325005d4520095d7659e",
+      "assertions": [
+        "if (input_snapshot->ShouldRasterizeForRuntimeEffects())",
+        "renderer, entity, {.coverage_expansion = 0}",
+        "texture_input_copy[0].texture = input_snapshot->texture;",
+        "memcpy(uniforms_->data(), &size, sizeof(Size));"
+      ]
+    },
+    {
+      "id": "dart-ui-compositing",
+      "source_class": "official_source",
+      "title": "Flutter scene backdrop ID contract",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/lib/ui/compositing.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/lib/ui/compositing.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/lib/ui/compositing.dart",
+      "raw_encoding": "identity",
+      "sha256": "ac0ffb0faaba5c50d932da5e653773596a6fac89e60bd3bca9de4af198f28a35",
+      "assertions": [
+        "If overlapping backdrop filters use the same backdropId",
+        "will apply their filter to the cached backdrop"
+      ]
+    },
+    {
+      "id": "impeller-first-pass-dispatcher",
+      "source_class": "official_source",
+      "title": "Impeller backdrop filter equality checks",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
+      "raw_encoding": "identity",
+      "sha256": "c05cef1ffca55858769ab266b595db831c7822a035930503770905f6e227a7ab",
+      "assertions": [
+        "data.all_filters_equal = (*data.last_backdrop == *shared_backdrop);"
+      ]
+    },
+    {
+      "id": "impeller-backdrop-canvas",
+      "source_class": "official_source",
+      "title": "Impeller Canvas backdrop capture and sharing",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/impeller/display_list/canvas.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/display_list/canvas.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/display_list/canvas.cc",
+      "raw_encoding": "identity",
+      "sha256": "695f583433eebd5afd0bab136fe71cbe740d3db9a4535a61fdddd425a9fae596",
+      "assertions": [
+        "backdrop_data_it->second.backdrop_count > 1",
+        "input_texture = backdrop_data->texture_slot;",
+        "if (backdrop_data->all_filters_equal &&",
+        "backdrop_filter_contents->RenderToSnapshot(renderer_, {}, {});"
+      ]
+    },
+    {
+      "id": "display-list-compose-filter",
+      "source_class": "official_source",
+      "title": "Flutter DisplayList compose filter equality",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/display_list/effects/image_filters/dl_compose_image_filter.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/display_list/effects/image_filters/dl_compose_image_filter.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/display_list/effects/image_filters/dl_compose_image_filter.cc",
+      "raw_encoding": "identity",
+      "sha256": "07fea65bb51a551be76a79361257434b13b3c89706ed89f5066c2b1c9b657577",
+      "assertions": [
+        "Equals(outer_, that->outer_) && Equals(inner_, that->inner_)"
+      ]
+    },
+    {
+      "id": "display-list-runtime-effect-filter",
+      "source_class": "official_source",
+      "title": "Flutter DisplayList runtime effect filter equality",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/display_list/effects/image_filters/dl_runtime_effect_image_filter.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/display_list/effects/image_filters/dl_runtime_effect_image_filter.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/display_list/effects/image_filters/dl_runtime_effect_image_filter.cc",
+      "raw_encoding": "identity",
+      "sha256": "d4620027fa1728f45c4639fd78a5bf8ac1c3d19a4fd05e36ac232df9f0af6439",
+      "assertions": [
+        "if (uniform_data_->at(i) != that->uniform_data()->at(i))"
+      ]
+    },
+    {
+      "id": "android-13-buffer-queue-producer",
+      "source_class": "official_source",
+      "title": "AOSP Android 13 BufferQueueProducer",
+      "publisher": "Android Open Source Project",
+      "retrieved_at": "2026-11-27",
+      "license": "Apache-2.0",
+      "repository_url": "https://android.googlesource.com/platform/frameworks/native",
+      "revision": "bbecd0a328c1158a2cda81fa992967623549fcc6",
+      "path": "libs/gui/BufferQueueProducer.cpp",
+      "web_url": "https://android.googlesource.com/platform/frameworks/native/+/bbecd0a328c1158a2cda81fa992967623549fcc6/libs/gui/BufferQueueProducer.cpp",
+      "raw_url": "https://android.googlesource.com/platform/frameworks/native/+show/bbecd0a328c1158a2cda81fa992967623549fcc6/libs/gui/BufferQueueProducer.cpp?format=TEXT",
+      "raw_encoding": "gitiles-base64",
+      "sha256": "c1b4b59e12fd738fad862b3043f2d2d103d1b5d2f9e49f700de81a14e1161a12",
+      "assertions": [
+        "lastQueuedFence = std::move(mLastQueueBufferFence);",
+        "mLastQueueBufferFence = std::move(acquireFence);",
+        "if (connectedApi == NATIVE_WINDOW_API_EGL)",
+        "lastQueuedFence->waitForever(\"Throttling EGL Production\");"
+      ]
+    },
+    {
+      "id": "dart-ui-frame-timing",
+      "source_class": "official_source",
+      "title": "Flutter dart:ui FrameTiming raster duration",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/lib/ui/platform_dispatcher.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/lib/ui/platform_dispatcher.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/lib/ui/platform_dispatcher.dart",
+      "raw_encoding": "identity",
+      "sha256": "142080322c5ee3674dcc6ddecbf50df25a9f81972b48713f9aa60972d69f6670",
+      "assertions": [
+        "_rawDuration(FramePhase.rasterFinish) - _rawDuration(FramePhase.rasterStart)"
+      ]
+    },
+    {
+      "id": "perfetto-gpu",
+      "source_class": "official_source",
+      "title": "Perfetto GPU producer data sources",
+      "publisher": "Perfetto Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/google/perfetto",
+      "revision": "0b211a121f27578be65879d4794cf1d9ee68747d",
+      "path": "docs/data-sources/gpu.md",
+      "web_url": "https://github.com/google/perfetto/blob/0b211a121f27578be65879d4794cf1d9ee68747d/docs/data-sources/gpu.md",
+      "raw_url": "https://raw.githubusercontent.com/google/perfetto/0b211a121f27578be65879d4794cf1d9ee68747d/docs/data-sources/gpu.md",
+      "raw_encoding": "identity",
+      "sha256": "edb0c96104c24b067a7fd9ceda343d06d2b2384709967b81c960ff98608727bc",
+      "assertions": [
+        "| `gpu.renderstages` |",
+        "exact name matching",
+        "available counter IDs are described in"
+      ]
+    },
+    {
+      "id": "android-gpu-inspector-quickstart",
+      "source_class": "official_document",
+      "title": "Android GPU Inspector quickstart",
+      "publisher": "Android Developers",
+      "retrieved_at": "2026-11-27",
+      "license": "CC BY 4.0",
+      "url": "https://developer.android.com/agi/start",
+      "last_updated": "2026-05-19",
+      "applies_to": "Android GPU Inspector system and frame capture; OpenGL frame capture uses ANGLE."
+    },
+    {
+      "id": "impeller-glyph-atlas",
+      "source_class": "official_source",
+      "title": "Impeller glyph atlas update paths",
+      "publisher": "Flutter Authors",
+      "retrieved_at": "2026-11-27",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "path": "engine/src/flutter/impeller/typographer/backends/skia/typographer_context_skia.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/typographer/backends/skia/typographer_context_skia.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/89c39edfdfae2949f6806e4a315c0c08522238b7/engine/src/flutter/impeller/typographer/backends/skia/typographer_context_skia.cc",
+      "raw_encoding": "identity",
+      "sha256": "0c9af822a3579a8f673eb9c8b62763602bbc253fed65faa3f58dc02e1ba26186",
+      "assertions": [
+        "frame.origin_transform.GetMaxBasisLengthXY()",
+        "TextFrame::ComputeSubpixelPosition(",
+        "font_glyph_atlas->FindGlyphBounds(subpixel_glyph);",
+        "CollectNewGlyphs(last_atlas, renderable_texts);",
+        "if (new_glyphs.size() == 0)",
+        "if (!UpdateAtlasBitmap(*last_atlas, blit_pass, data_host_buffer,"
+      ]
+    },
+    {
+      "id": "android-13-surface-flinger",
+      "source_class": "official_source",
+      "title": "AOSP Android 13 SurfaceFlinger layer listing and latency dump",
+      "publisher": "Android Open Source Project",
+      "retrieved_at": "2026-11-27",
+      "license": "Apache-2.0",
+      "repository_url": "https://android.googlesource.com/platform/frameworks/native",
+      "revision": "bbecd0a328c1158a2cda81fa992967623549fcc6",
+      "path": "services/surfaceflinger/SurfaceFlinger.cpp",
+      "web_url": "https://android.googlesource.com/platform/frameworks/native/+/bbecd0a328c1158a2cda81fa992967623549fcc6/services/surfaceflinger/SurfaceFlinger.cpp",
+      "raw_url": "https://android.googlesource.com/platform/frameworks/native/+show/bbecd0a328c1158a2cda81fa992967623549fcc6/services/surfaceflinger/SurfaceFlinger.cpp?format=TEXT",
+      "raw_encoding": "gitiles-base64",
+      "sha256": "b85af867da8403d4822ce0fdd417bb11f43dc37f4de42e74ae96987f5f62c9f3",
+      "assertions": [
+        "{\"--latency\"s, argsDumper(&SurfaceFlinger::dumpStatsLocked)}",
+        "{\"--list\"s, dumper(&SurfaceFlinger::listLayersLocked)}",
+        "PRId64 \"\\n\", getVsyncPeriodFromHWC());",
+        "if (layer->getName() == name.string()) {\n                layer->dumpFrameStats(result);"
+      ]
+    },
+    {
+      "id": "android-13-frame-tracker",
+      "source_class": "official_source",
+      "title": "AOSP Android 13 recent frame presentation history",
+      "publisher": "Android Open Source Project",
+      "retrieved_at": "2026-11-27",
+      "license": "Apache-2.0",
+      "repository_url": "https://android.googlesource.com/platform/frameworks/native",
+      "revision": "bbecd0a328c1158a2cda81fa992967623549fcc6",
+      "path": "services/surfaceflinger/FrameTracker.cpp",
+      "web_url": "https://android.googlesource.com/platform/frameworks/native/+/bbecd0a328c1158a2cda81fa992967623549fcc6/services/surfaceflinger/FrameTracker.cpp",
+      "raw_url": "https://android.googlesource.com/platform/frameworks/native/+show/bbecd0a328c1158a2cda81fa992967623549fcc6/services/surfaceflinger/FrameTracker.cpp?format=TEXT",
+      "raw_encoding": "gitiles-base64",
+      "sha256": "b1a521d5bc9b0e02e445c980db3266eb89c1fd4e84509661693fafb79a71be41",
+      "assertions": [
+        "records[idx].actualPresentTime = pfence->getSignalTime();",
+        "records[idx].frameReadyTime = rfence->getSignalTime();",
+        "void FrameTracker::dumpStats(std::string& result) const",
+        "mFrameRecords[index].desiredPresentTime,\n                            mFrameRecords[index].actualPresentTime,\n                            mFrameRecords[index].frameReadyTime);"
+      ]
+    },
+    {
+      "id": "android-13-buffer-layer",
+      "source_class": "official_source",
+      "title": "AOSP Android 13 BufferLayer frame timing and fence fallbacks",
+      "publisher": "Android Open Source Project",
+      "retrieved_at": "2026-12-17",
+      "license": "Apache-2.0",
+      "repository_url": "https://android.googlesource.com/platform/frameworks/native",
+      "revision": "bbecd0a328c1158a2cda81fa992967623549fcc6",
+      "path": "services/surfaceflinger/BufferLayer.cpp",
+      "web_url": "https://android.googlesource.com/platform/frameworks/native/+/bbecd0a328c1158a2cda81fa992967623549fcc6/services/surfaceflinger/BufferLayer.cpp",
+      "raw_url": "https://android.googlesource.com/platform/frameworks/native/+show/bbecd0a328c1158a2cda81fa992967623549fcc6/services/surfaceflinger/BufferLayer.cpp?format=TEXT",
+      "raw_encoding": "gitiles-base64",
+      "sha256": "5aaf1c4af372d01bc3f27605f9dc4fc2b09cfa39b44ebc06cc5c6ed63cd50078",
+      "assertions": [
+        "void BufferLayer::onPostComposition(",
+        "if (presentFence->isValid()) {",
+        "mFrameTracker.setActualPresentFence(std::shared_ptr<FenceTime>(presentFence));",
+        "else if (const auto displayId = PhysicalDisplayId::tryCast(display->getId());\n                   displayId && mFlinger->getHwComposer().isConnected(*displayId)) {",
+        "const nsecs_t actualPresentTime = display->getRefreshTimestamp();",
+        "mFrameTracker.setActualPresentTime(actualPresentTime);",
+        "if (frameReadyFence->isValid()) {\n        mFrameTracker.setFrameReadyFence(std::move(frameReadyFence));\n    } else {",
+        "mFrameTracker.setFrameReadyTime(desiredPresentTime);"
+      ]
+    }
+  ]
+}
