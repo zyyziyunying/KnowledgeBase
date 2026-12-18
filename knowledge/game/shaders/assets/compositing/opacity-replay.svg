@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="678" viewBox="0 0 940 678" role="img" aria-labelledby="title desc">
+<title id="title">两个重叠矩形，走到 Impeller 的两条路</title>
+<desc id="desc">分别包时，每份记录可以接收透明度，回放时分发给各笔，交叠处约 75%。整组包时，记录内两笔相交，状态栈请求分组，Impeller 先绘制子目标再把整组混回去，交叠处约 50%。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244;text-anchor:middle}
+.head{font-size:22px;font-weight:650}.strong{font-size:19px;font-weight:650}
+.code{font:18px ui-monospace,Menlo,monospace}.sea{fill:#086758}.rose{fill:#993b42}
+.hint{font-size:17px;fill:#536173}.left{text-anchor:start}
+</style>
+<defs>
+ <g id="arrow" stroke="#687789" stroke-width="2" fill="none"><path d="M0 0v21m-6-6 6 6 6-6"/></g>
+ <rect id="peach" width="74" height="50" rx="5" fill="#ff6049"/>
+ <rect id="mint" x="44" width="74" height="50" rx="5" fill="#09b596"/>
+ <g id="sample" fill="none"><circle cx="59" cy="25" r="8" stroke="#293244" stroke-width="5"/><circle cx="59" cy="25" r="8" stroke="white" stroke-width="2.5"/></g>
+ <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="white"/><path d="M0 0h10v10H0zM10 10h10v10H10z" fill="#dfe4ea"/></pattern>
+</defs>
+<rect width="940" height="678" rx="18" fill="#f7f6f2"/>
+<text x="25" y="42" class="strong left">同一处交叠</text>
+<text x="338" y="42" class="head sea">A　每块各包一次</text>
+<text x="730" y="42" class="head rose">B　整组包一次</text>
+<path d="M24 60H916" stroke="#c6cdd5"/>
+<text x="25" y="104" class="strong left">组内记录</text>
+<text x="25" y="131" class="hint left">Picture</text>
+<g fill="white" stroke-width="2" stroke-dasharray="5 4">
+ <rect x="203" y="76" width="120" height="74" rx="11" stroke="#188271"/>
+ <rect x="353" y="76" width="120" height="74" rx="11" stroke="#188271"/>
+ <rect x="635" y="76" width="190" height="74" rx="11" stroke="#bc6066"/>
+</g>
+<use href="#peach" x="226" y="88"/><use href="#mint" x="332" y="88"/>
+<use href="#peach" x="671" y="88"/><use href="#mint" x="671" y="88"/>
+<text x="338" y="178">每组各一笔</text><text x="730" y="178">一组里两笔相交</text>
+<use href="#arrow" x="338" y="188"/><use href="#arrow" x="730" y="188"/>
+<text x="25" y="248" class="strong left">能否继承</text>
+<text x="25" y="274" class="hint left">Preroll</text>
+<rect x="156" y="216" width="364" height="78" rx="12" fill="#d8f3ec"/>
+<rect x="548" y="216" width="364" height="78" rx="12" fill="#fae1df"/>
+<text x="338" y="247" class="strong sea">能，各自接收 0.5</text>
+<text x="338" y="275">不用给每份记录另包一组</text>
+<text x="730" y="247" class="strong rose">不能，保留整组的 0.5</text>
+<text x="730" y="275">组内按原色绘制</text>
+<use href="#arrow" x="338" y="299"/><use href="#arrow" x="730" y="299"/>
+<text x="25" y="354" class="strong left">帧记录</text>
+<text x="25" y="381" class="hint left">引擎画布</text>
+<rect x="156" y="327" width="364" height="79" rx="12" fill="#fff" stroke="#b9cec9"/>
+<rect x="548" y="327" width="364" height="79" rx="12" fill="#fff" stroke="#dbb9b5"/>
+<text x="338" y="358" class="code">DrawDisplayList(桃, 0.5)</text>
+<text x="338" y="386" class="code">DrawDisplayList(薄荷, 0.5)</text>
+<text x="730" y="348" class="code">SaveLayer(0.5)</text>
+<text x="730" y="371" class="code">DrawDisplayList(两笔, 1)</text>
+<text x="730" y="394" class="code">Restore()</text>
+<use href="#arrow" x="338" y="411"/><use href="#arrow" x="730" y="411"/>
+<text x="25" y="467" class="strong left">回放</text>
+<text x="25" y="494" class="hint left">Impeller</text>
+<rect x="156" y="439" width="364" height="80" rx="12" fill="#d8f3ec"/>
+<rect x="548" y="439" width="364" height="80" rx="12" fill="#fae1df"/>
+<text x="338" y="470" class="code sea">drawDisplayList → SaveLayer</text>
+<text x="338" y="499">只存状态，透明度交给每一笔</text>
+<text x="730" y="470" class="code rose">saveLayer → SaveLayer</text>
+<text x="730" y="499">画入子目标，恢复时合回父目标</text>
+<use href="#arrow" x="338" y="524"/><use href="#arrow" x="730" y="524"/>
+<text x="25" y="578" class="strong left">交叠处</text>
+<text x="25" y="605" class="hint left">前景 Alpha</text>
+<g transform="translate(188 559)">
+ <rect x="-8" y="-6" width="134" height="62" rx="8" fill="url(#grid)"/>
+ <use href="#peach" opacity=".5"/><use href="#mint" opacity=".5"/><use href="#sample"/>
+</g>
+<g transform="translate(580 559)">
+ <rect x="-8" y="-6" width="134" height="62" rx="8" fill="url(#grid)"/>
+ <g opacity=".5"><use href="#peach"/><use href="#mint"/></g><use href="#sample"/>
+</g>
+<text x="413" y="579" class="head sea">约 75%</text>
+<text x="413" y="605">还能透出桃色</text>
+<text x="805" y="579" class="head rose">约 50%</text>
+<text x="805" y="605">桃色已被遮住</text>
+<text x="470" y="654" class="hint">虚线框表示分组。上排拆开画出记录，屏幕上两个矩形的位置始终相同。</text>
+</svg>

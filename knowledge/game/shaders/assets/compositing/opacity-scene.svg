@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="584" viewBox="0 0 920 584" role="img" aria-labelledby="title desc">
+<title id="title">整组包 Opacity 时，透明度和矩形分别去了哪里</title>
+<desc id="desc">左列跟踪透明度从 0.5 到 Alpha 128，右列跟踪两块 ColoredBox 录成一份 Picture。SceneBuilder 先 pushOpacity，再 addPicture，最后 pop。C++ 引擎侧的 OpacityLayer 包住 DisplayListLayer。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244;text-anchor:middle}
+.title{font-size:21px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:19px ui-monospace,Menlo,monospace}.hint{fill:#536173;font-size:17px}
+.sea{fill:#07695b}.blue{fill:#325689}.left{text-anchor:start}
+</style>
+<defs>
+ <g id="down" fill="none" stroke="#687789" stroke-width="2" stroke-linejoin="round">
+  <path d="M0 0v24m-6-6 6 6 6-6"/>
+ </g>
+ <g id="step"><circle r="16" fill="#293244"/></g>
+</defs>
+<rect width="920" height="584" rx="18" fill="#f7f6f2"/>
+<text x="28" y="39" class="title left">整组包一次</text>
+<text x="346" y="39" class="title sea">谁管透明度？</text>
+<text x="723" y="39" class="title blue">谁记两笔矩形？</text>
+<path d="M24 57H896" stroke="#c6cdd5"/>
+<g transform="translate(40 115)">
+ <use href="#step"/><text y="6" style="fill:white">1</text>
+ <text x="29" y="-3" class="label left">构建</text><text x="29" y="21" class="hint left">Dart</text>
+</g>
+<rect x="170" y="76" width="352" height="82" rx="12" fill="#d8f3ec"/>
+<text x="346" y="109" class="code sea">Opacity → RenderOpacity</text>
+<text x="346" y="137">0.5 换算为 128</text>
+<rect x="550" y="76" width="346" height="82" rx="12" fill="#e3ecfa"/>
+<text x="674" y="109" class="code blue">Stack</text>
+<text x="674" y="137">两个 ColoredBox</text>
+<rect x="792" y="99" width="52" height="36" rx="5" fill="#ff6049"/>
+<rect x="823" y="99" width="52" height="36" rx="5" fill="#09b596"/>
+<use href="#down" x="346" y="164"/><use href="#down" x="723" y="164"/>
+<g transform="translate(40 238)">
+ <use href="#step"/><text y="6" style="fill:white">2</text>
+ <text x="29" y="-3" class="label left">绘制</text><text x="29" y="21" class="hint left">框架层树</text>
+</g>
+<rect x="170" y="195" width="352" height="86" rx="12" fill="#d8f3ec"/>
+<text x="346" y="229" class="code sea">OpacityLayer</text>
+<text x="346" y="259">组的 alpha = 128</text>
+<rect x="550" y="195" width="346" height="86" rx="12" fill="#e3ecfa"/>
+<text x="723" y="229" class="code blue">PictureLayer</text>
+<text x="723" y="259">一份 Picture，两个 drawRect</text>
+<use href="#down" x="346" y="287"/><use href="#down" x="723" y="287"/>
+<g transform="translate(40 355)">
+ <use href="#step"/><text y="6" style="fill:white">3</text>
+ <text x="29" y="-3" class="label left">组装</text><text x="29" y="21" class="hint left">Scene</text>
+</g>
+<rect x="170" y="318" width="726" height="78" rx="12" fill="white" stroke="#c6cdd5"/>
+<text x="309" y="349" class="code sea">pushOpacity(128)</text>
+<text x="309" y="378" class="hint">开始这一组</text>
+<text x="571" y="349" class="code blue">addPicture(…)</text>
+<text x="571" y="378" class="hint">放入整份记录</text>
+<text x="805" y="349" class="code">pop()</text>
+<text x="805" y="378" class="hint">结束这一组</text>
+<path d="M421 344h43l-7 -6m7 6-7 6M678 344h43l-7 -6m7 6-7 6" stroke="#687789" stroke-width="2" fill="none"/>
+<path d="M24 420H896" stroke="#8c9aab" stroke-dasharray="5 6"/>
+<rect x="318" y="405" width="437" height="30" fill="#f7f6f2"/>
+<text x="536" y="426" class="hint">SceneBuilder 的调用经原生绑定进入引擎</text>
+<g transform="translate(40 488)">
+ <use href="#step"/><text y="6" style="fill:white">4</text>
+ <text x="29" y="-3" class="label left">引擎层树</text><text x="29" y="21" class="hint left">C++</text>
+</g>
+<rect x="170" y="446" width="726" height="86" rx="12" fill="#d8f3ec"/>
+<text x="346" y="481" class="code sea">OpacityLayer</text>
+<text x="346" y="509">保存整组透明度和偏移</text>
+<rect x="550" y="454" width="338" height="70" rx="10" fill="#e3ecfa" stroke="#b3c7e1"/>
+<text x="719" y="482" class="code blue">DisplayListLayer</text>
+<text x="719" y="508">持有两笔绘制指令</text>
+<text x="460" y="565" class="hint">此时已知道哪两笔一起淡出。是否需要中间图，回放时再看。</text>
+</svg>
