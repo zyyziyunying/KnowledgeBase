@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="394" viewBox="0 0 920 394" role="img" aria-labelledby="title desc">
+<title id="title">同一笔色带，把片元计算从一轮改成六十四轮</title>
+<desc id="desc">只通知白圈，单包主体时两档四步都没有重新录制色带。若 F4 必须重放并用此程序给色带着色，取样点的颜色由不同轮数算出。浅色和深色取自测试。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244;text-anchor:middle;font-variant-numeric:tabular-nums}
+.h{font-weight:650;font-size:21px}.note{font-size:16px;fill:#546175}.rose{fill:#a33446}.sea{fill:#086955}
+</style>
+<rect width="920" height="394" rx="18" fill="#f7f6f2"/>
+<text x="460" y="34" class="h">只包主体 · 只通知白圈</text>
+<g transform="translate(20 53)">
+ <rect width="880" height="78" rx="12" fill="#def3eb"/>
+ <text x="440" y="31" class="h sea">UI　两档都沿用首帧那一笔</text>
+ <text x="440" y="59" class="sea">F1 至 F4　色带重录 0 次，白圈新录 4 份</text>
+</g>
+<path d="M460 131v16m-6 -6 6 6 6 -6" fill="none" stroke="#546175" stroke-width="2"/>
+<text x="460" y="172" class="h">假如 F4 要重放这笔，并在取样处重新着色</text>
+<g transform="translate(20 190)">
+ <rect width="428" height="148" rx="12" fill="white"/>
+ <text x="214" y="35" class="h rose">片元程序 · 1 轮</text>
+ <text x="214" y="72">坐标 → 第 1 轮 → 颜色</text>
+ <rect x="70" y="94" width="288" height="37" rx="8" fill="#ffd8bb"/>
+ <text x="214" y="119">RGBA　255, 216, 187, 255</text>
+</g>
+<g transform="translate(472 190)">
+ <rect width="428" height="148" rx="12" fill="white"/>
+ <text x="214" y="35" class="h rose">片元程序 · 64 轮</text>
+ <text x="214" y="72">坐标 → 第 1 轮 → … → 第 64 轮 → 颜色</text>
+ <rect x="70" y="94" width="288" height="37" rx="8" fill="#ff7d7d"/>
+ <text x="214" y="119">RGBA　255, 125, 125, 255</text>
+</g>
+<text x="460" y="370" class="note">色块取自 Flutter 测试的 (80, 32) · 轮数按 Shader 源码计算，实际 GPU 指令和耗时待测</text>
+</svg>

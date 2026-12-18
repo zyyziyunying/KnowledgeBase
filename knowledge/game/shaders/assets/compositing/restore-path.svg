@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="577" viewBox="0 0 920 577" role="img" aria-labelledby="title desc">
+<title id="title">停手时，最后一次请求已经是高清了吗？</title>
+<desc id="desc">若第三次请求本身已是高清，就沿用或等待它。若降低了质量，第四次请求恢复高清，晚到的第三张预览不能再发布。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="577" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">停手时，最后一次请求已经是高清了吗？</text>
+<rect x="30" y="64" width="860" height="66" rx="12" fill="#e1ecfc"/>
+<text x="460" y="90" class="label" style="fill:#27548b">F4 · stop() 比较拖动时和高清时的倍率、轮数</text>
+<text x="460" y="115" class="code" style="fill:#27548b">stripeQuality(preview, steps) == stripeQuality(null, steps)</text>
+<path d="M460 130v15H237v18" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="30" y="165" width="414" height="70" rx="12" fill="#daf2e8"/>
+<text x="237" y="193" class="label" style="fill:#07695b">相同 · 沿用请求 #3</text>
+<text x="237" y="218" class="hint" style="fill:#07695b">始终高清，或 1 轮时选择减轮</text>
+<path d="M237 235v20" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="30" y="257" width="414" height="68" rx="12" fill="#daf2e8"/>
+<text x="237" y="284" class="label" style="fill:#07695b">已采用就记 readyAtStop</text>
+<text x="237" y="309" class="hint" style="fill:#07695b">还没到就等 #3，不再生成</text>
+<path d="M460 130v15H683v18" fill="none" stroke="#875015" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="476" y="165" width="414" height="70" rx="12" fill="#fff0ce"/>
+<text x="683" y="193" class="label" style="fill:#875015">不同 · 追加高清请求 #4</text>
+<text x="683" y="218" class="hint" style="fill:#875015">宽高减半，或确实减少了轮数</text>
+<path d="M683 235v20" fill="none" stroke="#875015" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="476" y="257" width="414" height="68" rx="12" fill="#fff0ce"/>
+<text x="683" y="284" class="label" style="fill:#875015">保留最后的颜色或大小</text>
+<text x="683" y="309" class="hint" style="fill:#875015">request(_lastAlt) → latest = 4</text>
+<text x="460" y="367" class="label" style="fill:#293244">把第 3 张扣住，沿右边的半尺寸组看下去</text>
+<rect x="29" y="391" width="252" height="134" rx="12" fill="#fff0ce"/>
+<text x="155" y="421" class="label" style="fill:#875015">F4 · 发出高清 #4</text>
+<rect x="62" y="440" width="186" height="16" rx="4" fill="#ff7d7d"/>
+<text x="155" y="484" class="" style="fill:#875015">仍显示桃色 #2</text>
+<text x="155" y="508" class="hint" style="fill:#875015">等待 #4</text>
+<rect x="334" y="391" width="252" height="134" rx="12" fill="#daf2e8"/>
+<text x="460" y="421" class="label" style="fill:#07695b">H1 · 放行高清 #4</text>
+<rect x="367" y="440" width="186" height="16" rx="4" fill="#7d7dff"/>
+<text x="460" y="484" class="" style="fill:#07695b">采用蓝色 #4</text>
+<text x="460" y="508" class="hint" style="fill:#07695b">释放 #2</text>
+<rect x="639" y="391" width="252" height="134" rx="12" fill="#daf2e8"/>
+<text x="765" y="421" class="label" style="fill:#07695b">H2 · 放行预览 #3</text>
+<rect x="672" y="440" width="186" height="16" rx="4" fill="#7d7dff"/>
+<text x="765" y="484" class="" style="fill:#07695b">仍显示蓝色 #4</text>
+<text x="765" y="508" class="hint" style="fill:#07695b">释放 #3</text>
+<path d="M281 448h51" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<path d="M586 448h51" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<text x="460" y="559" class="hint" style="fill:#48566a">两张图都要蓝色。#3 晚到时，最新编号仍是 4，不能把画面换回预览。</text>
+</svg>

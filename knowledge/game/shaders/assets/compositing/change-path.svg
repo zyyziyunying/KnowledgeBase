@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="555" viewBox="0 0 920 555" role="img" aria-labelledby="title desc">
+<title id="title">F2 同样重画主体，画笔从哪里拿颜色？</title>
+<desc id="desc">每行分别沿直接着色、旧图、重做和旧图换通道，追踪中心点。只有照用旧图没有变蓝。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="555" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">F2 同样重画主体，画笔从哪里拿颜色？</text>
+<rect x="30" y="63" width="860" height="66" rx="12" fill="#fff0ce"/>
+<text x="460" y="89" class="label" style="fill:#875015">目标变蓝 · 触点移动只通知白圈，换色另行通知主体</text>
+<text x="460" y="114" class="hint" style="fill:#875015">_content.publish → notifyListeners → markNeedsPaint</text>
+<path d="M460 129v20" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<text x="135" y="175" class="label" style="fill:#48566a">处理方式</text>
+<text x="450" y="175" class="label" style="fill:#48566a">这次画色带时用什么</text>
+<text x="775" y="175" class="label" style="fill:#48566a">中心像素 RGB</text>
+<rect x="30" y="190" width="206" height="68" rx="12" fill="#e1ecfc"/>
+<text x="133" y="230" class="label" style="fill:#27548b">直接着色</text>
+<path d="M236 224h29" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="268" y="190" width="364" height="68" rx="12" fill="#e1ecfc"/>
+<text x="450" y="217" class="label" style="fill:#27548b">按新参数画矩形</text>
+<text x="450" y="242" class="hint" style="fill:#27548b">drawRect · uSwap = 1</text>
+<path d="M632 224h29" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="663" y="190" width="226" height="68" rx="12" fill="#fff"/>
+<rect x="678" y="205" width="38" height="38" rx="6" fill="#7d7dff"/>
+<text x="803" y="230" class="code" style="fill:#293244">125, 125, 255</text>
+<rect x="30" y="270" width="206" height="68" rx="12" fill="#ffe4e5"/>
+<text x="133" y="310" class="label" style="fill:#9f3846">照用旧图</text>
+<path d="M236 304h29" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<rect x="268" y="270" width="364" height="68" rx="12" fill="#ffe4e5"/>
+<text x="450" y="297" class="label" style="fill:#9f3846">拿 F0 的图，照原样画</text>
+<text x="450" y="322" class="hint" style="fill:#9f3846">drawImageRect · 原图</text>
+<path d="M632 304h29" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<rect x="663" y="270" width="226" height="68" rx="12" fill="#fff"/>
+<rect x="678" y="285" width="38" height="38" rx="6" fill="#ff7d7d"/>
+<text x="803" y="310" class="code" style="fill:#293244">255, 125, 125</text>
+<rect x="30" y="350" width="206" height="68" rx="12" fill="#daf2e8"/>
+<text x="133" y="390" class="label" style="fill:#07695b">变化时重做</text>
+<path d="M236 384h29" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="268" y="350" width="364" height="68" rx="12" fill="#daf2e8"/>
+<text x="450" y="377" class="label" style="fill:#07695b">先生成蓝色图，再画新图</text>
+<text x="450" y="402" class="hint" style="fill:#07695b">toImage → drawImageRect</text>
+<path d="M632 384h29" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="663" y="350" width="226" height="68" rx="12" fill="#fff"/>
+<rect x="678" y="365" width="38" height="38" rx="6" fill="#7d7dff"/>
+<text x="803" y="390" class="code" style="fill:#293244">125, 125, 255</text>
+<rect x="30" y="430" width="206" height="68" rx="12" fill="#daf2e8"/>
+<text x="133" y="470" class="label" style="fill:#07695b">旧图换通道</text>
+<path d="M236 464h29" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="268" y="430" width="364" height="68" rx="12" fill="#daf2e8"/>
+<text x="450" y="457" class="label" style="fill:#07695b">拿 F0 的图，画的时候交换红蓝</text>
+<text x="450" y="482" class="hint" style="fill:#07695b">drawImageRect · ColorFilter.matrix</text>
+<path d="M632 464h29" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="663" y="430" width="226" height="68" rx="12" fill="#fff"/>
+<rect x="678" y="445" width="38" height="38" rx="6" fill="#7d7dff"/>
+<text x="803" y="470" class="code" style="fill:#293244">125, 125, 255</text>
+<text x="460" y="537" class="hint" style="fill:#48566a">最后两行得到同一种蓝色，一行换了图，另一行只改变了画法。</text>
+</svg>

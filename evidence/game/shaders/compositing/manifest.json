@@ -247,6 +247,275 @@
         "frame-timing",
         "performance-view"
       ]
+    },
+    {
+      "id": "compositing-rect-recording",
+      "section": "9 主体画到多复杂，重绘边界的收益才值得关注",
+      "statement": "从一次 Dart 画笔内的矩形循环追到指令入表、独立 Picture 的估算与沿用。调用计数、引用和字节读数由测试分别检查。",
+      "source_ids": [
+        "canvas",
+        "native-canvas",
+        "dl-builder",
+        "picture-recorder",
+        "picture-size",
+        "display-list-size",
+        "painting-context",
+        "retained"
+      ]
+    },
+    {
+      "id": "compositing-rect-replay",
+      "section": "9 主体画到多复杂，重绘边界的收益才值得关注",
+      "statement": "保留指令后的绘制分发与 Impeller 矩形路径，不能用 Dart 调用次数换算硬件命令和成本。",
+      "source_ids": [
+        "display-list-layer",
+        "impeller-dispatcher",
+        "impeller-canvas"
+      ]
+    },
+    {
+      "id": "compositing-complexity-measurement",
+      "section": "9 主体画到多复杂，重绘边界的收益才值得关注",
+      "statement": "用帧编号区分异步计时批次，分别观察 UI 和 raster 时间。跨档比较规则与样本选择见复查步骤。",
+      "source_ids": [
+        "frame-data",
+        "frame-timing",
+        "scheduler-timings",
+        "performance-view",
+        "build-modes"
+      ]
+    },
+    {
+      "id": "compositing-fragment-recording",
+      "section": "10 色带只画一笔，片元计算变复杂还能省什么",
+      "statement": "FragmentProgram 加载、实例的可写参数存储、drawRect 录制时的参数副本和运行时颜色源。",
+      "source_ids": [
+        "canvas",
+        "native-canvas",
+        "native-paint",
+        "fragment-shader",
+        "fragment-program",
+        "dl-builder",
+        "painting-context",
+        "retained",
+        "picture-recorder"
+      ]
+    },
+    {
+      "id": "compositing-fragment-replay",
+      "section": "10 色带只画一笔，片元计算变复杂还能省什么",
+      "statement": "Impeller 恢复运行时颜色源、绑定参数和选择管线。顶点位置经变换确定落点，局部位置经插值供 FlutterFragCoord 读取。",
+      "source_ids": [
+        "display-list-layer",
+        "impeller-dispatcher",
+        "impeller-canvas",
+        "paint-source",
+        "runtime-contents",
+        "layer-cull",
+        "raster-cache",
+        "frame-timing",
+        "capture-metal",
+        "capture-android",
+        "runtime-vertex",
+        "runtime-coord"
+      ]
+    },
+    {
+      "id": "compositing-stripe-snapshot",
+      "section": "11 静止色带先画成纹理，复用多久才值得",
+      "statement": "按原局部坐标录制色带，由异步快照在 Impeller 上请求离屏目标并返回图像。区分初次生成和首次显示。",
+      "source_ids": [
+        "canvas",
+        "picture-recorder",
+        "picture-size",
+        "snapshot-impeller",
+        "impeller-dispatcher",
+        "runtime-contents",
+        "runtime-coord",
+        "runtime-vertex",
+        "fragment-shader"
+      ]
+    },
+    {
+      "id": "compositing-stripe-sampling",
+      "section": "11 静止色带先画成纹理，复用多久才值得",
+      "statement": "从画图指令的源框、目标框、图像与过滤选项，追到 Impeller 普通纹理填充的坐标投影、采样器和取色。",
+      "source_ids": [
+        "canvas",
+        "native-canvas",
+        "image-sampling",
+        "dl-builder",
+        "display-list-layer",
+        "impeller-dispatcher",
+        "impeller-canvas",
+        "texture-contents",
+        "texture-fill",
+        "texture-project",
+        "texture-vertex",
+        "texture-remap",
+        "image-sampler",
+        "image-constraint",
+        "sampler-metal",
+        "sampler-formats"
+      ]
+    },
+    {
+      "id": "compositing-stripe-lifetime",
+      "section": "11 静止色带先画成纹理，复用多久才值得",
+      "statement": "区分快照请求的 mip 层、显示时采样器选择的层级与实际分配。按尺寸估算紧排容量，应用单独管理图像句柄。",
+      "source_ids": [
+        "canvas",
+        "snapshot-impeller",
+        "impeller-dispatcher",
+        "mip-size",
+        "frame-timing",
+        "capture-metal",
+        "capture-android",
+        "image-sampler",
+        "sampler-metal",
+        "sampler-formats"
+      ]
+    },
+    {
+      "id": "compositing-stripe-change-color",
+      "section": "12 色带换颜色或改大小，什么时候必须重新生成纹理",
+      "statement": "内容通知使画笔标脏。直接组录制时复制参数，换通道组保留图像，按矩阵过滤条件追到 Impeller 中的采样和颜色计算。失效判据由应用指定。",
+      "source_ids": [
+        "custom-paint",
+        "canvas",
+        "fragment-shader",
+        "native-paint",
+        "color-matrix",
+        "native-canvas",
+        "dl-builder",
+        "texture-contents",
+        "notifications",
+        "painting-context",
+        "impeller-dispatcher",
+        "impeller-canvas",
+        "image-constraint",
+        "matrix-atlas",
+        "matrix-fragment"
+      ]
+    },
+    {
+      "id": "compositing-stripe-change-scale",
+      "section": "12 色带换颜色或改大小，什么时候必须重新生成纹理",
+      "statement": "局部缩放、离屏尺寸、来源与目标坐标及图像过滤。验证重建与复用的像素差异，不用缩放倍率推断设备性能。",
+      "source_ids": [
+        "canvas",
+        "native-canvas",
+        "image-sampling",
+        "impeller-canvas",
+        "texture-contents",
+        "texture-fill",
+        "snapshot-impeller",
+        "impeller-dispatcher",
+        "dl-builder",
+        "image-sampler",
+        "texture-project",
+        "runtime-vertex",
+        "runtime-coord"
+      ]
+    },
+    {
+      "id": "compositing-stripe-change-cost",
+      "section": "12 色带换颜色或改大小，什么时候必须重新生成纹理",
+      "statement": "分开检查异步快照、图像句柄切换和呈现帧。准备时间与帧报告配对规则见复查步骤。",
+      "source_ids": [
+        "scheduler-timings",
+        "frame-data",
+        "frame-timing",
+        "picture-size",
+        "canvas",
+        "snapshot-impeller",
+        "capture-metal",
+        "capture-android",
+        "native-image"
+      ]
+    },
+    {
+      "id": "compositing-stripe-race",
+      "section": "13 连续拖动时，怎样防止晚到的旧纹理盖回新画面",
+      "statement": "按录制时的参数制作快照，回到 UI 回调并完成 Future。放行、校验最新号和换图是应用另外执行的步骤，未推断 GPU 完成顺序。",
+      "source_ids": [
+        "canvas",
+        "picture-size",
+        "fragment-shader",
+        "snapshot-impeller",
+        "custom-paint",
+        "notifications",
+        "picture-recorder",
+        "impeller-dispatcher",
+        "painting-context"
+      ]
+    },
+    {
+      "id": "compositing-stripe-lifetime-async",
+      "section": "13 连续拖动时，怎样防止晚到的旧纹理盖回新画面",
+      "statement": "从应用释放旧图或迟到图的句柄，追到最后一个 Dart 句柄离开后原生包装释放引用。生成、合并和丢弃分别按实验检查。",
+      "source_ids": [
+        "state-mounted",
+        "canvas",
+        "picture-size",
+        "ticker-callback",
+        "scheduler-timings",
+        "frame-data",
+        "frame-timing",
+        "impeller-dispatcher",
+        "native-image",
+        "notifications"
+      ]
+    },
+    {
+      "id": "compositing-preview-resolution",
+      "section": "14 拖动时先看预览，停手后怎样恢复高清画面",
+      "statement": "快照像素尺寸、画布变换、采样和目标矩形的关系。预览分辨率和误差以本实验取样为准。",
+      "source_ids": [
+        "canvas",
+        "native-canvas",
+        "picture-size",
+        "snapshot-impeller",
+        "impeller-dispatcher",
+        "impeller-canvas",
+        "image-sampling",
+        "texture-contents",
+        "texture-fill",
+        "dl-builder",
+        "image-sampler",
+        "runtime-vertex",
+        "runtime-coord"
+      ]
+    },
+    {
+      "id": "compositing-preview-iterations",
+      "section": "14 拖动时先看预览，停手后怎样恢复高清画面",
+      "statement": "片元参数在录制时的快照和重放时的绑定。减少迭代后的颜色取决于实际程序，不能从轮数换算 GPU 用时。",
+      "source_ids": [
+        "canvas",
+        "fragment-shader",
+        "fragment-program",
+        "runtime-contents",
+        "native-paint"
+      ]
+    },
+    {
+      "id": "compositing-preview-restore",
+      "section": "14 拖动时先看预览，停手后怎样恢复高清画面",
+      "statement": "区分停手、高清请求、结果发布、重绘通知与呈现。降质时追加请求，最新输入可取代在途恢复，规则与时序由实验实现。",
+      "source_ids": [
+        "ticker-callback",
+        "frame-timing",
+        "frame-data",
+        "scheduler-timings",
+        "canvas",
+        "picture-size",
+        "notifications",
+        "custom-paint",
+        "native-image",
+        "state-mounted",
+        "painting-context"
+      ]
     }
   ],
   "sources": [
@@ -357,7 +626,7 @@
       "source_class": "official_source",
       "title": "flutter/flutter / engine/src/flutter/lib/ui/painting.dart",
       "publisher": "flutter",
-      "retrieved_at": "2026-12-17",
+      "retrieved_at": "2026-12-18",
       "license": "BSD-3-Clause",
       "repository_url": "https://github.com/flutter/flutter",
       "revision": "924134a44c189315be2148659913dda1671cbe99",
@@ -375,7 +644,40 @@
         "entire group can be made transparent",
         "apply the paint to the group.",
         "void saveLayer(Rect? bounds, Paint paint);",
-        "void restore();"
+        "void restore();",
+        "void drawRect(Rect rect, Paint paint) {",
+        "_drawRect(rect.left, rect.top, rect.right, rect.bottom, paint._objects, paint._data);",
+        "external int get approximateBytesUsed;",
+        "symbol: 'Picture::GetAllocationSize'",
+        "static Future<FragmentProgram> fromAsset(String assetKey) {",
+        "FragmentShader fragmentShader() {",
+        "void setFloat(int index, double value) {",
+        "_floats[index] = value;",
+        "Future<Image> toImage(int width, int height) {",
+        "void drawImageRect(Image image, Rect src, Rect dst, Paint paint) {",
+        "final bool removed = _image._handles.remove(this);",
+        "if (_image._handles.isEmpty) {",
+        "const ColorFilter.matrix(List<double> matrix)",
+        "_initMatrix(Float32List.fromList(creator._matrix!));",
+        "enum FilterQuality {",
+        "void scale(double sx, [double? sy]) => _scale(sx, sy ?? sx);",
+        "bool get debugDisposed {",
+        "assert(!_disposed && !_image._disposed);",
+        "callback(Image._(image, image.width, image.height));",
+        "Future<Image> toImage(int width, int height);",
+        "paint.filterQuality.index,",
+        "external void translate(double dx, double dy);",
+        "if (paint.style != PaintingStyle.fill || !rect.isEmpty) {",
+        "_floats = _constructor(_program, _program._uniformFloatCount, _program._samplerCount);",
+        "Float32List _floats = _kEmptyFloat32List;",
+        "_image._handles.add(this);",
+        "_image.dispose();",
+        "_dispose();",
+        "@Native<Void Function(Pointer<Void>)>(symbol: 'Image::dispose')",
+        "return _futurize(",
+        "final completer = Completer<T>.sync();",
+        "completer.complete(t);",
+        "return completer.future;"
       ]
     },
     {
@@ -408,7 +710,7 @@
       "source_class": "official_source",
       "title": "flutter/flutter / engine/src/flutter/display_list/dl_builder.cc",
       "publisher": "flutter",
-      "retrieved_at": "2026-12-17",
+      "retrieved_at": "2026-12-18",
       "license": "BSD-3-Clause",
       "repository_url": "https://github.com/flutter/flutter",
       "revision": "924134a44c189315be2148659913dda1671cbe99",
@@ -430,7 +732,26 @@
         "bool DisplayListBuilder::AdjustBoundsForPaint(",
         "pad *= std::max(current_.getStrokeWidth() * 0.5f, min_stroke_width);",
         "bounds = bounds.Expand(pad, pad);",
-        "Push<DrawDisplayListOp>(0, display_list,"
+        "Push<DrawDisplayListOp>(0, display_list,",
+        "void DisplayListBuilder::drawRect(const DlRect& rect) {",
+        "AccumulateOpBounds(rect.GetPositive(), flags)) {",
+        "Push<DrawRectOp>(0, rect);",
+        "void DisplayListBuilder::DrawRect(const DlRect& rect, const DlPaint& paint) {",
+        "void DisplayListBuilder::onSetColorSource(const DlColorSource* source) {",
+        "Push<SetRuntimeEffectColorSourceOp>(0, effect);",
+        "void DisplayListBuilder::drawImageRect(const sk_sp<DlImage> image,",
+        "Push<DrawImageRectOp>(0, image, src, dst, sampling, render_with_attributes,",
+        "CheckLayerOpacityCompatibility();",
+        "if (result != OpResult::kNoEffect &&",
+        "SetAttributesFromPaint(paint, DisplayListOpFlags::kDrawRectFlags);",
+        "drawRect(rect);",
+        "if (result != OpResult::kNoEffect && AccumulateOpBounds(dst, flags)) {",
+        "void* pod = Push<SetPodColorFilterOp>(matrix_filter->size());",
+        "new (pod) DlMatrixColorFilter(matrix_filter);",
+        "setColorFilter(paint.getColorFilterPtr());",
+        "Push<ScaleOp>(0, sx, sy);",
+        "DisplayListOpFlags::kDrawImageRectWithPaintFlags);",
+        "drawImageRect(image, src, dst, sampling, true, constraint);"
       ]
     },
     {
@@ -438,7 +759,7 @@
       "source_class": "official_source",
       "title": "flutter/flutter / engine/src/flutter/impeller/display_list/dl_dispatcher.cc",
       "publisher": "flutter",
-      "retrieved_at": "2026-12-17",
+      "retrieved_at": "2026-12-18",
       "license": "BSD-3-Clause",
       "repository_url": "https://github.com/flutter/flutter",
       "revision": "924134a44c189315be2148659913dda1671cbe99",
@@ -462,7 +783,25 @@
         "FillRectGeometry geom(rect);",
         "GetCanvas().ClipGeometry(geom, ToClipOperation(clip_op), /*is_aa=*/is_aa);",
         "void DlDispatcherBase::drawDisplayList(",
-        "GetCanvas().RestoreToCount(restore_count);"
+        "GetCanvas().RestoreToCount(restore_count);",
+        "void DlDispatcherBase::drawRect(const DlRect& rect) {",
+        "GetCanvas().DrawRect(rect, paint_);",
+        "void DlDispatcherBase::setColorSource(const flutter::DlColorSource* source) {",
+        "paint_.color_source = source;",
+        "std::shared_ptr<Texture> DisplayListToTexture(",
+        "mip_count = size.MipCount();",
+        "target = render_target_allocator.CreateOffscreenMSAA(",
+        "target = render_target_allocator.CreateOffscreen(",
+        "return target.GetRenderTargetTexture();",
+        "void DlDispatcherBase::drawImageRect(const sk_sp<flutter::DlImage> image,",
+        "GetCanvas().DrawImageRect(",
+        "image->impeller_texture(),                       // image",
+        "skia_conversions::ToSamplerDescriptor(sampling)  // sampling",
+        "if (context.GetContext()->GetCapabilities()->SupportsOffscreenMSAA() &&",
+        "PixelFormatSupportsMSAA(target_pixel_format)) {",
+        "impeller_dispatcher.FinishRecording();",
+        "paint_.color_filter = filter;",
+        "GetCanvas().Scale({sx, sy, 1.0});"
       ]
     },
     {
@@ -470,7 +809,7 @@
       "source_class": "official_source",
       "title": "flutter/flutter / engine/src/flutter/impeller/display_list/canvas.cc",
       "publisher": "flutter",
-      "retrieved_at": "2026-12-17",
+      "retrieved_at": "2026-12-18",
       "license": "BSD-3-Clause",
       "repository_url": "https://github.com/flutter/flutter",
       "revision": "924134a44c189315be2148659913dda1671cbe99",
@@ -513,7 +852,28 @@
         "pass.SetScissor(scissor);",
         "void Canvas::ClipGeometry(",
         "if (clip_state_result.clip_did_change) {",
-        "if (!clip_state_result.should_render) {"
+        "if (!clip_state_result.should_render) {",
+        "void Canvas::DrawRect(const Rect& rect, const Paint& paint) {",
+        "FillRectGeometry geom(rect);",
+        "auto contents = UberSDFContents::MakeRect(",
+        "void Canvas::AddRenderSDFEntityToCurrentPass(",
+        "paint.CreateContents(geom);",
+        "BlendMode::kSrcIn, {FilterInput::Make(std::move(contents)),",
+        "void Canvas::DrawImageRect(const std::shared_ptr<Texture>& image,",
+        "auto texture_contents = TextureContents::MakeRect(dest);",
+        "texture_contents->SetTexture(image);",
+        "texture_contents->SetSamplerDescriptor(sampler);",
+        "contents->SetOpacity(paint.color.alpha);",
+        "texture_contents->SetSourceRect(*clipped_source);",
+        "Concat(Matrix::MakeScale(scale));",
+        "bool Canvas::AttemptColorFilterOptimization(",
+        "!IsPipelineBlendOrMatrixFilter(paint.color_filter)) {",
+        "if (src_rect_constraint == SourceRectConstraint::kStrict) {",
+        "paint.color_filter->asMatrix();",
+        "auto atlas_contents = std::make_shared<ColorFilterAtlasContents>();",
+        "atlas_contents->SetMatrix(color_matrix);",
+        "AddRenderEntityToCurrentPass(entity);",
+        "if (AttemptColorFilterOptimization(image, source, dest, paint, sampler,"
       ]
     },
     {
@@ -1066,7 +1426,8 @@
         "_rawDuration(FramePhase.rasterFinish) - _rawDuration(FramePhase.rasterStart);",
         "int get layerCacheCount =>",
         "int get pictureCacheCount =>",
-        "int get frameNumber => _data.last;"
+        "int get frameNumber => _data.last;",
+        "FrameData get frameData => _frameData;"
       ]
     },
     {
@@ -1156,7 +1517,12 @@
         "Paint::CreateContents(",
         "if (color_source == nullptr) {",
         "auto contents = std::make_shared<SolidColorContents>(geometry);",
-        "contents->SetColor(color);"
+        "contents->SetColor(color);",
+        "case flutter::DlColorSourceType::kRuntimeEffect: {",
+        "auto contents = std::make_shared<RuntimeEffectContents>(geometry);",
+        "contents->SetRuntimeStage(std::move(runtime_stage));",
+        "contents->SetUniformData(std::move(uniform_data));",
+        "auto uniform_data = runtime_effect_color_source->uniform_data();"
       ]
     },
     {
@@ -1837,6 +2203,673 @@
       "assertions": [
         "return display_list->op_count(true);",
         "return complexity_score > 5u;"
+      ]
+    },
+    {
+      "id": "native-canvas",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/canvas.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/canvas.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/canvas.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/canvas.cc",
+      "raw_encoding": "identity",
+      "sha256": "06d68cba33733cfa795fed5607d904851f080f84bf2640c15dc06e77330d3c67",
+      "assertions": [
+        "void Canvas::drawRect(double left,",
+        "paint.paint(dl_paint, kDrawRectFlags, DlTileMode::kDecal);",
+        "builder()->DrawRect(DlRect::MakeLTRB(SafeNarrow(left), SafeNarrow(top),",
+        "Dart_Handle Canvas::drawImageRect(const CanvasImage* image,",
+        "auto sampling = ImageFilter::SamplingFromIndex(filterQualityIndex);",
+        "builder()->DrawImageRect(dl_image, src, dst, sampling, opt_paint,",
+        "void Canvas::scale(double sx, double sy) {",
+        "builder()->Scale(SafeNarrow(sx), SafeNarrow(sy));",
+        "DlSrcRectConstraint::kFast);"
+      ]
+    },
+    {
+      "id": "picture-size",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/picture.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/picture.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/picture.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/picture.cc",
+      "raw_encoding": "identity",
+      "sha256": "ef8c17c69bc4504bb5cf585891beca97d23f0783c17659c17c06595a76b7de43",
+      "assertions": [
+        "size_t Picture::GetAllocationSize() const {",
+        "return display_list_->bytes() + sizeof(Picture);",
+        "Dart_Handle Picture::toImage(uint32_t width,",
+        "Dart_Handle Picture::DoRasterizeToImage(const sk_sp<DisplayList>& display_list,",
+        "snapshot_delegate->MakeRasterSnapshot(",
+        "ui_task_runner, [ui_task, image]() { ui_task(image); });",
+        "dart_image->set_image(image);",
+        "tonic::DartInvoke(image_callback->Get(), {raw_dart_image});",
+        "auto picture_bounds = DlISize(width, height);",
+        "return RasterizeToImage(display_list_, width, height, raw_image_callback);",
+        "fml::TaskRunner::RunNowOrPostTask(",
+        "return DoRasterizeToImage(display_list, nullptr, width, height,",
+        "auto* dart_state = UIDartState::Current();",
+        "auto ui_task_runner = dart_state->GetTaskRunners().GetUITaskRunner();",
+        "auto raster_task_runner = dart_state->GetTaskRunners().GetRasterTaskRunner();",
+        "auto dart_image = CanvasImage::Create();"
+      ]
+    },
+    {
+      "id": "display-list-size",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/display_list/display_list.h",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/display_list/display_list.h",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/display_list.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/display_list.h",
+      "raw_encoding": "identity",
+      "sha256": "71bad16803abb0b30a81c873a8ed782574efb0cd3425b21ec02163093e34a218",
+      "assertions": [
+        "size_t bytes(bool nested = true) const {",
+        "return sizeof(DisplayList) + storage_.size() +",
+        "(nested ? nested_byte_count_ : 0);"
+      ]
+    },
+    {
+      "id": "frame-data",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/window.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/window.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/window.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/window.dart",
+      "raw_encoding": "identity",
+      "sha256": "af55229463905ee24ea97dd7498e55cae9b816a4892cdc51744be9a4deedf2b1",
+      "assertions": [
+        "class FrameData {",
+        "const FrameData._({this.frameNumber = -1});",
+        "final int frameNumber;"
+      ]
+    },
+    {
+      "id": "scheduler-timings",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/scheduler/binding.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/scheduler/binding.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/scheduler/binding.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/scheduler/binding.dart",
+      "raw_encoding": "identity",
+      "sha256": "1331b99fd756dd6aa037c9b47dcddb624e20016fdb59b42f942039f6cfe12683",
+      "assertions": [
+        "void addTimingsCallback(TimingsCallback callback) {",
+        "platformDispatcher.onReportTimings = _executeTimingsCallbacks;",
+        "void removeTimingsCallback(TimingsCallback callback) {",
+        "void _executeTimingsCallbacks(List<FrameTiming> timings) {",
+        "int scheduleFrameCallback(",
+        "void addPostFrameCallback(FrameCallback callback,",
+        "_invokeFrameCallback(callback, _currentFrameTimeStamp!);"
+      ]
+    },
+    {
+      "id": "native-paint",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/paint.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/paint.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/paint.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/paint.cc",
+      "raw_encoding": "identity",
+      "sha256": "10ef6be170d9799a5300ed623c70805091d659bff65d63a93d8ffe7a681e6f95",
+      "assertions": [
+        "const DlPaint* Paint::paint(DlPaint& paint,",
+        "if (flags.applies_shader()) {",
+        "paint.setColorSource(decoded->shader(sampling));",
+        "paint.setColorFilter(decoded->filter());",
+        "if (flags.applies_color_filter()) {"
+      ]
+    },
+    {
+      "id": "fragment-shader",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/fragment_shader.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/fragment_shader.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/fragment_shader.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/fragment_shader.cc",
+      "raw_encoding": "identity",
+      "sha256": "c246f459485a41e0ebc9ee75db0fd1d64a70d219113f7376c848a116239911a4",
+      "assertions": [
+        "std::shared_ptr<DlColorSource> ReusableFragmentShader::shader(",
+        "memcpy(uniform_data->data(), uniform_data_->bytes(), uniform_data->size());",
+        "auto source = program_->MakeDlColorSource(std::move(uniform_data), samplers_);",
+        "reinterpret_cast<void*>(res->uniform_data_->writable_data());",
+        "return Dart_NewExternalTypedData(Dart_TypedData_kFloat32, raw_uniform_data,",
+        "auto uniform_data = std::make_shared<std::vector<uint8_t>>();",
+        "uniform_data->resize(uniform_data_->size());"
+      ]
+    },
+    {
+      "id": "fragment-program",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/fragment_program.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/fragment_program.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/fragment_program.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/fragment_program.cc",
+      "raw_encoding": "identity",
+      "sha256": "2576d7d7387d78af37197b315af97584dbb77b24e29761853c4c1ebb43fa217c",
+      "assertions": [
+        "impeller::RuntimeStage::DecodeRuntimeStages(std::move(data));",
+        "runtime_effect_ = DlRuntimeEffectImpeller::Make(std::move(runtime_stage));",
+        "SkRuntimeEffect::MakeForShader(SkString(sksl, code_size));",
+        "return DlColorSource::MakeRuntimeEffect(runtime_effect_, children,"
+      ]
+    },
+    {
+      "id": "runtime-contents",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/contents/runtime_effect_contents.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/contents/runtime_effect_contents.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/contents/runtime_effect_contents.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/contents/runtime_effect_contents.cc",
+      "raw_encoding": "identity",
+      "sha256": "ba2f9fb854a474885c6514550e2e75dcdbd6cc6e09a736dec1d01740eb872ab3",
+      "assertions": [
+        "bool RuntimeEffectContents::Render(const ContentContext& renderer,",
+        "pass.BindDynamicResource(ShaderStage::kFragment,",
+        "return renderer.GetCachedRuntimeEffectPipeline(",
+        "return ColorSourceContents::DrawGeometry<VS>(renderer, entity, pass,",
+        "uniform_data_->data() + buffer_offset, data_host_buffer, uniform);",
+        "pass.BindResource(",
+        "using VS = RuntimeEffectVertexShader;"
+      ]
+    },
+    {
+      "id": "snapshot-impeller",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/shell/common/snapshot_controller_impeller.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/shell/common/snapshot_controller_impeller.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/shell/common/snapshot_controller_impeller.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/shell/common/snapshot_controller_impeller.cc",
+      "raw_encoding": "identity",
+      "sha256": "e97f9dd274a1ee9015ec00e0874779aaa386b6ff74fc32ce1939ce75a9a2b38d",
+      "assertions": [
+        "void SnapshotControllerImpeller::MakeRasterSnapshot(",
+        "callback(DoMakeRasterSnapshot(display_list, picture_size,",
+        "return impeller::DlImageImpeller::Make(",
+        "impeller::DisplayListToTexture(display_list, render_target_size, *context,",
+        "/*generate_mips=*/true,",
+        "auto render_target_size = impeller::ISize(size.width, size.height);",
+        "DlImage::OwningContext::kRaster);"
+      ]
+    },
+    {
+      "id": "mip-size",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/geometry/size.h",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/geometry/size.h",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/geometry/size.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/geometry/size.h",
+      "raw_encoding": "identity",
+      "sha256": "293deb9dceb862783a61a7e4c94ad220e7be984138b5bd60bb71e0676e8bb4fb",
+      "assertions": [
+        "constexpr size_t MipCount() const {",
+        "size_t result = std::min(log2(width), log2(height));",
+        "return std::max(result, minimum_mip);"
+      ]
+    },
+    {
+      "id": "image-sampling",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/image_filter.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/image_filter.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/image_filter.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/image_filter.cc",
+      "raw_encoding": "identity",
+      "sha256": "2490cd534fab32f9a57ca88f52c0cde50553b4f405fa126a1530de97f075afe9",
+      "assertions": [
+        "static const std::array<DlImageSampling, 4> kFilterQualities = {",
+        "DlImageSampling::kNearestNeighbor,",
+        "return kFilterQualities[filterQualityIndex];"
+      ]
+    },
+    {
+      "id": "texture-contents",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/contents/texture_contents.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/contents/texture_contents.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/contents/texture_contents.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/contents/texture_contents.cc",
+      "raw_encoding": "identity",
+      "sha256": "0696de44c30983e63cf17400d0e56bd5abb5a2ba7726ed5612be616a012b5ce4",
+      "assertions": [
+        "bool TextureContents::Render(const ContentContext& renderer,",
+        "using FS = TextureFillFragmentShader;",
+        "FS::BindTextureSampler(",
+        "return pass.Draw().ok();",
+        "Rect::MakeSize(texture_->GetSize()).Project(source_rect_);",
+        "VS::PerVertexData{destination_rect_.GetLeftTop(),",
+        "frame_info.mvp = entity.GetShaderTransform(pass);",
+        "texture_coords.GetLeftTop()},"
+      ]
+    },
+    {
+      "id": "texture-fill",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/shaders/texture_fill.frag",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/shaders/texture_fill.frag",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/texture_fill.frag",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/texture_fill.frag",
+      "raw_encoding": "identity",
+      "sha256": "c1fac22816e3b52fa75643a1a7a8a01e122cde3d0def9ad6ba690c4faee96185",
+      "assertions": [
+        "uniform f16sampler2D texture_sampler;",
+        "texture(texture_sampler, v_texture_coords, float16_t(kDefaultMipBias));",
+        "frag_color = sampled * float16_t(frag_info.alpha);"
+      ]
+    },
+    {
+      "id": "color-matrix",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/color_filter.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/color_filter.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/color_filter.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/color_filter.cc",
+      "raw_encoding": "identity",
+      "sha256": "f607a5b49f3da98a1ca0e4eb37d5f7fdb8836e2ebba7b324077e1db0b4306d55",
+      "assertions": [
+        "void ColorFilter::initMatrix(const tonic::Float32List& color_matrix) {",
+        "FML_CHECK(color_matrix.num_elements() == 20);",
+        "filter_ = DlColorFilter::MakeMatrix(matrix);",
+        "memcpy(matrix, color_matrix.data(), sizeof(matrix));",
+        "matrix[4] *= 1.0f / 255;",
+        "matrix[19] *= 1.0f / 255;"
+      ]
+    },
+    {
+      "id": "state-mounted",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/widgets/framework.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-17",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/widgets/framework.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/widgets/framework.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/widgets/framework.dart",
+      "raw_encoding": "identity",
+      "sha256": "514c03b42d1f264d5a6f7a7e5a7106cb7573307db01ae4e3e1760a20026dd5f5",
+      "assertions": [
+        "bool get mounted => _element != null;",
+        "void dispose() {"
+      ]
+    },
+    {
+      "id": "notifications",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/foundation/change_notifier.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/foundation/change_notifier.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/foundation/change_notifier.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/foundation/change_notifier.dart",
+      "raw_encoding": "identity",
+      "sha256": "caad456ccc80e4485c2ddbd4fc32f98ed7bb10c9a3110f6587109c6895f5d040",
+      "assertions": [
+        "void notifyListeners() {",
+        "if (_value == newValue) {",
+        "_value = newValue;",
+        "notifyListeners();",
+        "factory Listenable.merge(Iterable<Listenable?> listenables) = _MergingListenable;",
+        "_listeners[i]?.call();",
+        "child?.addListener(listener);"
+      ]
+    },
+    {
+      "id": "ticker-callback",
+      "source_class": "official_source",
+      "title": "flutter/flutter / packages/flutter/lib/src/scheduler/ticker.dart",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "packages/flutter/lib/src/scheduler/ticker.dart",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/scheduler/ticker.dart",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/scheduler/ticker.dart",
+      "raw_encoding": "identity",
+      "sha256": "b3c940f462af5358f04666d563736a17144364cbbf83dbdc9b624511254c7190",
+      "assertions": [
+        "void _tick(Duration timeStamp) {",
+        "_onTick(timeStamp - _startTime!);",
+        "void dispose() {",
+        "_animationId = SchedulerBinding.instance.scheduleFrameCallback("
+      ]
+    },
+    {
+      "id": "runtime-vertex",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/shaders/runtime_effect.vert",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/shaders/runtime_effect.vert",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/runtime_effect.vert",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/runtime_effect.vert",
+      "raw_encoding": "identity",
+      "sha256": "a2e33976396f515af5913656d7042f6036b79bee6d5ea57177434f086157e99a",
+      "assertions": [
+        "in vec2 position;",
+        "out vec2 _fragCoord;",
+        "gl_Position = frame_info.mvp * vec4(position, 0.0, 1.0);",
+        "_fragCoord = position;"
+      ]
+    },
+    {
+      "id": "runtime-coord",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/compiler/shader_lib/flutter/runtime_effect.glsl",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/compiler/shader_lib/flutter/runtime_effect.glsl",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/compiler/shader_lib/flutter/runtime_effect.glsl",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/compiler/shader_lib/flutter/runtime_effect.glsl",
+      "raw_encoding": "identity",
+      "sha256": "a03472b0d701dbeb3b81a53aca85127cfa1bc89cfb2165c18fdc6d6463a72b48",
+      "assertions": [
+        "#if defined(IMPELLER_GRAPHICS_BACKEND)",
+        "in vec2 _fragCoord;",
+        "vec2 FlutterFragCoord() {",
+        "return _fragCoord;",
+        "#elif defined(SKIA_GRAPHICS_BACKEND)",
+        "return gl_FragCoord.xy;"
+      ]
+    },
+    {
+      "id": "texture-vertex",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/shaders/texture_fill.vert",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/shaders/texture_fill.vert",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/texture_fill.vert",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/texture_fill.vert",
+      "raw_encoding": "identity",
+      "sha256": "9af088d1d87a58c04a7128095ff1b86125f283455342bddb1575f56397e1edfe",
+      "assertions": [
+        "in vec2 texture_coords;",
+        "out highp vec2 v_texture_coords;",
+        "gl_Position = frame_info.mvp * vec4(position, 0.0, 1.0);",
+        "IPRemapCoords(texture_coords, frame_info.texture_sampler_y_coord_scale);"
+      ]
+    },
+    {
+      "id": "texture-remap",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/compiler/shader_lib/impeller/conversions.glsl",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/compiler/shader_lib/impeller/conversions.glsl",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/compiler/shader_lib/impeller/conversions.glsl",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/compiler/shader_lib/impeller/conversions.glsl",
+      "raw_encoding": "identity",
+      "sha256": "74a976b3009ee953be00caec9f4f3d6dbc335a0aab490b8275deff9b4ce688b9",
+      "assertions": [
+        "vec2 IPRemapCoords(vec2 coords, float y_coord_scale) {",
+        "if (y_coord_scale < 0.0) {",
+        "coords.y = 1.0 - coords.y;"
+      ]
+    },
+    {
+      "id": "texture-project",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/geometry/rect.h",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/geometry/rect.h",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/geometry/rect.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/geometry/rect.h",
+      "raw_encoding": "identity",
+      "sha256": "353a27176d82526642ca7a7ece2b397c7877b02cac21f653afc57d90ed2fe04a",
+      "assertions": [
+        "[[nodiscard]] constexpr TRect<T> Project(TRect<T> source) const {",
+        "return source.Shift(-left_, -top_)",
+        ".Scale(1.0 / static_cast<Scalar>(GetWidth()),",
+        "1.0 / static_cast<Scalar>(GetHeight()));"
+      ]
+    },
+    {
+      "id": "image-sampler",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/display_list/skia_conversions.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/display_list/skia_conversions.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/skia_conversions.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/skia_conversions.cc",
+      "raw_encoding": "identity",
+      "sha256": "ae29fd3a61bbc78cbb03a1dae281c16bf6264d93b828a78313d752eb0f5397a4",
+      "assertions": [
+        "impeller::SamplerDescriptor ToSamplerDescriptor(",
+        "const flutter::DlImageSampling options) {",
+        "case flutter::DlImageSampling::kNearestNeighbor:",
+        "desc.min_filter = desc.mag_filter = impeller::MinMagFilter::kNearest;",
+        "desc.mip_filter = impeller::MipFilter::kBase;"
+      ]
+    },
+    {
+      "id": "image-constraint",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/display_list/canvas.h",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/display_list/canvas.h",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/canvas.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/display_list/canvas.h",
+      "raw_encoding": "identity",
+      "sha256": "5940b374680575ea42f337ca76c058af0f5008d200f15c51fe07ba3332d2d19a",
+      "assertions": [
+        "void DrawImageRect(",
+        "SourceRectConstraint src_rect_constraint = SourceRectConstraint::kFast);"
+      ]
+    },
+    {
+      "id": "sampler-metal",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/renderer/backend/metal/sampler_library_mtl.mm",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/renderer/backend/metal/sampler_library_mtl.mm",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/renderer/backend/metal/sampler_library_mtl.mm",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/renderer/backend/metal/sampler_library_mtl.mm",
+      "raw_encoding": "identity",
+      "sha256": "a38d1a8116058e590bf45a6440b57591510b7ed35b4a8af9e0fa71ae023d2e58",
+      "assertions": [
+        "desc.minFilter = ToMTLSamplerMinMagFilter(descriptor.min_filter);",
+        "desc.magFilter = ToMTLSamplerMinMagFilter(descriptor.mag_filter);",
+        "desc.mipFilter = ToMTLSamplerMipFilter(descriptor.mip_filter);",
+        "auto mtl_sampler = [device_ newSamplerStateWithDescriptor:desc];"
+      ]
+    },
+    {
+      "id": "sampler-formats",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/renderer/backend/metal/formats_mtl.h",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/renderer/backend/metal/formats_mtl.h",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/renderer/backend/metal/formats_mtl.h",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/renderer/backend/metal/formats_mtl.h",
+      "raw_encoding": "identity",
+      "sha256": "608ab50f7842bd103eca72960590fe9c8a943775a349b27faaf2b1bf69d81e47",
+      "assertions": [
+        "constexpr MTLSamplerMipFilter ToMTLSamplerMipFilter(MipFilter filter) {",
+        "case MipFilter::kBase:",
+        "return MTLSamplerMipFilterNotMipmapped;"
+      ]
+    },
+    {
+      "id": "matrix-atlas",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/contents/atlas_contents.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/contents/atlas_contents.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/contents/atlas_contents.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/contents/atlas_contents.cc",
+      "raw_encoding": "identity",
+      "sha256": "96db9f913b26bc0c24e2f59a1b51b606e3b17abdc430b57a86adb9f111e16b33",
+      "assertions": [
+        "VertexBuffer DrawImageRectAtlasGeometry::CreateSimpleVertexBuffer(",
+        "Rect::MakeSize(texture_->GetSize()).Project(source_).GetPoints();",
+        "data[offset].position = destination_points[indices[j]];",
+        "data[offset].texture_coords = texture_coords[indices[j]];",
+        "bool ColorFilterAtlasContents::Render(const ContentContext& renderer,",
+        "renderer.GetColorMatrixColorFilterPipeline(OptionsFromPass(pass)));",
+        "FS::BindInputTexture(pass, geometry_->GetAtlas(), dst_sampler);",
+        "frag_info.color_v = Vector4(matrix[4], matrix[9], matrix[14], matrix[19]);",
+        "frag_info.color_m = Matrix(matrix[0], matrix[5], matrix[10], matrix[15],  //",
+        "FS::BindFragInfo(pass, data_host_buffer.EmplaceUniform(frag_info));",
+        "return pass.Draw().ok();"
+      ]
+    },
+    {
+      "id": "matrix-fragment",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/impeller/entity/shaders/filters/color_matrix_color_filter.frag",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/impeller/entity/shaders/filters/color_matrix_color_filter.frag",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/filters/color_matrix_color_filter.frag",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/impeller/entity/shaders/filters/color_matrix_color_filter.frag",
+      "raw_encoding": "identity",
+      "sha256": "bd4c4b22ae53f0eac07756ae2c61bbc839e847003db679cb8c1a99b1c926760c",
+      "assertions": [
+        "texture(input_texture, v_texture_coords) * frag_info.input_alpha;",
+        "f16vec4 color = IPHalfUnpremultiply(input_color);",
+        "color = clamp(f16mat4(frag_info.color_m) * color + frag_info.color_v,",
+        "frag_color = IPHalfPremultiply(color) * frag_info.output_alpha;"
+      ]
+    },
+    {
+      "id": "native-image",
+      "source_class": "official_source",
+      "title": "flutter/flutter / engine/src/flutter/lib/ui/painting/image.cc",
+      "publisher": "flutter",
+      "retrieved_at": "2026-12-18",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/flutter/flutter",
+      "revision": "924134a44c189315be2148659913dda1671cbe99",
+      "path": "engine/src/flutter/lib/ui/painting/image.cc",
+      "web_url": "https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/image.cc",
+      "raw_url": "https://raw.githubusercontent.com/flutter/flutter/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/image.cc",
+      "raw_encoding": "identity",
+      "sha256": "2a186ae36d2287d1ea9a29bde0df6f876c441751271f31a885c2c3c163aea1d3",
+      "assertions": [
+        "void CanvasImage::dispose() {",
+        "image_.reset();",
+        "ClearDartWrapper();"
       ]
     },
     {

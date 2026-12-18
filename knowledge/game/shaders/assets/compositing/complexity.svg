@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="920" height="408" viewBox="0 0 920 408" role="img" aria-labelledby="title desc">
+<title id="title">把一条色带从一笔拆成 1024 笔</title>
+<desc id="desc">只通知白圈，左右两档 F4 画面相同。不加边界时四步各画四次主体，色带共画 4 和 4096 笔。只包主体时四步都不再画色带，旧记录仍保留。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#293244;text-anchor:middle;font-variant-numeric:tabular-nums}
+.h{font-weight:650;font-size:21px}.note{font-size:16px;fill:#546175}.rose{fill:#a33446}.sea{fill:#086955}
+</style>
+<defs>
+ <g id="frame">
+  <rect x="-72" y="-40" width="144" height="80" rx="32" fill="#ed687e"/>
+  <ellipse cx="-36" cy="-26" rx="15" ry="4" fill="#ffd6d4"/>
+  <circle cx="-13" cy="-27" r="3" fill="#ffd6d4"/>
+  <rect x="-64" y="-20" width="128" height="8" fill="#ffad9e"/>
+  <circle cx="40" cy="4" r="10" stroke="white" stroke-width="4" fill="none"/>
+ </g>
+ <pattern id="grid" width="3" height="3" patternUnits="userSpaceOnUse">
+  <path d="M0 3V0H3" stroke="#964657" stroke-width=".85" fill="none"/>
+ </pattern>
+ <g id="card">
+  <rect x="-216" y="12" width="432" height="346" rx="16" fill="white"/>
+  <use xlink:href="#frame" transform="translate(0 116) scale(1.4)"/>
+  <rect x="-192" y="193" width="384" height="24" fill="#ffad9e"/>
+  <rect x="-204" y="272" width="408" height="73" rx="10" fill="#e1f6ee"/>
+  <text y="298" class="sea">只包主体　色带重录 0 笔</text>
+ </g>
+</defs>
+<rect width="920" height="408" rx="20" fill="#f7f6f2"/>
+<g transform="translate(235 0)">
+ <use xlink:href="#card"/>
+ <text y="43" class="h">一笔画完</text>
+ <text y="249" class="rose">不加边界　4 次 × 1 笔 ＝ 4 笔</text>
+ <text y="328" class="sea">沿用的主体记录约 384 B</text>
+</g>
+<g transform="translate(685 0)">
+ <use xlink:href="#card"/>
+ <text y="43" class="h">分成 128 列 × 8 行</text>
+ <rect x="-192" y="193" width="384" height="24" fill="url(#grid)"/>
+ <text y="249" class="rose">不加边界　4 次 × 1024 笔 ＝ 4096 笔</text>
+ <text y="328" class="sea">沿用的主体记录约 24,936 B</text>
+</g>
+<text x="460" y="388" class="note">只通知白圈 · 上图为 F4 示意，网格仅标出切法 · 笔数累计 F1 至 F4，旧记录只计一份</text>
+</svg>

@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="458" viewBox="0 0 920 458" role="img" aria-labelledby="title desc">
+<title id="title">先把颜色存进去，再按位置读回来</title>
+<desc id="desc">1 倍整数对齐示意。色带上的位置平移到图像，绘制时用相同的相对位置采样。右下示意一个纹素放大到九个位置。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="458" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">先把颜色存进去，再按位置读回来</text>
+<text x="298" y="75" class="label" style="fill:#27548b">生成前 · 果冻上的色带</text>
+<rect x="40" y="97" width="512" height="32" fill="#ffd8bb" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M44.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M48.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M52.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M56.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M60.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M64.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M68.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M72.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M76.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M80.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M84.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M88.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M92.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M96.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M100.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M104.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M108.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M112.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M116.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M120.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M124.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M128.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M132.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M136.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M140.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M144.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M148.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M152.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M156.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M160.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M164.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M168.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M172.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M176.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M180.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M184.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M188.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M192.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M196.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M200.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M204.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M208.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M212.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M216.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M220.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M224.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M228.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M232.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M236.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M240.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M244.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M248.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M252.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M256.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M260.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M264.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M268.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M272.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M276.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M280.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M284.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M288.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M292.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M296.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M300.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M304.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M308.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M312.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M316.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M320.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M324.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M328.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M332.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M336.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M340.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M344.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M348.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M352.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M356.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M360.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M364.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M368.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M372.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M376.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M380.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M384.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M388.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M392.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M396.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M400.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M404.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M408.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M412.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M416.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M420.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M424.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M428.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M432.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M436.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M440.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M444.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M448.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M452.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M456.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M460.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M464.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M468.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M472.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M476.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M480.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M484.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M488.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M492.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M496.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M500.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M504.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M508.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M512.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M516.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M520.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M524.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M528.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M532.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M536.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M540.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M544.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M548.0 97v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 101.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 105.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 109.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 113.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 117.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 121.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 125.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<circle cx="298" cy="115" r="6" fill="#872443" stroke="#fff" stroke-width="2"/>
+<text x="80" y="156" class="code" style="fill:#27548b">(16, 28)</text>
+<text x="298" y="156" class="code" style="fill:#27548b">(80.5, 32.5)</text>
+<text x="298" y="254" class="label" style="fill:#07695b">生成后 · 128 × 8 图像</text>
+<rect x="40" y="276" width="512" height="32" fill="#ffd8bb" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M44.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M48.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M52.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M56.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M60.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M64.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M68.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M72.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M76.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M80.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M84.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M88.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M92.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M96.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M100.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M104.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M108.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M112.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M116.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M120.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M124.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M128.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M132.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M136.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M140.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M144.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M148.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M152.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M156.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M160.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M164.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M168.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M172.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M176.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M180.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M184.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M188.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M192.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M196.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M200.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M204.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M208.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M212.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M216.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M220.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M224.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M228.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M232.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M236.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M240.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M244.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M248.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M252.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M256.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M260.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M264.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M268.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M272.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M276.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M280.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M284.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M288.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M292.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M296.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M300.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M304.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M308.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M312.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M316.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M320.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M324.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M328.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M332.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M336.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M340.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M344.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M348.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M352.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M356.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M360.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M364.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M368.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M372.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M376.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M380.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M384.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M388.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M392.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M396.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M400.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M404.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M408.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M412.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M416.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M420.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M424.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M428.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M432.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M436.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M440.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M444.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M448.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M452.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M456.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M460.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M464.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M468.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M472.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M476.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M480.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M484.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M488.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M492.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M496.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M500.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M504.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M508.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M512.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M516.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M520.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M524.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M528.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M532.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M536.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M540.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M544.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M548.0 276v32" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 280.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 284.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 288.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 292.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 296.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 300.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<path d="M40 304.0h512" stroke="#b7676c" stroke-width="0.45"/>
+<circle cx="298" cy="294" r="6" fill="#872443" stroke="#fff" stroke-width="2"/>
+<text x="80" y="335" class="code" style="fill:#07695b">(0, 0)</text>
+<text x="298" y="335" class="code" style="fill:#07695b">(64.5, 4.5)</text>
+<path d="M152 173v82" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<text x="94" y="214" class="hint" style="fill:#07695b">存入图像</text>
+<path d="M429 255v-82" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<text x="498" y="214" class="hint" style="fill:#27548b">采样画回</text>
+<rect x="40" y="359" width="512" height="68" rx="12" fill="#fff"/>
+<text x="296" y="387" class="hint" style="fill:#48566a">在整张图里的相对位置</text>
+<text x="296" y="413" class="code" style="fill:#07695b">UV = (64.5 / 128, 4.5 / 8)</text>
+<rect x="576" y="64" width="314" height="363" rx="12" fill="#fff"/>
+<text x="733" y="99" class="label" style="fill:#293244">放大看一个纹素</text>
+<rect x="694" y="123" width="78" height="78" fill="#ff7d7d" stroke="#9f3846" stroke-width="1"/>
+<text x="733" y="228" class="hint" style="fill:#9f3846">索引 (64, 4)  ·  G = 125</text>
+<path d="M733 242v26" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<rect x="688" y="279" width="90" height="90" fill="#ff7d7d" stroke="#9f3846" stroke-width="1"/>
+<path d="M718.0 279v90" stroke="#9f3846" stroke-width="1"/>
+<path d="M748.0 279v90" stroke="#9f3846" stroke-width="1"/>
+<path d="M688 309.0h90" stroke="#9f3846" stroke-width="1"/>
+<path d="M688 339.0h90" stroke="#9f3846" stroke-width="1"/>
+<text x="733" y="403" class="hint" style="fill:#293244">最近邻放大 3 倍，九格同色</text>
+</svg>

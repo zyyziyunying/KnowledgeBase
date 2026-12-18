@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="595" viewBox="0 0 920 595" role="img" aria-labelledby="title desc">
+<title id="title">一张图做好后，还要经过哪几步才能交给画笔？</title>
+<desc id="desc">快照任务回到 UI 完成 Future。实验按编号放行，再检查场景和最新请求号，有条件地交接图像或释放。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="595" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">一张图做好后，还要经过哪几步才能交给画笔？</text>
+<rect x="29.5" y="68" width="251" height="74" rx="12" fill="#e1ecfc"/>
+<text x="155" y="98" class="label" style="fill:#27548b">UI · 录好这一笔</text>
+<text x="155" y="123" class="code" style="fill:#27548b">Picture.toImage</text>
+<rect x="334.5" y="68" width="251" height="74" rx="12" fill="#e1ecfc"/>
+<text x="460" y="98" class="label" style="fill:#27548b">raster · 制作快照</text>
+<text x="460" y="123" class="code" style="fill:#27548b">MakeRasterSnapshot</text>
+<rect x="639.5" y="68" width="251" height="74" rx="12" fill="#e1ecfc"/>
+<text x="765" y="98" class="label" style="fill:#27548b">UI · 回调 Dart</text>
+<text x="765" y="123" class="code" style="fill:#27548b">DartInvoke</text>
+<path d="M281 105h51" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M586 105h51" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M765 142v16H460v18" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="95" y="178" width="730" height="68" rx="12" fill="#e1ecfc"/>
+<text x="460" y="205" class="label" style="fill:#27548b">Future 完成，任务暂时持有图像</text>
+<text x="460" y="230" class="hint" style="fill:#27548b">_futurize → completer.complete → await 返回</text>
+<path d="M460 246v20" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<rect x="95" y="268" width="730" height="66" rx="12" fill="#fff0ce"/>
+<text x="460" y="294" class="label" style="fill:#875015">受控回放还要等放行 · 自然交付跳过这一步</text>
+<text x="460" y="319" class="code" style="fill:#875015">await gate.open.future</text>
+<path d="M460 334v20" fill="none" stroke="#48566a" stroke-width="2" marker-end="url(#ash)"/>
+<rect x="95" y="356" width="730" height="66" rx="12" fill="#fff"/>
+<text x="460" y="382" class="label" style="fill:#293244">最后一次等待结束，场景还开着且编号仍然最新吗？</text>
+<text x="460" y="407" class="code" style="fill:#293244">!_closed &amp;&amp; job.id == latest</text>
+<path d="M460 422v16H237v20" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<rect x="30" y="460" width="414" height="75" rx="12" fill="#ffe4e5"/>
+<text x="237" y="490" class="label" style="fill:#9f3846">否 · H1 放行 #1，最新是 #3</text>
+<text x="237" y="515" class="hint" style="fill:#9f3846">finally 释放 #1，保留画面上的 #3</text>
+<path d="M460 422v16H683v20" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="476" y="460" width="414" height="75" rx="12" fill="#daf2e8"/>
+<text x="683" y="490" class="label" style="fill:#07695b">是 · F4 放行 #3，最新是 #3</text>
+<text x="683" y="515" class="hint" style="fill:#07695b">publish 接手 #3，通知画笔并释放 #0</text>
+<text x="460" y="571" class="hint" style="fill:#48566a">这里跟的是丢弃策略。应用采用一张图之后，仍要等后续绘制和呈现。</text>
+</svg>

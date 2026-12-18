@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="574" viewBox="0 0 920 574" role="img" aria-labelledby="title desc">
+<title id="title">一个位置、一份参数，怎样算出一个颜色？</title>
+<desc id="desc">左边从顶点位置插值得到局部坐标，右边在录制时复制参数。两个输入进入同一个片元程序。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="574" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">一个位置、一份参数，怎样算出一个颜色？</text>
+<text x="237" y="83" class="label" style="fill:#27548b">位置 · 随片元变化</text>
+<path d="M237 169v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M237 261v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M237 353v18H460v19" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<text x="683" y="83" class="label" style="fill:#875015">参数 · 同一笔共用</text>
+<path d="M683 169v21" fill="none" stroke="#875015" stroke-width="2" marker-end="url(#gold)"/>
+<path d="M683 261v21" fill="none" stroke="#875015" stroke-width="2" marker-end="url(#gold)"/>
+<path d="M683 353v18H460v19" fill="none" stroke="#875015" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="32" y="100" width="410" height="69" rx="12" fill="#e1ecfc"/>
+<text x="237" y="127" class="label" style="fill:#27548b">顶点程序把局部位置传出去</text>
+<text x="237" y="152" class="code" style="fill:#27548b">_fragCoord = position</text>
+<rect x="32" y="192" width="410" height="69" rx="12" fill="#e1ecfc"/>
+<text x="237" y="219" class="label" style="fill:#27548b">插值后，读到当前位置</text>
+<text x="237" y="244" class="hint" style="fill:#27548b">FlutterFragCoord() → (80.5, 32.5)</text>
+<rect x="32" y="284" width="410" height="69" rx="12" fill="#e1ecfc"/>
+<text x="237" y="311" class="label" style="fill:#27548b">减去起点 (16, 28)，算出相位</text>
+<text x="237" y="336" class="hint" style="fill:#27548b">p = (64.5, 4.5)  →  phase = 13.65</text>
+<rect x="478" y="100" width="410" height="69" rx="12" fill="#fff0ce"/>
+<text x="683" y="127" class="label" style="fill:#875015">Dart 写入实例的第 0 个槽</text>
+<text x="683" y="152" class="code" style="fill:#875015">setFloat(0, steps.toDouble())</text>
+<rect x="478" y="192" width="410" height="69" rx="12" fill="#fff0ce"/>
+<text x="683" y="219" class="label" style="fill:#875015">录制这一笔时复制参数</text>
+<text x="683" y="244" class="hint" style="fill:#875015">drawRect → shader() → memcpy</text>
+<rect x="478" y="284" width="410" height="69" rx="12" fill="#fff0ce"/>
+<text x="683" y="311" class="label" style="fill:#875015">重放时取出副本并绑定</text>
+<text x="683" y="336" class="hint" style="fill:#875015">RuntimeEffectContents → uSteps</text>
+<rect x="32" y="392" width="856" height="66" rx="12" fill="#daf2e8"/>
+<text x="460" y="418" class="label" style="fill:#07695b">片元程序用相位和轮数算 wave，再算绿色通道</text>
+<text x="460" y="443" class="hint" style="fill:#07695b">G ≈ 255 × (0.68 + 0.19 × wave)</text>
+<path d="M237 458v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="32" y="481" width="410" height="64" rx="12" fill="#ffd8bb"/>
+<text x="237" y="519" class="label" style="fill:#293244">1 轮  ·  G = 216</text>
+<path d="M683 458v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="478" y="481" width="410" height="64" rx="12" fill="#ff7d7d"/>
+<text x="683" y="519" class="label" style="fill:#293244">64 轮  ·  G = 125</text>
+</svg>

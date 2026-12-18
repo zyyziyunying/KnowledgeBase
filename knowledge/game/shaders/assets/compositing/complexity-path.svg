@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="554" viewBox="0 0 920 554" role="img" aria-labelledby="title desc">
+<title id="title">只通知白圈，F4 要再录这 1024 块吗？</title>
+<desc id="desc">不加边界时主体重画。只包主体时接回旧层。若仍要画色带，旧记录也可能逐块重放。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="554" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">只通知白圈，F4 要再录这 1024 块吗？</text>
+<rect x="140" y="62" width="640" height="40" fill="#ffd0b5" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M145.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M150.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M155.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M160.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M165.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M170.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M175.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M180.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M185.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M190.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M195.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M200.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M205.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M210.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M215.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M220.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M225.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M230.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M235.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M240.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M245.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M250.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M255.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M260.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M265.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M270.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M275.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M280.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M285.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M290.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M295.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M300.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M305.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M310.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M315.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M320.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M325.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M330.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M335.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M340.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M345.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M350.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M355.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M360.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M365.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M370.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M375.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M380.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M385.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M390.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M395.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M400.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M405.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M410.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M415.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M420.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M425.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M430.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M435.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M440.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M445.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M450.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M455.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M460.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M465.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M470.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M475.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M480.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M485.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M490.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M495.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M500.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M505.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M510.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M515.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M520.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M525.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M530.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M535.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M540.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M545.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M550.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M555.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M560.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M565.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M570.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M575.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M580.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M585.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M590.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M595.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M600.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M605.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M610.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M615.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M620.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M625.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M630.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M635.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M640.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M645.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M650.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M655.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M660.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M665.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M670.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M675.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M680.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M685.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M690.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M695.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M700.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M705.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M710.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M715.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M720.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M725.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M730.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M735.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M740.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M745.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M750.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M755.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M760.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M765.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M770.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M775.0 62v40" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 67.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 72.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 77.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 82.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 87.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 92.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<path d="M140 97.0h640" stroke="#ad5364" stroke-width="0.6"/>
+<text x="460" y="127" class="hint" style="fill:#48566a">同一条色带  ·  128 列 × 8 行</text>
+<rect x="32" y="147" width="410" height="68" rx="12" fill="#ffe4e5"/>
+<text x="237" y="174" class="label" style="fill:#9f3846">不加边界 · 外框重画主体</text>
+<text x="237" y="199" class="hint" style="fill:#9f3846">_Jelly.paint → 1024 次 drawRect</text>
+<path d="M237 215v18" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<rect x="32" y="235" width="410" height="68" rx="12" fill="#ffe4e5"/>
+<text x="237" y="262" class="label" style="fill:#9f3846">检查效果和范围，通过才写入</text>
+<text x="237" y="287" class="hint" style="fill:#9f3846">DisplayListBuilder → DrawRectOp</text>
+<path d="M237 303v18" fill="none" stroke="#9f3846" stroke-width="2" marker-end="url(#rose)"/>
+<rect x="32" y="323" width="410" height="68" rx="12" fill="#ffe4e5"/>
+<text x="237" y="350" class="label" style="fill:#9f3846">新 Picture</text>
+<text x="237" y="375" class="hint" style="fill:#9f3846">主体和白圈一起录</text>
+<path d="M237 391v18H460v19" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="478" y="147" width="410" height="68" rx="12" fill="#daf2e8"/>
+<text x="683" y="174" class="label" style="fill:#07695b">只包主体 · 主体没有标脏</text>
+<text x="683" y="199" class="hint" style="fill:#07695b">跳过主体 paint 和矩形循环</text>
+<path d="M683 215v18" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="478" y="235" width="410" height="68" rx="12" fill="#daf2e8"/>
+<text x="683" y="262" class="label" style="fill:#07695b">外框接回主体的 OffsetLayer</text>
+<text x="683" y="287" class="hint" style="fill:#07695b">构建场景时可用 addRetained</text>
+<path d="M683 303v18" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="478" y="323" width="410" height="68" rx="12" fill="#daf2e8"/>
+<text x="683" y="350" class="label" style="fill:#07695b">沿用 F0 的主体 Picture</text>
+<text x="683" y="375" class="hint" style="fill:#07695b">只给白圈录新的一份</text>
+<path d="M683 391v18H460v19" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="32" y="430" width="856" height="74" rx="12" fill="#e1ecfc"/>
+<text x="460" y="460" class="label" style="fill:#27548b">假如仍需画色带，且没有缓存图替代矩形</text>
+<text x="460" y="485" class="hint" style="fill:#27548b">DisplayListLayer::Paint → DrawDisplayList → … → Canvas::DrawRect</text>
+<text x="460" y="535" class="hint" style="fill:#48566a">两边都可能逐块处理。GPU 收到多少命令，要查这一帧。</text>
+</svg>

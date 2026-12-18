@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="570" viewBox="0 0 920 570" role="img" aria-labelledby="title desc">
+<title id="title">同一条色带，算颜色的时机变了</title>
+<desc id="desc">左边在显示时直接着色。右边先生成一次图像，显示时按纹理坐标取色。</desc>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#293244}
+.title{font-size:22px;font-weight:650}.label{font-size:19px;font-weight:600}
+.code{font:17px ui-monospace,Menlo,monospace}.hint{font-size:16px}
+path{stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="ink" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#293244" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="blue" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#27548b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="sea" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#07695b" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="rose" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#9f3846" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="ash" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#48566a" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+<marker id="gold" orient="auto" markerWidth="7" markerHeight="8" refX="6" refY="4"><path fill="#875015" d="M0 0 6 4 0 8 1.5 4Z"/></marker>
+</defs>
+<rect width="920" height="570" rx="18" fill="#f7f6f2"/>
+<text x="460" y="40" class="title" style="fill:#293244">同一条色带，算颜色的时机变了</text>
+<text x="237" y="83" class="label" style="fill:#27548b">直接着色</text>
+<text x="683" y="83" class="label" style="fill:#07695b">预生成后复用</text>
+<rect x="32" y="103" width="410" height="150" rx="12" fill="#e9edf1"/>
+<text x="237" y="171" class="label" style="fill:#48566a">挂载前无需制作色带图像</text>
+<text x="237" y="196" class="hint" style="fill:#48566a">两组都要先准备片元程序</text>
+<rect x="478" y="103" width="410" height="150" rx="12" fill="#fff0ce"/>
+<text x="683" y="134" class="label" style="fill:#875015">挂载前 · 生成一次 G</text>
+<text x="683" y="164" class="" style="fill:#875015">录制带 Shader 的矩形，结束记录</text>
+<text x="683" y="193" class="code" style="fill:#875015">Picture.toImage → MakeRasterSnapshot</text>
+<text x="683" y="223" class="code" style="fill:#875015">DisplayListToTexture → Image</text>
+<path d="M237 253v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="32" y="276" width="410" height="70" rx="12" fill="#e1ecfc"/>
+<text x="237" y="304" class="label" style="fill:#27548b">录下矩形、程序和参数</text>
+<text x="237" y="329" class="hint" style="fill:#27548b">drawRect → DrawRectOp</text>
+<path d="M237 346v21" fill="none" stroke="#27548b" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="32" y="369" width="410" height="70" rx="12" fill="#e1ecfc"/>
+<text x="237" y="397" class="label" style="fill:#27548b">需要画时算颜色 D</text>
+<text x="237" y="422" class="hint" style="fill:#27548b">按局部坐标计算波纹</text>
+<text x="237" y="481" class="label" style="fill:#27548b">显示 N 次  ·  N × D</text>
+<path d="M683 253v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="478" y="276" width="410" height="70" rx="12" fill="#daf2e8"/>
+<text x="683" y="304" class="label" style="fill:#07695b">录下图像引用、源框和目标框</text>
+<text x="683" y="329" class="hint" style="fill:#07695b">drawImageRect → DrawImageRectOp</text>
+<path d="M683 346v21" fill="none" stroke="#07695b" stroke-width="2" marker-end="url(#sea)"/>
+<rect x="478" y="369" width="410" height="70" rx="12" fill="#daf2e8"/>
+<text x="683" y="397" class="label" style="fill:#07695b">需要画时读图 S</text>
+<text x="683" y="422" class="hint" style="fill:#07695b">按纹理坐标采样已生成的图像</text>
+<text x="683" y="481" class="label" style="fill:#07695b">显示 N 次  ·  G + N × S</text>
+<text x="460" y="535" class="hint" style="fill:#48566a">N 只数实际需要画色带的次数。沿用绘制记录时，仍可能执行下面那一步。</text>
+</svg>
