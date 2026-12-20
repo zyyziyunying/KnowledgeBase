@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风过山谷 · W01–W04 联动实验</title>
+<style>
+:root{--ink:#193c36;--muted:#576d65;--line:#d6e0d9;--teal:#116953;--paper:#fffefb}
+*{box-sizing:border-box}
+body{background:#f5f6f0;color:var(--ink);margin:0;font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1060px,94%);margin:24px auto}
+header,.brand,.tools,.track,.chapters,.switches,.switches label,.metrics{display:flex;align-items:center;gap:10px}
+header,.switches,.chapters{justify-content:space-between}
+header{margin-bottom:16px}
+.brand{font-size:13px;color:var(--teal);font-weight:650;letter-spacing:.09em}
+h1{font-size:clamp(27px,3.2vw,36px);margin:4px 0 0;line-height:1.25;letter-spacing:.045em}
+.tools{align-self:flex-end;margin-bottom:4px}
+button{background:var(--paper);color:var(--ink);font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;cursor:pointer;padding:8px 14px;white-space:nowrap}
+button:hover{background:#e5efe7}
+:focus-visible{outline:3px solid #ba7d2e;outline-offset:2px}
+article{overflow:hidden;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+canvas{display:block;width:100%;aspect-ratio:1000/446}
+.track{padding:15px 18px 12px;gap:14px}
+#play{background:var(--teal);border-color:var(--teal);color:white;width:90px}
+#play:hover{background:#085544}
+#time{flex:1;min-width:60px;accent-color:var(--teal);cursor:pointer;height:26px}
+output,.metrics b{font:550 14px ui-monospace,Menlo,monospace}
+.chapters{padding:0 18px 14px;gap:7px}
+.chapters button{flex:1;padding:7px 4px;font-size:13px;border-color:transparent;background:#f1f4ee}
+.chapters button:hover,.chapters button[aria-current=true]{background:#e0eee5;color:#075e46}
+.chapters button[aria-current=true]{border-color:#73a492}
+.chapters span{font-size:12px;margin-right:6px;color:var(--muted)}
+.switches{border-top:1px solid var(--line);padding:14px 18px;gap:14px}
+.switches label{font-size:14px;cursor:pointer;font-weight:600;gap:8px}
+.switches small{color:var(--muted);font:12px ui-monospace,Menlo,monospace}
+input[type=checkbox]{appearance:none;width:34px;height:20px;margin:0;border-radius:12px;background:#a6b5ad;cursor:pointer}
+input[type=checkbox]:checked{background:var(--teal)}
+input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;margin:3px;background:white;border-radius:50%}
+input:checked:before{transform:translateX(14px)}
+button[aria-pressed=true]{color:#105942;background:#e4efe6;border-color:#84af9d}
+details,footer{margin:12px 4px;color:var(--muted);font-size:13px}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}
+.metrics{align-items:stretch;gap:16px;flex-wrap:wrap;margin-top:12px}
+.metrics b{color:var(--ink);display:block;margin-top:4px;white-space:nowrap}
+p{margin:11px 0}
+[hidden]{display:none!important}
+.clean .chapters,.clean .switches,.clean details,.clean footer,.clean .brand,.clean h1,.clean #reset{display:none}
+.clean header{justify-content:flex-end}
+@media(max-width:760px){
+ main{margin:16px auto}
+ .switches{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;padding:14px}
+ .switches label{font-size:13px;gap:6px}
+ .track{padding:12px;gap:8px;flex-wrap:wrap}
+ .chapters{display:grid;grid-template-columns:repeat(3,1fr);padding:0 12px 12px}
+ .chapters span{display:block;margin:0}
+ .tools{gap:6px}button{font-size:13px;padding:7px 10px}
+ output{font-size:12px}
+ #play{width:69px}
+ #time{order:4;flex-basis:100%;margin:0}
+ output{margin-right:auto}
+ .metrics{display:grid;grid-template-columns:1fr 1fr}
+ .brand{font-size:11px}
+ header{gap:4px}
+ article{border-radius:12px}
+ canvas{aspect-ratio:820/446}
+}
+@media(max-width:390px){.switches small{font-size:10px}.brand{letter-spacing:0}.switches{gap:12px 6px;padding:12px 8px}}
+</style>
+<main>
+<header>
+ <div>
+   <div class="brand"><svg width="30" height="22" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 20L11 7L20 20H2M16 14L21 6L30 20H20M8 12L11 14L14 12"/><circle cx="6" cy="5" r="2.5"/></svg> W01–W04　天气联动实验</div>
+   <h1>风过山谷</h1>
+ </div>
+ <div class="tools"><button id="clean" aria-pressed="false">只看画面</button><button id="reset">重置</button></div>
+</header>
+<article>
+ <canvas width="2000" height="892" role="img" aria-label="山谷中的三棵松树、白墙、立柱、飘叶与五簇草"></canvas>
+ <div class="track">
+   <button id="play">▶　播放</button>
+   <input id="time" aria-label="回放时间（秒）" type="range" min="0" max="24" step="0.01" value="0">
+   <output>0.00 / 24 s</output>
+   <button id="slow" aria-pressed="false">半速</button>
+   <button id="loop" aria-pressed="true">循环</button>
+ </div>
+ <div class="chapters" role="group" aria-label="停帧对照">
+   <button data-at="0"><span>00 s</span>晴空</button>
+   <button data-at="4"><span>04 s</span>阵风与云影</button>
+   <button data-at="11"><span>11 s</span>阴天起雾</button>
+   <button data-at="15"><span>15 s</span>雾散日落</button>
+   <button data-at="18"><span>18 s</span>入夜</button>
+   <button data-at="20"><span>20 s</span>清晨阵风</button>
+ </div>
+ <div class="switches">
+   <label><input type="checkbox" checked id="wind"><small>W01</small>基础风</label>
+   <label><input type="checkbox" checked id="gust"><small>W02</small>阵风</label>
+   <label><input type="checkbox" checked id="light"><small>W03</small>天光与云影</label>
+   <label><input type="checkbox" checked id="fog"><small>W04</small>距离雾</label>
+ </div>
+</article>
+<details>
+  <summary>查看这一刻的读数</summary>
+  <div class="metrics"></div>
+  <p>正值向右，负值向左。风力取中间草丛，透射率按三棵树由近到远排列。墙面亮度差取白墙正面中央与右侧面，使用显示编码前的线性颜色。</p>
+</details>
+<footer>点选时刻可暂停对照。第 4 秒切换阵风，观察草穗。第 11 秒分别关掉雾和天光变化，比较白墙与远树。</footer>
+</main>
+<script id="model">
+const duration=24;
+const all={wind:true,gust:true,light:true,fog:true};
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const ramp=(t,a,b)=>smooth((t-a)/(b-a));
+const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
+const scale=(a,n)=>a.map(v=>v*n);
+const mul=(a,b)=>a.map((v,i)=>v*b[i]);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const Y=a=>.2126*a[0]+.7152*a[1]+.0722*a[2];
+const palette=new Map();
+function rgb(hex){
+  if(!palette.has(hex)) palette.set(hex,hex.match(/../g).map(x=>{
+    const v=parseInt(x,16)/255;
+    return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+  }));
+  return palette.get(hex);
+}
+function tint(hex,y){const c=rgb(hex);return scale(c,y/Y(c))}
+function css(c){
+  return 'rgb('+c.map(v=>{
+    v=clamp(v);return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
+  }).join(',')+')';
+}
+// Reversing time on the second half reverses the gust's travel and the wind sign.
+function windAt(t,x,flags){
+  const u=Math.min(t,duration-t);
+  const sign=t<=12?1:-1;
+  const base=flags.wind ? .43*Math.sin(Math.PI*u/12) : 0;
+  const age=(u-4-(x-500)/400)/.77;
+  const gust=flags.gust && Math.abs(age)<1 ? .69*(1+Math.cos(Math.PI*age))/2 : 0;
+  return {base:sign*base,gust:sign*gust,total:sign*(base+gust)};
+}
+// A leaf samples the wind along its own path. Cache four small deterministic paths
+// at 100 Hz so reverse scrubbing and frame rate cannot change its position.
+const paths=new Map();
+function leafX(t,flags){
+  const key=2*Number(flags.wind)+Number(flags.gust);
+  if(!paths.has(key)){
+    const path=[285];
+    for(let i=0;i<1200;i++){
+      const x=path[i], mid=x+.44*windAt(i/100,x,flags).total;
+      path.push(x+.88*windAt((i+.5)/100,mid,flags).total);
+    }
+    paths.set(key,path);
+  }
+  return paths.get(key)[Math.round(Math.min(t,duration-t)*100)];
+}
+function scene(t,flags=all){
+  const time=flags.light?t:0;
+  const gray=ramp(time,5.5,9.5)*(1-ramp(time,11.5,14.5));
+  const night=ramp(time,15,17.8)*(1-ramp(time,18.4,20.5));
+  const gold=ramp(time,12,15)*(1-ramp(time,20.5,24));
+  const haze=flags.fog ? .30*ramp(t,6,11)*(1-ramp(t,11.5,15)) : 0;
+  const cloudX=-270+1540*ramp(time,0,8);
+  function tone(day,overcast,dusk,dark){
+    return mix(mix(mix(day,overcast,gray),dusk,gold),dark,night);
+  }
+  const sky=(...colors)=>tone(...colors.map(rgb));
+  const sun=tone(tint('fff0cd',.60),tint('fff1df',.06),tint('ff9850',.22),[0,0,0]);
+  const fill=tone(tint('bfdfff',.24),tint('d5e0eb',.32),tint('adb7f6',.16),tint('89afff',.055));
+  const air=sky('e1eae8','ccd8dc','ffd8ac','344a75');
+  const leaf=leafX(t,flags);
+  return {t,flags,gray,gold,night,haze,cloudX,sun,fill,air,leaf,
+    top:sky('428cc9','8196ab','986b93','101f44'),
+    rim:sky('d8f1ef','dde5e6','ffbb79','526a92'),
+    wind:windAt(t,500,flags), leafWind:windAt(t,leaf,flags).total};
+}
+function cloudLight(s,x){
+  return 1-.90*smooth((230-Math.abs(x-s.cloudX))/150);
+}
+function through(s,d){return Math.exp(-s.haze*d)}
+function surface(s,hex,d,x,sunAmount=1,skyAmount=1){
+  const lit=add(scale(s.fill,skyAmount),scale(s.sun,sunAmount*cloudLight(s,x)));
+  return mix(s.air,mul(lit,rgb(hex)),through(s,d));
+}
+function wallDelta(s){
+  return Y(surface(s,'ffffff',4,500))-Y(surface(s,'ffffff',4,500,0));
+}
+</script>
+<script>
+const $=q=>document.querySelector(q);
+const canvas=$('canvas'), ctx=canvas.getContext('2d');
+const paint=(s,hex,d,x,sun=1,sky=1)=>css(surface(s,hex,d,x,sun,sky));
+function shape(color,path){
+  ctx.fillStyle=color;ctx.fill(new Path2D(path));
+}
+function ellipse(color,x,y,w,h,angle=0){
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,2*Math.PI);ctx.fill();
+}
+function stroke(color,width,path){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(new Path2D(path));
+}
+function gradient(x,y,xx,yy,...stops){
+  const g=ctx.createLinearGradient(x,y,xx,yy);
+  stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g;
+}
+function wash(s,hex,d,exposure=1){
+  const g=ctx.createLinearGradient(0,0,1000,0);
+  for(let x=0;x<=1000;x+=25)g.addColorStop(x/1000,paint(s,hex,d,x,exposure));
+  return g;
+}
+// Deterministic placement only. No noise is added to the wind input.
+function hash(i){const n=Math.sin(i*123.456+7.8)*35234.43;return n-Math.floor(n)}
+function sky(s){
+  const {night,gold,gray}=s;
+  ctx.fillStyle=gradient(0,0,0,233,css(s.top),css(s.rim));
+  ctx.fillRect(0,0,1000,446);
+  const sx=334+gold*42,sy=67+gold*96;
+  ctx.save();
+  ctx.globalAlpha=(1-night)*(1-gray);
+  const glow=ctx.createRadialGradient(sx,sy,20,sx,sy,180);
+  glow.addColorStop(0,'#ffefb3bc');glow.addColorStop(1,'#ffedac00');
+  ellipse(glow,sx,sy,180,180);
+  ellipse('#fff9da',sx,sy,22,22);
+  ctx.globalAlpha=night;
+  ellipse('#e8f2ff',692,61,18,18);
+  for(let i=0;i<52;i++)ellipse('#fff8df',hash(i)*1000,hash(i+52)*170,.5+hash(i+88),.5+hash(i+88));
+  ctx.restore();
+  const edge=css(mix(s.rim,s.top,.27));
+  function cloud(x,y,z,opacity){
+    ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.globalAlpha=opacity;
+    shape(css(mix(rgb('fffdf1'),s.rim,.16+night*.84)),'M-174 14 Q-156 -4 -119 0 Q-98 -37 -53 -24 Q-16 -95 46 -46 Q59 -38 63 -26 Q115 -34 130 -2 Q169 -1 189 15 Q-11 25 -174 14Z');
+    shape(edge,'M-174 14 Q-129 8 -103 10 Q-84 -5 -61 2 Q-23 -33 14 -12 Q56 -21 72 3 Q90 0 108 9 Q151 6 189 15 Q-11 25 -174 14Z');
+    ctx.restore();
+  }
+  cloud(846,75,.63,.70-.5*night);
+  cloud(57,101,.57,.72-.5*night);
+  cloud(s.cloudX-52,83,1.19,.98);
+}
+function hills(s){
+  function ridge(hex,d,path,weight){
+    const lit=surface(s,hex,d,500,.7);
+    shape(css(mix(lit,s.rim,weight)),path+'V446H0Z');
+  }
+  ridge('65889a',13,'M0 165L61 114L144 160L187 155L231 185L308 165L376 194L494 121L539 146L593 106L616 118L653 103L721 155L775 139L859 170L970 95L1000 100',.39);
+  ridge('416f79',11,'M0 175L167 157L229 175L286 147L323 168L340 162L386 187L445 180L507 207L609 139L640 150L676 141L749 173L837 136L879 146L1000 118',.23);
+  ridge('396861',9,'M0 140Q119 143 277 213Q341 247 504 216T731 210Q860 194 1000 145',.12);
+  // A distant woodland edge and three distinguishable distance planes.
+  const line=css(mix(surface(s,'2e6055',9,500),s.rim,.12));
+  for(let i=0;i<155;i++){
+    const x=i*6.6,y=200+28*Math.sin(x*.005-1),h=5+hash(i)*20;
+    shape(line,`M${x-8} ${y+9}l8 ${-h-9}l8 ${h+9}Z`);
+  }
+  shape(wash(s,'77a375',8),'M0 198Q110 180 295 216T661 221Q882 165 1000 221V446H0Z');
+}
+function pine(s,x,y,size,d){
+  const local=windAt(s.t,x,s.flags).total;
+  const c=(hex,e=1)=>paint(s,hex,d,x,e);
+  ellipse(c('426f44',.36),x+9,y+1,53*size,5*size);
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  ctx.transform(1,0,-local*.048,1,0,0);
+  shape(c('704a37',.63),'M-7 0L-2 -173H2L7 0Z');
+  shape(c('a37348'),'M-6 0L-2 -140L-1 -4Z');
+  for(let j=0;j<7;j++){
+    const w=80-10*j;
+    ctx.save();ctx.translate(0,-33-28*j);ctx.scale(w/80,1-j*.043);
+    shape(c('164f47',.61),'M0 -73 Q-16 -35 -48 -23 L-38 -23 Q-60 -5 -81 -3 L-67 1 L-74 6 Q-55 6 -41 2 L-47 10 L-10 2 L-16 8 L0 5 L17 11 L14 4 L51 10 L45 3 L73 7 L68 0 L84 1 Q53 -13 37 -29 L45 -25 Q21 -41 0 -73Z');
+    shape(c('32735b',.9),'M0 -73Q-20 -33 -48 -23L-36 -26Q-53 -7 -70 -4L-33 -11L-42 -5L-8 -13L-12 -7L7 -19L39 -11L23 -29L34 -25L0 -73Z');
+    shape(c('61a26a',1.13),'M0 -71Q-15 -38 -41 -26L-18 -33L-34 -18L-8 -29L-12 -19L4 -34Z');
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function clearing(s){
+  shape(wash(s,'9ebc6b',5),'M0 269 Q131 237 308 253 T615 250 Q831 222 1000 239V446H0Z');
+  shape(wash(s,'b4cb71',4),'M0 255Q197 293 458 277Q669 246 1000 288V446H0Z');
+  shape(wash(s,'cfda83',3),'M0 298Q272 269 499 298T1000 277V446H0Z');
+  const front=wash(s,'9bb65d',2);
+  shape(front,'M0 329Q170 282 438 317T1000 308V446H0Z');
+  shape(wash(s,'e0cc91',2),'M576 300 Q740 316 670 334 Q548 368 665 405L829 446H570Q467 381 610 339Q700 311 576 300Z');
+  shape(wash(s,'bad16e',1.4),'M0 367 Q199 311 496 371 Q713 394 1000 318V446H0Z');
+}
+function wall(s){
+  const w=wash(s,'ffffff',4),cap=wash(s,'fff6dc',4,1.1);
+  const shade=paint(s,'ffffff',4,500,0);
+  const length=90+115*s.gold;
+  const strength=(1-.85*s.gray)*(1-s.night)*cloudLight(s,550);
+  ctx.save();
+  ctx.globalAlpha=strength*.52;
+  shape(paint(s,'527849',4,540,0),`M381 308L600 308L${630+length*.55} 297H416Z`);
+  ctx.restore();
+  shape(w,'M381 243H594V307H381Z');
+  shape(shade,'M594 243L629 232V296L594 307Z');
+  shape(cap,'M381 243L416 232H629L594 243Z');
+  stroke(paint(s,'c1c4a4',4,506,.4),1.6,'M381 307H594L629 296');
+  ctx.save();
+  ctx.globalAlpha=.55*strength;
+  shape(paint(s,'426339',3,560,0),`M519 340L${519+length} 321L${571+length} 315L${553+length} 321L553 340Z`);
+  ctx.restore();
+  ellipse(paint(s,'668640',3,540,.42),540,340,33,3);
+  shape(wash(s,'e8e4da',3),'M519 211H553V340H519Z');
+  shape(paint(s,'d2d1c6',3,550,0),'M553 211L572 204V334L553 340Z');
+  shape(wash(s,'fffbec',3),'M519 211L538 204H572L553 211Z');
+}
+function grass(s){
+  shape(wash(s,'648f4d',1),'M0 393 Q185 344 406 391T793 379Q901 354 1000 370V446H0Z');
+  shape(wash(s,'426f45',.7),'M0 398Q173 373 383 410T717 407Q901 372 1000 380V446H0Z');
+  for(let i=0;i<150;i++){
+    const x=hash(i+3)*1000,y=323+hash(i*5+1)*110;
+    if(x>506 && x<695 && y<372)continue;
+    const h=(.3+hash(i+83))*(y-270)*.11;
+    const dx=windAt(s.t,x,s.flags).total*h*.67;
+    const c=paint(s,i%3?'71994a':'cbd679',1.25,x,.95);
+    shape(c,`M${x-3} ${y}q-1 ${-.65*h} ${dx-5} ${-h}l${6-dx} ${.7*h}q2 ${-.5*h} ${dx+4} ${-.77*h}L${x+3} ${y}Z`);
+  }
+  // The five main plumes read the same pulse at successively greater distances.
+  for(const x of [220,360,500,640,780]){
+    const w=windAt(s.t,x,s.flags).total;
+    const root=431+5*Math.cos(x/85);
+    const stem=paint(s,'406739',1,x),sunny=paint(s,'a8c957',1,x);
+    const gold=paint(s,'ffdc7a',1,x,1.22),cream=paint(s,'fff4bb',1,x,1.2);
+    for(let i=-5;i<=5;i++){
+      const y=root+hash(x+i)*5,b=x+i*4;
+      const height=85-Math.abs(i)*10+hash(i+34)*10;
+      const dx=i*6+height*w*.60;
+      const tip=y-height*(1-.18*w*w);
+      shape(i%2?stem:sunny,`M${b-5} ${y}Q${b-6} ${tip+20} ${b+dx} ${tip}Q${b+6} ${tip+23} ${b+4} ${y}Z`);
+    }
+    for(const i of [-1,0,1]){
+      const x0=x+13*i,y0=root-6;
+      const length=i===0?100:i===1?82:74;
+      const a=.82*w+.23*i;
+      const tx=x0+length*Math.sin(a)*.66,ty=y0-length*(.40+.60*Math.cos(a));
+      stroke(cream,1.9,`M${x0} ${y0}Q${x0} ${y0-length*.42} ${tx} ${ty}`);
+      ctx.save();ctx.translate(tx,ty);ctx.rotate(a);
+      for(let j=0;j<5;j++){
+        const width=3-j*.38;
+        ellipse(j%2?cream:gold,-3,-j*6,width,7,-.59);
+        ellipse(j%2?gold:cream,3,-j*6-2,width,7,.59);
+      }
+      ellipse(cream,0,-32,1.8,6);ctx.restore();
+    }
+  }
+  // Low foreground leaves cover the bases of the stems.
+  for(let i=0;i<132;i++){
+    const x=hash(i+432)*1000;
+    const h=12+hash(i)*20+Math.pow(Math.abs(500-x)/500,3)*78;
+    const dx=(hash(i+33)-.5)*h+windAt(s.t,x,s.flags).total*h*.52;
+    shape(paint(s,['244f40','396c41','537d3c'][i%3],.52,x),
+      `M${x-12} 452Q${x-10} ${440-h*.68} ${x+dx} ${448-h}Q${x+13} ${452-h*.61} ${x+12} 452Z`);
+  }
+}
+function leaf(s){
+  const x=s.leaf,y=242+Math.cos((x-285)*.041)*21;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(-.42+.3*Math.sin(x*.051)+s.leafWind*.47);
+  shape(paint(s,'d85415',1.4,x),'M-18 2Q-10 -14 18 -3Q7 13 -18 2Z');
+  shape(paint(s,'ffb222',1.4,x,1.22),'M-18 2Q-10 -14 18 -3Q6 -2 -18 2Z');
+  stroke(paint(s,'923b15',1.4,x),1.4,'M-24 4Q-10 0 12 -2M-6 1L-2 -5M1 0L7 4');
+  ctx.restore();
+}
+function render(s){
+  const z=canvas.width/(window.innerWidth<=760 ? 820 : 1000);
+  ctx.setTransform(z,0,0,canvas.height/446,canvas.width/2-500*z,0);
+  sky(s);hills(s);
+  pine(s,680,236,.43,8);
+  clearing(s);
+  pine(s,820,298,.83,4);
+  wall(s);
+  pine(s,172,348,1.20,1);
+  grass(s);leaf(s);
+}
+const toggles=['wind','gust','light','fog'];
+const flags={...all};
+let t=0,frame=0,anchor=0,rate=1,repeat=true;
+function draw(){
+  const s=scene(t,flags);
+  render(s);
+  $('#time').value=t;
+  $('output').textContent=t.toFixed(2)+' / 24 s';
+  document.querySelectorAll('[data-at]').forEach(b=>b.setAttribute('aria-current',Math.abs(t-Number(b.dataset.at))<.005));
+  if($('details').open && !$('main').classList.contains('clean')){
+    const meters=[
+      ['基础风 / 阵风',s.wind.base.toFixed(2)+' / '+s.wind.gust.toFixed(2)],
+      ['叶子横向速度',Math.round(s.leafWind*88)+' px/s'],
+      ['墙面亮度差',wallDelta(s).toFixed(3)],
+      ['雾浓度',s.haze.toFixed(2)],
+      ['近 / 中 / 远透射率',[1,4,8].map(d=>Math.round(100*through(s,d))+'%').join(' / ')]
+    ];
+    $('.metrics').innerHTML=meters.map(([label,v])=>'<span>'+label+'<b>'+v+'</b></span>').join('');
+  }
+}
+function pause(){
+  cancelAnimationFrame(frame);frame=0;
+  $('#play').textContent=t>=duration?'▶　重播':'▶　播放';
+}
+function seek(time){t=time;pause();draw()}
+function tick(now){
+  const seconds=Math.max(0,(now-anchor)*rate/1000);
+  const next=repeat ? seconds%duration : Math.min(duration,seconds);
+  if(Math.abs(next-t)>=1/40 || next===duration){
+    t=Math.round(next*100)/100;
+    draw();
+  }
+  if(!repeat && next===duration) pause();
+  else frame=requestAnimationFrame(tick);
+}
+function play(){
+  if(t>=duration)t=0;
+  anchor=performance.now()-t*1000/rate;
+  $('#play').textContent='Ⅱ　暂停';
+  frame=requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>frame?pause():play();
+$('#time').oninput=e=>seek(+e.target.value);
+document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>seek(Number(b.dataset.at)));
+toggles.forEach(key=>{
+  $('#'+key).onchange=e=>{flags[key]=e.target.checked;draw()};
+});
+$('#slow').onclick=()=>{
+  rate=rate===1 ? .5 : 1;
+  $('#slow').setAttribute('aria-pressed',rate===.5);
+  if(frame)anchor=performance.now()-t*1000/rate;
+};
+$('#loop').onclick=()=>{
+  repeat=!repeat;
+  $('#loop').setAttribute('aria-pressed',repeat);
+  if(frame)anchor=performance.now()-t*1000/rate;
+};
+$('#clean').onclick=()=>{
+  const on=$('main').classList.toggle('clean');
+  $('#clean').textContent=on?'显示控制':'只看画面';
+  $('#clean').setAttribute('aria-pressed',on);
+  draw();
+};
+$('#reset').onclick=()=>{
+  for(const key of toggles) flags[key]=$('#'+key).checked=true;
+  rate=1;repeat=true;
+  $('#slow').setAttribute('aria-pressed',false);
+  $('#loop').setAttribute('aria-pressed',true);
+  seek(0);
+};
+$('details').ontoggle=draw;
+window.addEventListener('resize',draw);
+draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+</script>
+</html>

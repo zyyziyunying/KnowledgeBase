@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.wind",
+  "topic_document": "../../../../knowledge/game/shaders/看得见风吗.md",
+  "verified_at": "2026-12-20",
+  "baseline_note": "固定 Minetest 5.8.0 的 OpenGL 顶点程序。制作分享限于作者描述的版本。W01 的轨迹和延迟由独立实验定义。",
+  "claims": [
+    {
+      "id": "wind-direction",
+      "section": "2 同一阵风有哪些画法",
+      "statement": "方向引导、按高度弯曲和局部细节的制作依据。",
+      "source_ids": [
+        "wind",
+        "wheat",
+        "crysis"
+      ]
+    },
+    {
+      "id": "wind-context",
+      "section": "2 同一阵风有哪些画法",
+      "statement": "树冠纹理形变、区域风速与避风的制作实例。",
+      "source_ids": [
+        "factorio",
+        "northlight"
+      ]
+    },
+    {
+      "id": "wind-vertices",
+      "section": "3 怎样让根不跟着跑",
+      "statement": "空间相位和参与形变的顶点范围。",
+      "source_ids": [
+        "plants",
+        "wheat"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "plants",
+      "source_class": "official_source",
+      "title": "Minetest 5.8.0 · nodes_shader",
+      "publisher": "Luanti",
+      "retrieved_at": "2026-12-20",
+      "license": "LGPL-2.1-or-later",
+      "repository_url": "https://github.com/luanti-org/luanti",
+      "revision": "49ce5a2de633d751080a0c97b802ae48190bf911",
+      "path": "client/shaders/nodes_shader/opengl_vertex.glsl",
+      "web_url": "https://github.com/luanti-org/luanti/blob/49ce5a2de633d751080a0c97b802ae48190bf911/client/shaders/nodes_shader/opengl_vertex.glsl",
+      "raw_url": "https://raw.githubusercontent.com/luanti-org/luanti/49ce5a2de633d751080a0c97b802ae48190bf911/client/shaders/nodes_shader/opengl_vertex.glsl",
+      "raw_encoding": "identity",
+      "sha256": "117d8a103a9c83d53f0fac134724bf2e347044698a3dd24fd2dd841ec4486b22",
+      "assertions": [
+        "float tOffset = (pos2.x + pos2.y) * 0.001 + pos2.z * 0.002;",
+        "smoothTriangleWave(animationTimer * 23.0 + tOffset)",
+        "if (varTexCoord.y < 0.05) {",
+        "pos.x += disp_x;",
+        "pos.z += disp_z;"
+      ]
+    },
+    {
+      "id": "wind",
+      "title": "How stunning visual effects bring Ghost of Tsushima to life",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Matt Vainio",
+      "published_at": "2021-01-12",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/",
+      "applies_to": "《对马岛之魂》制作分享，Wind 一节",
+      "credibility_note": "特效负责人说明全局风向与阵风如何应用于不同对象。"
+    },
+    {
+      "id": "wheat",
+      "title": "Graveyard Keeper: How the graphics effects are made",
+      "source_class": "authoritative_blog",
+      "publisher": "Game Developer",
+      "author": "Svyatoslav Cherkasov",
+      "published_at": "2018-10-23",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.gamedeveloper.com/programming/graveyard-keeper-how-the-graphics-effects-are-made",
+      "applies_to": "Graveyard Keeper，The wind",
+      "credibility_note": "开发者用棋盘格、树叶和麦田说明像素画形变的范围与约束。"
+    },
+    {
+      "id": "crysis",
+      "title": "GPU Gems 3, Chapter 16. Vegetation Procedural Animation and Shading in Crysis",
+      "source_class": "authoritative_blog",
+      "publisher": "NVIDIA / Addison-Wesley",
+      "author": "Tiago Sousa (Crytek)",
+      "published_at": "2007-08-02",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis",
+      "applies_to": "Crysis，16.1 植被动画，日期取图书出版日",
+      "credibility_note": "Crytek 作者给出实例风向、叶片数据与弯曲算法。"
+    },
+    {
+      "id": "factorio",
+      "title": "Friday Facts #324 · Animated trees / Tree shader integration",
+      "source_class": "authoritative_blog",
+      "publisher": "Wube Software",
+      "author": "Albert, Allaizn",
+      "published_at": "2019-12-06",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.factorio.com/blog/post/fff-324",
+      "applies_to": "Factorio 第 324 期开发日志的树木动画两节",
+      "credibility_note": "美术与引擎开发者说明原型取舍并附视频。"
+    },
+    {
+      "id": "northlight",
+      "title": "How Northlight makes Alan Wake 2 shine",
+      "source_class": "authoritative_blog",
+      "publisher": "Remedy Entertainment",
+      "author": "Northlight Team",
+      "published_at": "2023-11-06",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.remedygames.com/article/how-northlight-makes-alan-wake-2-shine",
+      "applies_to": "Alan Wake 2，Realistic wind",
+      "credibility_note": "引擎团队展示移动车厢内外的风速过渡和调试视图。"
+    }
+  ]
+}

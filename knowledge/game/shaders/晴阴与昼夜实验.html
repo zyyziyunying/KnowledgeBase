@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天阴了，还是天晚了？ · W03</title>
+<style>
+:root{--ink:#193b35;--green:#136a59;--text:#506962;--paper:#fffefa;--border:#d8e0da}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f0;color:var(--ink);font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:30px 24px}
+header,.tag,.bar,.modes,.controls,.buttons,.row,.reading,.actions{display:flex;align-items:center;gap:10px}
+header,.bar,.row,.reading{justify-content:space-between}
+.tag{font-weight:650;font-size:13px;color:var(--green);letter-spacing:.12em}
+h1{margin:6px 0 0;font-size:clamp(24px,4vw,36px);line-height:1.35;letter-spacing:.02em}
+h2{font-size:16px;margin:0;font-weight:650}
+p{margin:7px 0 18px;color:var(--text)}
+button{background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:#e6eee6}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #c17a20;outline-offset:2px}
+.actions{align-self:end;margin-bottom:4px}
+#scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article,.panel{background:var(--paper);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.row{padding:12px 18px}
+.row span,.minor,footer{color:var(--text);font-size:13px}
+.scene svg{display:block;width:100%}
+.reading{padding:13px 18px;flex-wrap:wrap}
+.reading span{font-size:12px;color:var(--text)}
+.reading strong{display:block;font:550 15px/1.6 ui-monospace,Menlo,monospace;color:var(--ink)}
+i{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-right:5px;border:1px solid #173e3026;vertical-align:-.03em}
+.panel{margin-top:14px;padding:16px 18px}
+.bar{gap:14px;flex-wrap:wrap}
+.modes{background:#e8ece6;border-radius:12px;padding:4px;gap:1px}
+.modes button{background:none;border:none;padding:6px 15px;color:var(--text)}
+.modes [aria-pressed=true]{color:var(--green);background:white;font-weight:650;box-shadow:0 1px 4px #17372d1a}
+.cluster{display:flex;gap:10px;align-items:center}
+.cluster b{font-size:14px}
+.controls{margin-top:16px;padding-top:15px;border-top:1px solid var(--border)}
+#play{background:var(--green);color:white;border-color:var(--green);min-width:104px}
+#play:hover{background:#094b40}
+input{flex:1;min-width:60px;cursor:pointer;accent-color:var(--green)}
+output{font:550 15px/1.5 ui-monospace,Menlo,monospace;min-width:64px;text-align:center}
+.buttons{gap:4px}
+.buttons button{font-size:13px;padding:6px 12px}
+.buttons [aria-current=true]{border-color:var(--green);background:#e6f0e8}
+#note{font-size:14px;margin:12px 0 0}
+footer{margin-top:13px}
+[hidden]{display:none!important}
+@media(max-width:940px){
+  .bar{gap:8px}
+  .controls{flex-wrap:wrap}
+  .buttons{flex-basis:100%;justify-content:center}
+  .reading{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .reading strong{font-size:13px}
+}
+@media(max-width:680px){
+  main{padding:16px 12px}
+  header{display:block}
+  .actions{margin-top:12px;gap:6px}
+  button{font-size:13px;padding:6px 11px}
+  p{font-size:14px;margin-bottom:12px}
+  #scenes{gap:6px}
+  #scenes.pair{grid-template-columns:1fr}
+  #scenes.pair .row{display:flex}
+  #scenes.pair .reading{grid-template-columns:repeat(4,1fr)}
+  .row{display:block;padding:7px 10px}
+  .row span{font-size:12px}
+  h2{font-size:14px}
+  article{border-radius:11px}
+  .reading{padding:7px 8px;gap:5px 3px}
+  .reading span{font-size:11px}
+  .reading strong{font-size:12px}
+  .panel{padding:10px;margin-top:9px}
+  .cluster{width:100%;gap:6px}
+  .cluster b{font-size:12px;min-width:3em}
+  .modes{flex:1}
+  .modes button{flex:1;font-size:12px;padding:6px 4px}
+  .controls{gap:7px;padding-top:11px;margin-top:10px}
+  #play{min-width:86px}
+  .buttons button{padding:6px 9px}
+  footer,#note{font-size:12px}
+}
+</style>
+<main>
+<header>
+  <div><div class="tag"><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17H27 M8 21H22 M8 17a7 7 0 1 1 14 0 M15 2v4 M4 6l3 3 M26 6l-3 3 M1 12l3 1 M29 12l-3 1"/></svg>W03　天光实验</div>
+    <h1>天阴了，还是天晚了？</h1></div>
+  <div class="actions"><button id="blind">等亮盲看</button><button id="save">保存对照图</button><button id="reset">重置</button></div>
+</header>
+<p id="question"></p>
+<div id="scenes"></div>
+<section class="panel">
+  <div class="bar">
+    <div class="cluster"><b>天气</b><div class="modes" role="group" aria-label="天气">
+      <button data-mode="clear">晴天</button><button data-mode="gray">阴天</button><button data-mode="cloud">云影经过</button>
+    </div></div>
+    <div class="cluster"><b>单项对照</b><div class="modes" role="group" aria-label="单项对照">
+      <button data-mode="dim">整体压暗</button><button data-mode="direct">减弱直射</button><button data-mode="soft">软化影边</button>
+    </div></div>
+  </div>
+  <div class="controls">
+    <button id="play"></button><input type="range" min="0" max="1440" step="1" aria-label="时刻"><output></output>
+    <div class="buttons"></div>
+  </div>
+  <p id="note"></p>
+</section>
+<footer>白墙亮度为白墙中部偏右处的相对亮度，背光取白墙右侧面。影边用高斯模糊标准差 σ 表示，单位为设计像素。天空取顶部颜色。数字来自简化模型。</footer>
+</main>
+<script id="model">
+// Hour, sky fill, direct light, shadow length, fill tint, sun tint, zenith, horizon.
+const keys=[
+ [0,.045,0,210,'88aaf4','ffd7b0','132442','425781'],
+ [5,.05,0,210,'8aacf7','ffd7b0','233655','655d81'],
+ [6,.12,.06,205,'a9c1ff','ffb170','696eab','ffd1a1'],
+ [8,.20,.44,155,'bddaff','ffe0a4','58a4dc','ffebc6'],
+ [12,.24,.60,90,'bfdcff','fff1d8','428ecd','c0e5f6'],
+ [16,.21,.47,150,'b5d5ff','ffdfae','639cca','ffe1b3'],
+ [18,.16,.22,205,'a5b7ee','ff9b54','816fa3','ffba82'],
+ [19.5,.075,0,216,'8cacf4','ff9452','373962','bf7992'],
+ [21,.045,0,216,'88aaf4','ffd7b0','132442','425781'],
+ [24,.045,0,210,'88aaf4','ffd7b0','132442','425781']
+];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const scale=(a,k)=>a.map(x=>x*k);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const luminance=rgb=>.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+function linear(hex){
+  return hex.match(/../g).map(pair=>{
+    const c=parseInt(pair,16)/255;
+    return c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
+  });
+}
+function color(rgb){
+  return '#'+rgb.map(v=>{
+    const c=Math.min(1,Math.max(0,v));
+    return Math.round(255*(c<=.0031308 ? 12.92*c : 1.055*c**(1/2.4)-.055)).toString(16).padStart(2,'0');
+  }).join('');
+}
+function light(tint,y){return scale(tint,y/luminance(tint))}
+function daylight(hour){
+  const i=keys.findIndex(k=>k[0]>=hour);
+  const a=keys[Math.max(0,i-1)],b=keys[i];
+  const t=i===0 ? 0 : (hour-a[0])/(b[0]-a[0]);
+  const [fill,sun,length]=mix(a.slice(1,4),b.slice(1,4),t);
+  const [cool,warm,top,bottom]=[4,5,6,7].map(j=>mix(linear(a[j]),linear(b[j]),t));
+  return {fill:light(cool,fill),sun:light(warm,sun),top,bottom,length};
+}
+function state(mode,hour=12,progress=.5){
+  const s=daylight(hour);
+  s.blur=1.2;
+  s.center=mode==='cloud' ? -240+1000*progress : null;
+  if(mode==='gray'){
+    const k=luminance(s.fill)/.24;
+    s.fill=light(linear('d5e0eb'),luminance(s.fill)+luminance(s.sun)*(.08/.60));
+    s.sun=scale(s.sun,.1);
+    s.top=scale(linear('8799a9'),k);
+    s.bottom=scale(linear('d7dee0'),k);
+    s.blur=6;
+  }
+  if(mode==='dim') for(const key of ['fill','sun','top','bottom']) s[key]=scale(s[key],.38/.84);
+  if(mode==='direct') s.sun=scale(s.sun,.1);
+  if(mode==='soft') s.blur=6;
+  return s;
+}
+function transmission(s,x){
+  if(s.center===null) return 1;
+  const u=Math.min(1,Math.max(0,(Math.abs(x-s.center)-63)/115));
+  return .1+.9*u*u*(3-2*u);
+}
+// Project onto adjoining planes. Equal world coordinates at the two contact lines
+// prevent a moving edge from jumping at the wall base or the pillar foot.
+function projection(plane){
+  if(plane==='wall') return [.32,-.32*165];
+  if(plane==='floor') return [-.36,.32*(211-165)+.36*211];
+  return [.32,.32*(211-165)-.36*(266-211)-.32*266];
+}
+function surface(s,x,exposure=1,reflectance=1){
+  return scale(add(s.fill,scale(s.sun,exposure*transmission(s,x))),reflectance);
+}
+function readings(s){
+  const wall=luminance(surface(s,260));
+  const shade=luminance(s.fill);
+  return {wall,shade,blur:s.blur,sky:color(s.top)};
+}
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const labels={clear:'晴天',gray:'阴天',cloud:'云影经过',dim:'整体压暗',direct:'减弱直射',soft:'软化影边'};
+const timeMarks=[[360,'清晨'],[720,'正午'],[1080,'傍晚'],[1260,'夜间']];
+const cloudMarks=[[0,'经过前'],[3000,'遮住白墙'],[6000,'经过后']];
+let resume=false;
+let mode='gray',minute=720,elapsed=3000,blind=false,revealed=false,swap=false,animation=0;
+const cards=[0,1].map(i=>{
+  const el=document.createElement('article');
+  el.innerHTML='<div class="row"><h2></h2><span></span></div><div class="scene"></div><div class="reading"></div>';
+  $('#scenes').append(el);
+  return {title:el.querySelector('h2'),extra:el.querySelector('.row span'),scene:el.querySelector('.scene'),values:el.lastChild};
+});
+function scene(s,id){
+  const c=(e,r,x=260)=>color(surface(s,x,e,r));
+  const sky=color(s.top),haze=color(s.bottom);
+  const moving=s.center!==null;
+  // One shared horizontal profile crosses every surface. The ambient term survives in shade.
+  function paint(name,e,r,plane){
+    if(!moving || e===0) return c(e,r);
+    const [skew,shift]=projection(plane);
+    const stops=Array.from({length:61},(_,i)=>`<stop offset="${i/60}" stop-color="${c(e,r,i*10-40)}"/>`).join('');
+    defs+=`<linearGradient id="${id+name}" gradientUnits="userSpaceOnUse" x1="-40" x2="560" gradientTransform="matrix(1 0 ${skew} 1 ${shift} 0)">${stops}</linearGradient>`;
+    return 'url(#'+id+name+')';
+  }
+  let defs=`<linearGradient id="${id}sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${haze}"/></linearGradient>
+  <filter id="${id}blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="${s.blur}"/></filter>`;
+  const floor=paint('floor',1,.72,'floor'),wall=paint('wall',1,1,'wall');
+  const post=paint('post',1,.78,'post'),top=paint('top',1,1.1,'wall'),cap=paint('cap',1,1.03,'post');
+  const end=208+s.length;
+  const cloud=moving?`<g transform="translate(${s.center-44} 66)"><path fill="#edf5fc" d="M-144 14 Q-136 -7 -96 -6 Q-79 -34 -41 -23 Q-9 -71 42 -25 Q83 -35 96 -6 Q131 -5 144 14Z"/><path fill="#c3d4df" d="M-144 14 Q-102 4 -73 7 Q-55 -11 -24 0 Q9 -25 42 -5 Q73 -11 82 5 Q128 4 144 14Z"/></g>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 315" role="img" aria-label="白墙、立柱与地面投影">
+  <defs>${defs}</defs>
+  <rect width="520" height="182" fill="url(#${id}sky)"/>${cloud}
+  <path d="M0 181H520V315H0Z" fill="${floor}"/>
+  <path d="M0 202H520M0 229H520M0 269H520M0 314H520 M90 181L-68 315M153 181L50 315M216 181L174 315M279 181L298 315M342 181L422 315M405 181L546 315M468 181L670 315" stroke="#203438" stroke-opacity=".13" stroke-width=".9" fill="none"/>
+  <path d="M48 211H370L402 202L421 202L373 213H48Z" fill="${c(0,.68)}" opacity=".5"/>
+  <path d="M48 119H370V211H48Z" fill="${wall}"/>
+  <path d="M370 119L402 112V202L370 211Z" fill="${c(0,1)}"/>
+  <path d="M48 119L80 112H402L370 119Z" fill="${top}"/>
+  <path d="M48 210H370L402 201" fill="none" stroke="#233437" stroke-opacity=".14" stroke-width="2"/>
+  <path d="M167 266L${end-41} 240L${end-24} 233H${end+17}L${end} 240L208 266Z" fill="${c(0,.72)}" filter="url(#${id}blur)"/>
+  <path d="M159 266L208 270L233 258L213 256H174Z" fill="#152935" opacity=".18"/>
+  <path d="M167 97H208V266H167Z" fill="${post}"/>
+  <path d="M208 97L225 90V258L208 266Z" fill="${c(0,.49)}"/>
+  <path d="M167 97L184 90H225L208 97Z" fill="${cap}"/>
+  </svg>`;
+}
+function clock(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function render(card,index,kind,mins){
+  const s=state(kind,mins/60,elapsed/6000);
+  const m=readings(s);
+  card.title.textContent=blind?['甲','乙'][index]:labels[kind];
+  card.extra.textContent=blind?'':clock(mins)+(index===0&&!revealed?' · 参照':'');
+  card.values.hidden=blind;
+  card.scene.innerHTML=scene(s,'s'+index);
+  if(blind) return;
+  const swatch=hex=>`<i style="background:${hex}"></i>`;
+  const items=[['白墙亮度',swatch(color(surface(s,260)))+Math.round(m.wall*1000)/10+'%'],
+    ['背光亮度',swatch(color(s.fill))+Math.round(m.shade*1000)/10+'%'],
+    ['影边 σ',luminance(s.sun)===0?'无直射':m.blur+' px'],['天空色',swatch(m.sky)+m.sky.toUpperCase()]];
+  card.values.innerHTML=items.map(([label,value])=>`<span>${label}<strong>${value}</strong></span>`).join('');
+}
+function draw(){
+  const isCloud=mode==='cloud';
+  const t=isCloud?elapsed:minute;
+  render(cards[1],1,mode,minute);
+  $('input').value=t;
+  $('output').textContent=isCloud?(elapsed/1000).toFixed(2)+' s':clock(minute);
+  $('input').setAttribute('aria-valuetext',$('output').textContent);
+  document.querySelectorAll('.buttons button').forEach(b=>b.setAttribute('aria-current',+b.value===t));
+}
+function stop(){
+  cancelAnimationFrame(animation);animation=0;resume=false;
+  $('#play').textContent=mode==='cloud'?'▶ 播放云影':'▶ 播放一天';
+}
+function seek(value){
+  stop();
+  if(mode==='cloud') elapsed=value;
+  else minute=value;
+  draw();
+}
+function setup(){
+  stop();
+  const isCloud=mode==='cloud';
+  const single=['dim','direct','soft'].includes(mode);
+  $('#blind').textContent=blind?'揭晓答案':revealed?'返回实验':'等亮盲看';
+  $('.panel').hidden=blind||revealed;
+  $('#save').hidden=blind;
+  $('footer').hidden=blind;
+  $('#question').textContent=blind?'两面白墙亮度相同。哪边更像阴天，哪边更像傍晚？先看墙，再看柱影和天空。':'左侧固定为晴天正午。试着只改右侧一项，观察墙面、背光侧和柱影。';
+  $('#scenes').classList.toggle('pair',blind||revealed);
+  if(blind||revealed){
+    if(revealed) $('#question').textContent='阴天正午和晴天傍晚的白墙亮度都是 38%。留意背光侧亮度和影子的长短。';
+    render(cards[0],0,swap?'clear':'gray',swap?1080:720);
+    render(cards[1],1,swap?'gray':'clear',swap?720:1080);
+    return;
+  }
+  render(cards[0],0,'clear',720);
+  $('.controls').hidden=single;
+  $('input').max=isCloud?6000:1440;
+  $('input').setAttribute('aria-label',isCloud?'云影进度':'时刻');
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  $('.buttons').replaceChildren();
+  for(const [value,label] of (isCloud?cloudMarks:timeMarks)){
+    const b=document.createElement('button');
+    b.textContent=label;b.value=value;b.onclick=()=>seek(value);
+    $('.buttons').append(b);
+  }
+  $('#note').textContent={
+    clear:'试试傍晚，再切到阴天。切换晴阴会保留时刻，地面投影的长度也保持不变。',
+    gray:'试试正午的阴天与“整体压暗”。右侧白墙都为 38%，留意背光侧和投影的变化。',
+    cloud:'锁定正午。播放时留意云影在墙脚的转折，以及两侧恢复日照的先后顺序。',
+    dim:'只将晴天正午的线性亮度乘以 0.4524。白墙降至 38%，影子与亮面的相对反差仍然很大。',
+    direct:'只让正午直射光剩下十分之一。天空和背光侧未变，柱影显得更浅，影边模糊参数仍相同。',
+    soft:'只把模糊参数从 1.2 调至 6 像素。对照白墙和天空，看看软边本身能否让你认出阴天。'
+  }[mode];
+  draw();
+}
+$('#play').onclick=()=>{
+  if(animation){stop();resume=true;$('#play').textContent='▶ 继续';return}
+  const isCloud=mode==='cloud';
+  const start=performance.now()-(resume?(isCloud?elapsed:minute/.09):0);
+  const length=isCloud?6000:1440;
+  const speed=isCloud?1:.09;
+  $('#play').textContent='Ⅱ 暂停';
+  function tick(now){
+    const value=Math.min(length,Math.max(0,Math.round((now-start)*speed)));
+    if(isCloud) elapsed=value; else minute=value;
+    draw();
+    if(value===length) stop();else animation=requestAnimationFrame(tick);
+  }
+  animation=requestAnimationFrame(tick);
+};
+$('input').oninput=e=>seek(+e.target.value);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode;
+  if(!['clear','gray'].includes(mode)) minute=720;
+  if(mode==='cloud') elapsed=3000;
+  setup();
+});
+$('#reset').onclick=()=>{blind=false;revealed=false;minute=720;mode='gray';elapsed=3000;setup()};
+$('#blind').onclick=()=>{
+  if(blind){blind=false;revealed=true}
+  else if(revealed) revealed=false;
+  else {blind=true;swap=Math.random()<.5}
+  setup();
+};
+function exportSVG(){
+  const pair=cards.map((card,i)=>{
+    const metrics=Array.from(card.values.children,s=>s.firstChild.textContent+' '+s.lastChild.textContent).join('   ');
+    return `<g transform="translate(${i*540+16} 0)"><text y="32" font-size="18">${card.title.textContent}　${card.extra.textContent}</text>
+      <g transform="translate(0 46)">${card.scene.innerHTML.replace('<svg ','<svg width="520" height="315" ')}</g>
+      <text y="389" font-size="13">${metrics}</text></g>`;
+  }).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1092" height="412" viewBox="0 0 1092 412" font-family="sans-serif" fill="#173b33"><rect width="100%" height="100%" fill="#fffefa"/>${pair}</svg>`;
+  return svg;
+}
+$('#save').onclick=()=>{
+  stop();
+  const svg=exportSVG();
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+  link.download=revealed?'W03-pair.svg':'W03-'+mode+'-'+(mode==='cloud'?elapsed+'ms':minute+'min')+'.svg';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+setup();
+</script>
+</html>

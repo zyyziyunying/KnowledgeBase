@@ -1,0 +1,158 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.weather",
+  "topic_document": "../../../../knowledge/game/shaders/天气与地表记忆.md",
+  "verified_at": "2026-12-20",
+  "baseline_note": "沿用道具专题的 Three.js r180 深度比较源码和 Unity 样例。独立实验采用解析式与离散积分互验，未复现任何游戏内部算法。",
+  "claims": [
+    {
+      "id": "weather-wind",
+      "section": "1 一场天气有几种时间尺度",
+      "statement": "全局风向、阵风和多类环境响应的制作案例。",
+      "source_ids": [
+        "wind",
+        "atmos"
+      ]
+    },
+    {
+      "id": "weather-memory",
+      "section": "1 一场天气有几种时间尺度",
+      "statement": "降水、潮湿、蓄水和接触痕迹需要区分的依据。",
+      "source_ids": [
+        "wet",
+        "tracks"
+      ]
+    },
+    {
+      "id": "weather-visibility",
+      "section": "2 地面朝上，为什么椅下仍少雪",
+      "statement": "区分沿降水方向的可见性和局部朝向。固定着色器只核对投影与深度比较。",
+      "source_ids": [
+        "exposure",
+        "shadow"
+      ]
+    },
+    {
+      "id": "weather-art",
+      "section": "4 从剖面走向画面",
+      "statement": "精灵辅助纹理、物体冻结状态和手绘外观的适用边界。",
+      "source_ids": [
+        "harvest",
+        "freeze"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "shadow",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-18",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "7dc71646fc224152f251bb7878660fc7b0d7e99851fbf43c41e84551db1b83b3",
+      "assertions": [
+        "shadowCoord.xyz /= shadowCoord.w;",
+        "texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z )"
+      ]
+    },
+    {
+      "id": "harvest",
+      "source_class": "authoritative_blog",
+      "title": "Happy Harvest demo: See the latest 2D techniques",
+      "publisher": "Unity Technologies",
+      "author": "Shanti Zachariah",
+      "published_at": "2023-07-05",
+      "retrieved_at": "2026-12-18",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://unity.com/blog/games/happy-harvest-demo-latest-2d-techniques",
+      "applies_to": "Unity 2022 LTS、URP 2D 的 Happy Harvest 样例",
+      "credibility_note": "官方样例介绍精灵主图与辅助纹理的分工，仅作二维换光案例。"
+    },
+    {
+      "id": "wind",
+      "title": "How stunning visual effects bring Ghost of Tsushima to life",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Matt Vainio",
+      "published_at": "2021-01-12",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/",
+      "applies_to": "《对马岛之魂》制作分享，Wind 一节",
+      "credibility_note": "特效负责人说明全局风向与阵风如何应用于不同对象。"
+    },
+    {
+      "id": "freeze",
+      "title": "Friday Facts #432 - Aquilo",
+      "source_class": "authoritative_blog",
+      "publisher": "Wube Software",
+      "author": "Earendel",
+      "published_at": "2024-10-11",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.factorio.com/blog/post/fff-432",
+      "applies_to": "Factorio: Space Age 的 Aquilo，Freezing and heating 一节",
+      "credibility_note": "冻结特效作者解释了二维手绘的选择，不据此推断连续模拟方式。"
+    },
+    {
+      "id": "wet",
+      "title": "Water drop 2b – Dynamic rain and its effects",
+      "source_class": "authoritative_blog",
+      "publisher": "Sébastien Lagarde",
+      "author": "Sébastien Lagarde",
+      "published_at": "2013-01-03",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/",
+      "applies_to": "文章 v1.1 关于湿润和蓄水的示意模型",
+      "credibility_note": "作者给出区分降雨强度、湿度和积水的伪代码与时间曲线。"
+    },
+    {
+      "id": "exposure",
+      "title": "Snow Accumulation",
+      "source_class": "authoritative_blog",
+      "publisher": "NVIDIA",
+      "author": "Bryan Dudash",
+      "published_at": "2005-02-09",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://download.nvidia.com/developer/SDK/Individual_Samples/DEMOS/Direct3D9/src/SnowAccumulation/Docs/SnowAccumulation.pdf",
+      "applies_to": "Direct3D 9 SDK 技术报告，封面日期按美国月日年解释",
+      "credibility_note": "原始技术报告解释正交深度比较与倾角计算。只作算法参照。"
+    },
+    {
+      "id": "tracks",
+      "title": "Ghost of Yōtei – tech deep dive",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Adrian Bentley",
+      "published_at": "2025-10-23",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/2025/10/23/ghost-of-yotei-tech-deep-dive/",
+      "applies_to": "《羊蹄山之魂》深雪交互与树丛落雪",
+      "credibility_note": "程序总监解释运行时位移缓冲，不涉及自定义长椅实验的参数。"
+    },
+    {
+      "id": "atmos",
+      "title": "Inside Anvil: The Technology Powering Assassin’s Creed Shadows",
+      "source_class": "authoritative_blog",
+      "publisher": "Ubisoft",
+      "author": "Daniel O’Connor",
+      "published_at": "2026-04-14",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://news.ubisoft.com/en-gb/article/6u0kflsdY20YlnZks7rUeG/inside-anvil-the-technology-powering-assassins-creed-shadows",
+      "applies_to": "《刺客信条：影》Atmos 的公开概述",
+      "credibility_note": "发行方举例说明风、降水与云量联动，未公开实现方程。"
+    }
+  ]
+}

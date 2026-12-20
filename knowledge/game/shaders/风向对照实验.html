@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风往哪边吹？ · W01 风向对照实验</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#183630;--teal:#126858;--sub:#536962;--edge:#d9e0dc;--paper:#fcfcf8;--gold:#ae5f14}
+body{margin:0;background:#f5f6f1;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{width:min(1080px,94%);margin:32px auto}
+header,.row,.tools,.mode,.key,.tag,.heading{display:flex;align-items:center;gap:10px}
+header,.row,.heading{justify-content:space-between}
+.tag{color:var(--teal);font-weight:650;font-size:13px;letter-spacing:.1em}
+.tag svg{width:30px}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:.02em;margin:5px 0 0}
+h2{font-size:16px;margin:0}
+.tools{align-self:end;margin-bottom:5px}
+button{border:1px solid var(--edge);background:var(--paper);border-radius:10px;font:inherit;font-size:14px;padding:9px 15px;color:var(--ink);cursor:pointer;white-space:nowrap}
+button:hover{background:#e3eee6}
+:focus-visible{outline:3px solid #ca8127;outline-offset:2px}
+.mode{background:#e6ebe5;padding:4px;border-radius:12px;gap:0}
+.mode button{border:0;background:none;color:var(--sub);padding:6px 15px}
+.mode [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #18363018;font-weight:650}
+#question{color:var(--sub);margin:6px 0 20px}
+#panels,#frames{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+article,.controls,details{border-radius:16px;background:var(--paper);border:1px solid var(--edge);overflow:hidden}
+.heading{padding:14px 18px;justify-content:start;font-weight:600}
+b{display:inline-grid;place-items:center;color:var(--teal);background:#e4efe7;border-radius:50%;width:26px;height:26px;font-size:13px}
+svg{display:block;width:100%}
+.data{padding:10px 17px 11px}
+.data div{display:flex;justify-content:space-between;align-items:baseline;color:var(--sub);font-size:13px;line-height:1.8}
+output,time,.value{font:500 14px/1.6 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.data div:first-child output{color:var(--teal)}
+.data div:nth-child(2) output{color:var(--gold)}
+.controls{margin:14px 0 22px;padding:15px 18px;display:flex;align-items:center;gap:14px}
+#play{background:var(--teal);border-color:var(--teal);color:white;font-weight:600;width:98px}
+#play:hover{background:#085649}
+input{flex:1;min-width:70px;cursor:pointer;accent-color:var(--teal);height:28px}
+time{white-space:nowrap}
+#wind{color:var(--teal);min-width:9.4em;text-align:right;font-weight:600}
+.note{font-size:13px;color:var(--sub)}
+#frames{grid-template-columns:repeat(6,1fr);gap:10px;margin:10px 0 16px}
+#frames button{padding:0;overflow:hidden;line-height:2.2}
+#frames [aria-current=true]{border-color:var(--teal);background:var(--teal);color:white}
+#frames svg{pointer-events:none}
+summary{padding:13px 18px;font-weight:600;cursor:pointer}
+#plots{padding:0 18px 16px}
+.key{font-size:13px;color:var(--sub);flex-wrap:wrap;margin-bottom:8px}
+.key span:before{content:"";display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px solid var(--c)}
+.key span:nth-child(3):before{border-top-style:dashed}
+.trace{display:grid;grid-template-columns:56px 1fr;align-items:center;font-size:13px;color:var(--sub)}
+.trace svg{height:55px}
+footer{margin-top:15px}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ main{margin:17px auto;width:94%}
+ header{display:block}.tools{margin:10px 0;justify-content:space-between}
+ .heading{padding:9px 3px;justify-content:center;font-size:13px;gap:4px}
+ #panels,#frames{gap:5px}
+ .data{padding:6px 4px}.data div{display:block;text-align:center;font-size:12px}
+ output{display:block;font-size:12px}
+ .controls{flex-wrap:wrap;padding:10px;gap:8px;margin:10px 0 15px}
+ #play,#restart{padding:8px;width:auto}
+ time{order:3}#wind{order:4;margin-left:auto;font-size:13px}
+ #frames{grid-template-columns:repeat(3,1fr)}
+ #frames button{line-height:1.8;font-size:13px}
+ .row{display:block}.note{font-size:12px}
+ #question{font-size:14px;margin:10px 0}
+ .mode button{padding:6px 12px}
+ b{height:20px;width:20px;font-size:12px}
+ article{border-radius:10px}
+ #plots{padding:0 10px 12px}
+}
+@media(max-width:480px){
+ .heading{flex-direction:column;font-size:12px}
+ .data output{font-size:11px;letter-spacing:-.03em}
+ .mode button{padding:6px 10px}
+}
+</style>
+<main>
+<header>
+  <div>
+    <div class="tag"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8H15a3 3 0 1 0-3-3M5 12H26a4 4 0 1 0-4-4M2 16H17a3 3 0 1 1-3 3"/></svg> W01　风向对照实验</div>
+    <h1>风往哪边吹？</h1>
+  </div>
+  <div class="tools">
+    <div class="mode" role="group" aria-label="风力输入">
+      <button data-mode="1" aria-pressed="true">原始</button><button data-mode="-1" aria-pressed="false">反向</button><button data-mode="0" aria-pressed="false">无风</button>
+    </div>
+    <button id="blind">打乱盲看</button>
+  </div>
+</header>
+<p id="question"></p>
+<div id="panels"></div>
+<div class="controls">
+  <button id="play">▶　播放</button><button id="restart">从头看</button>
+  <input type="range" aria-label="时间（秒）" min="0" max="6.25" step="0.005" value="2">
+  <time></time><span id="wind"></span>
+</div>
+<section id="evidence">
+  <div class="row"><h2>B 组的六个时刻</h2><span class="note">点选停帧，比较第 2 秒和第 4 秒的叶子。</span></div>
+  <div id="frames"></div>
+  <details>
+    <summary>对照风力、草尖偏移与叶子速度</summary>
+    <div id="plots"></div>
+  </details>
+  <footer class="note">向右为正，向左为负。草尖按左、中、右排列，位置相对起点。长度用设计像素计，速度用设计像素每秒计。</footer>
+</section>
+</main>
+<script id="model">
+const times = [0,1,2,3,4,6];
+const levels = [0,0,1,0,-1,0];
+const end = 6.25;
+function wind(t) {
+  if (t <= 0 || t >= 6) return 0;
+  const i = times.findIndex(x => x >= t);
+  const u = (t - times[i-1]) / (times[i] - times[i-1]);
+  return levels[i-1] * (1-u) + levels[i] * u;
+}
+function travel(t) {
+  // Integrate each linear segment up to the playhead, even when scrubbing backwards.
+  let area = 0;
+  for (let i=1; i<times.length && times[i-1]<t; i++) {
+    const start = times[i-1], stop = Math.min(t,times[i]);
+    area += (levels[i-1]+wind(stop)) * (stop-start) / 2;
+  }
+  return area * 20;
+}
+function frame(group,t,mode=1) {
+  const w = mode * wind(t);
+  const sign = group==='A' ? -1 : 1;
+  const middle = group==='C' ? mode * wind(t-.25) : sign * w;
+  return {w, tips:[10*w,10*middle,10*w], speed:20*sign*w, x:sign*mode*travel(t)};
+}
+function blade(x,tip) {
+  // A quadratic curve with a fixed vertical tangent gives a centerline offset of tip*h².
+  return 'M'+(x-2.4)+' 100 Q'+(x-3.6)+' 73 '+(x+tip)+' 46 Q'+(x+3.6)+' 73 '+(x+2.4)+' 100Z';
+}
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const names = {A:'方向冲突', B:'方向一致', C:'中草晚 0.25 秒'};
+const groups = ['A','B','C'];
+let order = groups, blind = false, round = 0;
+let mode = 1, t = 2, animation = 0, start;
+const stages = groups.map((_,i) => {
+  const card = document.createElement('article');
+  card.innerHTML = '<div class="heading"></div>'+scene()+
+    '<div class="data"><div>草尖偏移<output></output></div><div>叶子速度<output></output></div><div>叶子位置<output></output></div></div>';
+  $('#panels').append(card);
+  return {title:card.firstChild, picture:card.querySelector('svg'), data:card.lastChild, values:card.querySelectorAll('output')};
+});
+function scene() {
+  return `<svg viewBox="0 0 168 114" aria-hidden="true">
+    <rect width="168" height="114" fill="#edeFef"/>
+    <rect y="100" width="168" height="14" fill="#dce2df"/>
+    <path d="M0 100H168" stroke="#9eaea8" stroke-width=".6"/>
+    <g fill="#38775c">${[0,1,2].map(()=>'<path/><path stroke="#8cb18c" stroke-width=".55" fill="none"/>').join('')}</g>
+    <g><path fill="#d08a31" d="M-10 3Q-7-7 11-5Q7 6-5 5Z"/>
+    <path fill="#e5a645" d="M-10 3Q-7-7 11-5Q2 1-10 3"/>
+    <path fill="none" stroke="#95541f" stroke-width=".75" stroke-linecap="round" d="M-14 5Q-8 3 7-3M-5 1L-3-2M-2 0L2 2"/></g></svg>`;
+}
+function paint(svg,f) {
+  const paths=svg.querySelector('g').children;
+  f.tips.forEach((d,i)=>{
+    const x=44+40*i;
+    paths[2*i].setAttribute('d',blade(x,d));
+    paths[2*i+1].setAttribute('d',`M${x} 100 Q${x} 73 ${x+d} 46`);
+  });
+  svg.lastElementChild.setAttribute('transform',`translate(${84+f.x} 23)`);
+}
+const snaps = times.map(sec=>{
+  const button=document.createElement('button');
+  button.innerHTML=scene()+sec+' 秒';
+  button.onclick=()=>seek(sec);
+  $('#frames').append(button);
+  return button;
+});
+function plot() {
+  const plots=$('#plots');
+  const colors=['#526e86','#278165','#855fa8','#bb691d'];
+  const labels=['输入 ÷ 1','左右草 ÷ 10','中草 ÷ 10','叶速 ÷ 20'];
+  plots.innerHTML='<div class="key">'+labels.map((s,i)=>`<span style="--c:${colors[i]}">${s}</span>`).join('')+'</div>';
+  // Include both sets of breakpoints. Coincident curves overlap exactly.
+  for (const g of groups) {
+    const points=[0,1,1.25,2,2.25,3,3.25,4,4.25,6,end].map(s=>{
+      const f=frame(g,s,mode);
+      return [f.w,f.tips[0]/10,f.tips[1]/10,f.speed/20].map(v=>s*100+','+(27-22*v));
+    });
+    const lines=colors.map((c,i)=>`<polyline points="${points.map(p=>p[i]).join(' ')}" fill="none" stroke="${c}" stroke-width="${[7,4,2,1.7][i]}" stroke-dasharray="${['none','none','6 4','none'][i]}" vector-effect="non-scaling-stroke"/>`).join('');
+    plots.insertAdjacentHTML('beforeend',`<div class="trace">${g} 组<svg viewBox="0 0 625 54" preserveAspectRatio="none"><path d="M0 27H625" stroke="#b6c5bf"/>${lines}<path class="cursor" d="M0 0V54" stroke="#172820" stroke-width="1.5"/></svg></div>`);
+  }
+  plots.insertAdjacentHTML('beforeend','<p class="note">横轴为 0 至 6.25 秒，竖线跟随进度。各量除以各自峰值，中心线为零，向上为正。B 组四条曲线重合。</p>');
+}
+function signed(v) {
+  if (Math.abs(v)<1e-10) return '0';
+  const magnitude=Math.abs(v);
+  return (v>0?'+':'−') + Number(magnitude.toFixed(magnitude<.01 ? 4 : 2));
+}
+function draw() {
+  $('input').value=t;
+  $('time').textContent=t.toFixed(3)+' / 6.25 s';
+  stages.forEach(({picture,values},i)=>{
+    const f=frame(order[i],t,mode);
+    paint(picture,f);
+    if (!blind) {
+      values[0].textContent=f.tips.map(signed).join('  ');
+      values[1].textContent=signed(f.speed);
+      values[2].textContent=signed(f.x);
+    }
+  });
+  if (blind) return;
+  const w=mode*wind(t);
+  $('#wind').textContent=w===0?'风力 0':(w>0?'向右 →  ':'← 向左  ')+signed(w);
+  snaps.forEach((b,i)=>b.setAttribute('aria-current',Math.abs(t-times[i])<.0025));
+  document.querySelectorAll('.cursor').forEach(el=>el.setAttribute('transform','translate('+t*100+' 0)'));
+}
+function setup() {
+  $('#question').textContent=!blind && mode===0?'无风对照。拖动时间，检查三根草和叶子是否都保持静止。':blind?'先看每一栏往哪边动，再看哪根草最晚转向。':'先看草尖偏向哪边，再看叶子往哪边飞。留意第 3 秒，哪根草还没回正？';
+  $('#blind').textContent=blind?'揭晓顺序':'打乱盲看';
+  for (const selector of ['.mode','#wind','#evidence']) $(selector).hidden=blind;
+  stages.forEach(({title,data},i)=>{
+    const g=order[i];
+    title.innerHTML=blind?'第 '+(i+1)+' 组':'<b>'+g+'</b>'+names[g];
+    data.hidden=blind;
+  });
+  if(!blind) {
+    snaps.forEach((b,i)=>paint(b.firstElementChild,frame('B',times[i],mode)));
+    plot();
+  }
+  draw();
+}
+function pause() {
+  cancelAnimationFrame(animation);
+  animation=0;
+  $('#play').textContent=t>=end?'▶　重播':'▶　播放';
+}
+function seek(sec) { t=sec; pause(); draw(); }
+function tick(now) {
+  t=Math.min(end,Math.max(0,Math.round((now-start)/5)*.005));
+  draw();
+  if(t<end) animation=requestAnimationFrame(tick);
+  else pause();
+}
+function play() {
+  if(t>=end) t=0;
+  start=performance.now()-1000*t;
+  $('#play').textContent='Ⅱ　暂停';
+  animation=requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>animation?pause():play();
+$('#restart').onclick=()=>{seek(0);play()};
+$('input').oninput=e=>seek(+e.target.value);
+document.querySelectorAll('.mode button').forEach(button=>button.onclick=()=>{
+  mode=Number(button.dataset.mode);
+  document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  order=groups;
+  setup();
+});
+$('#blind').onclick=()=>{
+  blind=!blind;
+  if(blind) {
+    order=['CAB','BCA','ACB','CBA','BAC','ABC'][round++%6].split('');
+    t=0;
+  }
+  pause();
+  setup();
+};
+setup();
+</script>
+</html>
