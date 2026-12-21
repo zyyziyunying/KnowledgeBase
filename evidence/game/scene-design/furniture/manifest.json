@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.furniture",
+  "topic_document": "../../../../knowledge/game/scene-design/家具放置游戏的房间与道具.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "两篇访谈只用于还原受访者亲历的生产步骤。三维案例依据 House Flipper 初代公开的创意工坊接口。独立复核 Three.js 的父子变换，未断言案例使用此库。书房、尺寸、格子、旋转和存档均为原创教学设计。",
+  "claims": [
+    {
+      "id": "room-layout",
+      "section": "1 两款游戏怎样做",
+      "statement": "对读 Brier 对摆放区域、家具分片、重组房间和物品占位的说明及 Doolan 对占位阶段的回忆。",
+      "source_ids": ["brier", "doolan"]
+    },
+    {
+      "id": "room-illustration",
+      "section": "1 两款游戏怎样做",
+      "statement": "追踪美术师描述的房间文件组织、角度与姿态、脚本导出、试玩前后的画稿差异。",
+      "source_ids": ["doolan"]
+    },
+    {
+      "id": "room-model",
+      "section": "1 两款游戏怎样做",
+      "statement": "从模型单位、吸附间隔、接触点，核对到导出工具中的放置选项、缩略图及碰撞体。",
+      "source_ids": ["hf-model", "hf-item"]
+    },
+    {
+      "id": "room-local",
+      "section": "4 搬桌子时花盆为什么跟着走",
+      "statement": "核查自动更新开启且有父节点时，局部矩阵的构造和世界矩阵的乘法顺序。格子规则由本地实验独立验证。",
+      "source_ids": ["object3d"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "brier",
+      "source_class": "authoritative_blog",
+      "title": "Intimacy from the inanimate in house-moving puzzler Unpacking",
+      "publisher": "Game Developer",
+      "author": "Chris Kerr 采访 Witch Beam 创意总监 Wren Brier 等",
+      "published_at": "2021-11-16",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅记录链接与元数据。",
+      "url": "https://www.gamedeveloper.com/design/intimacy-from-the-inanimate-in-house-moving-puzzler-unpacking",
+      "applies_to": "Unpacking 2021 年发行期，房间设计与关卡制作。",
+      "credibility_note": "由负责房间制作的 Brier 介绍绘制和导入顺序，附柜架网格示意。限制作经验，不推断内部数据结构。"
+    },
+    {
+      "id": "doolan",
+      "source_class": "authoritative_blog",
+      "title": "Angus Doolan: 'Unpacking' the pixel artist",
+      "publisher": "Mucho Pixels",
+      "author": "Mucho Pixels 采访道具美术师 Angus Doolan",
+      "published_at": "2021-11-15",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅记录链接与元数据。",
+      "url": "https://www.muchopixels.com/post/angus-doolan-interview",
+      "applies_to": "Unpacking 发行期道具绘制，文章更新于 2021-11-24。",
+      "credibility_note": "参与道具生产的美术师亲述组织图层、分阶段绘制与批量导出，补充房间设计者的视角。"
+    },
+    {
+      "id": "hf-model",
+      "source_class": "official_document",
+      "title": "First things to do",
+      "publisher": "House Flipper · FlipperCare",
+      "last_updated": "2024-05-30",
+      "retrieved_at": "2026-12-21",
+      "license": "官方帮助文档，仅记录链接与元数据。",
+      "url": "https://houseflipper.zendesk.com/hc/en-gb/articles/14017969779741-First-things-to-do",
+      "applies_to": "House Flipper 初代 Workshop Exporter 指南，文中指定 Unity 2019.4.9。"
+    },
+    {
+      "id": "hf-item",
+      "source_class": "official_document",
+      "title": "Create a new item in Steam Workshop",
+      "publisher": "House Flipper · FlipperCare",
+      "last_updated": "2024-05-30",
+      "retrieved_at": "2026-12-21",
+      "license": "官方帮助文档，仅记录链接与元数据。",
+      "url": "https://houseflipper.zendesk.com/hc/en-gb/articles/14017516321565-Create-a-new-item-in-Steam-Workshop",
+      "applies_to": "House Flipper 初代 Workshop Exporter 的物品定义与碰撞设置。"
+    },
+    {
+      "id": "object3d",
+      "source_class": "official_source",
+      "title": "Three.js · Object3D.updateMatrix / updateMatrixWorld",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/core/Object3D.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Object3D.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Object3D.js",
+      "raw_encoding": "identity",
+      "sha256": "cfed8e6018386737493550ffc71df046538d687843c0ff5a3206eaa5994b07f1",
+      "assertions": [
+        "this.matrix.compose( this.position, this.quaternion, this.scale );",
+        "if ( this.matrixWorldAutoUpdate === true )",
+        "this.matrixWorld.multiplyMatrices( this.parent.matrixWorld, this.matrix );",
+        "child.updateMatrixWorld( force );"
+      ]
+    }
+  ]
+}

@@ -40,6 +40,13 @@ const gallery = [
     evidence: 'scene-design/happy-harvest', test: 'test_pottery.cjs'
   },
   {
+    id: 'room', title: '书房摆放', series: '场景设计 03', tags: ['场景设计'],
+    question: '从空房到成品，怎样让花盆随桌子转，也能放进书柜？',
+    keywords: ['家具', '道具', '白模', '占地', 'Unpacking', 'House Flipper'],
+    page: 'scene-design/书房摆放实验.html', doc: 'scene-design/家具放置游戏的房间与道具.md',
+    evidence: 'scene-design/furniture', test: 'test_room.cjs'
+  },
+  {
     id: 'table', title: '木桌造型', series: '场景 01', tags: ['场景美术'],
     question: '从直角到圆角，倒角怎样改变桌沿的法线和亮带？',
     keywords: ['网格', '比例', '形状语言', '白模', '剪影'],

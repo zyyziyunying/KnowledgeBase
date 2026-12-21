@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>书房摆放实验 · 场景设计 03</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ef;color:#253e39;font:16px/1.55 system-ui,"PingFang SC",sans-serif}
+main{width:min(1150px,94%);margin:3vw auto}header,.row,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font-size:clamp(24px,3vw,36px);margin:2px 0 14px;letter-spacing:.04em}
+small,a{color:#506e65;font-size:14px}small{letter-spacing:.1em}
+button{border:1px solid #cad1c8;background:#fffdf7;color:inherit;font:inherit;font-size:15px;min-height:42px;cursor:pointer;border-radius:10px;padding:7px 14px}
+button:hover:enabled{border-color:#337364}button[aria-pressed=true]{background:#275d50;color:white;border-color:#275d50}button:disabled{opacity:.45;cursor:default}
+section{display:grid;grid-template-columns:minmax(0,1fr) 328px;border:1px solid #d6dbd1;border-radius:22px;overflow:hidden;background:#eeeade}
+figure{margin:0;display:grid;align-items:center}svg{display:block;width:100%;height:auto}
+aside{background:#fffefa;padding:24px;display:flex;flex-direction:column;gap:15px}
+h2{font-size:17px;margin:0 0 6px}p{font-size:14px;color:#577069;margin:5px 0}
+.row button{flex:1;padding:6px 8px;white-space:nowrap}
+output{background:#eaf2eb;padding:12px;border-radius:10px;font-size:14px;min-height:66px}
+output.bad{background:#fce6d9;color:#933b24}
+input{accent-color:#275d50;width:18px;height:18px;vertical-align:middle}
+footer{margin-top:14px;font-size:14px}nav{margin-bottom:10px}
+@media(max-width:800px){section{grid-template-columns:1fr}aside{padding:16px}nav{width:100%}nav button{flex:1}figure{max-height:55vh}svg{max-height:55vh}}
+</style>
+<main>
+<header><div><small>场景设计　/　03</small><h1>书房摆放实验</h1></div>
+<nav aria-label="制作阶段"><button data-stage="empty">空房</button><button data-stage="block">白模</button><button data-stage="finish">成品</button></nav></header>
+<section>
+<figure><svg id="view" viewBox="0 0 720 570" role="img" aria-label="斜俯视的书房，窗在左墙，门在右墙"></svg></figure>
+<aside>
+<div><label><input id="grid" type="checkbox"> 显示摆放规则</label><p id="legend"></p></div>
+<div><h2>搬木桌</h2><div class="row"><button data-act="window">靠窗</button><button data-act="center">居中</button><button data-act="door">试放门前</button></div>
+<div class="row" style="margin-top:8px"><button data-act="turn">旋转 90°</button><button data-act="shelf">试占柜位</button></div>
+<p id="desk"></p></div>
+<div><h2>移花盆</h2><div class="row"><button data-act="A">桌面 A</button><button data-act="B">桌面 B</button></div>
+<div class="row" style="margin-top:8px"><button data-act="high">书柜上层</button><button data-act="low">试放下层</button></div>
+<p id="pot"></p></div>
+<output id="status" aria-live="polite"></output>
+<div class="row"><button id="save">保存布局</button><button id="restore">读档</button><button id="reset">复位</button></div>
+</aside>
+</section>
+<footer><span>先切换制作阶段，再旋转桌子。把花盆放上书柜后，再转一次。</span><a href="家具放置游戏的房间与道具.md">阅读制作拆解 ↗</a></footer>
+</main>
+<script id="model">
+const initial = {x:1,y:2,q:0,slot:'A'};
+const stations = {window:[0,1],center:[1,2],door:[3,1],shelf:[1,0]};
+const slots = {A:[.55,.48],B:[2.45,1.52]};
+const levels = {high:55,low:10};
+const clearance = {high:81,low:40};
+const plantHeight = 58;
+function footprint(s) {
+  return s.q%2 ? [2,3] : [3,2];
+}
+// 把桌面连续坐标绕直角旋转，再将外接矩形平移回指定格角。
+function onTable(s,u,v) {
+  const [dx,dy] = [[u,v],[2-v,u],[3-u,2-v],[v,3-u]][s.q];
+  return [s.x+dx,s.y+dy];
+}
+function plant(s) {
+  if (Object.hasOwn(slots,s.slot)) return [...onTable(s,...slots[s.slot]),72];
+  return [2.61,.49,levels[s.slot]];
+}
+function conflict(s) {
+  const [w,d] = footprint(s);
+  if (s.x<0 || s.y<0 || s.x+w>6 || s.y+d>6) return '超出地板';
+  if (s.y<1 && s.x<4) return '占用书柜区';
+  if (s.y<2 && s.x+w>4) return '挡住门口';
+  if (clearance[s.slot]<plantHeight) return '下层净高 40，花盆连叶高 58';
+  return '';
+}
+function attempt(s,action) {
+  const next={...s};
+  if (Object.hasOwn(stations,action)) [next.x,next.y]=stations[action];
+  else if (action==='turn') next.q=(next.q+1)%4;
+  else next.slot=action;
+  const error=conflict(next);
+  return {state:error?s:next,error,rejected:error?next:null};
+}
+function decode(raw) {
+  const s=JSON.parse(raw);
+  if (!s || ![s.x,s.y,s.q].every(Number.isInteger) || s.q<0 || s.q>3 ||
+      !['A','B','high'].includes(s.slot) || conflict(s)) throw Error('布局无效');
+  return s;
+}
+</script>
+<script id="drawing">
+// SVG 斜投影。高度使用屏幕绘图单位，地板使用格。
+function drawRoom(s,stage,grid,rejected) {
+  let out='';
+  const white=stage==='block',empty=stage==='empty';
+  const pt=(x,y,z=0)=>[360+(x-y)*52,211+(x+y)*26-z];
+  const poly=(points,c,stroke='none',width=1)=>out+='<polygon points="'+points.map(p=>pt(...p).join(',')).join(' ')+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"/>';
+  const plane=(x,y,w,d,z,c,stroke,width)=>poly([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],c,stroke,width);
+  const box=(x,y,w,d,z,h,top,front='#a96642',side='#824b36')=>{
+    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],front);
+    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],side);
+    plane(x,y,w,d,z+h,top);
+  };
+  const oval=(a,b,rx,ry,c,r=0)=>out+='<ellipse cx="'+a+'" cy="'+b+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" transform="rotate('+r+' '+a+' '+b+')"/>';
+  const marker=(x,y,z,t,c)=>{
+    const [a,b]=pt(x,y,z);
+    oval(a,b,12,12,c);
+    out+='<text x="'+a+'" y="'+(b+5)+'" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="white">'+t+'</text>';
+  };
+  const pale=['#fffef8','#d8d6c9','#adafa7'],wood=['#f1bc81','#bc754a','#874c37'];
+  const paint=white?pale:wood;
+  out+='<rect width="720" height="570" fill="#eeeade"/>';
+  plane(.18,.18,6.15,6.15,-24,'#ded7c7');
+  box(0,0,6,6,-23,22,'#edbe88','#bf885b','#97684b');
+  for(let j=0;j<12;j++){
+    for(let i=-(j%3)*.7;i<6;i+=2.1){
+      const x=Math.max(0,i),w=Math.min(6,i+2.1)-x;
+      plane(x,j/2,w,.5,0,white?'#ebe8dc':['#f4cd9c','#efc490','#f8d6a7','#f1c791'][Math.floor(i+j+4)%4],'#c69a72',.65);
+    }
+  }
+  // 两面墙按各自局部坐标制图。
+  const left=(a,z,w,h,c)=>poly([[0,a,z],[0,a+w,z],[0,a+w,z+h],[0,a,z+h]],c);
+  const right=(a,z,w,h,c)=>poly([[a,0,z],[a+w,0,z],[a+w,0,z+h],[a,0,z+h]],c);
+  left(0,0,6,180,white?'#f9f8f1':'#fce4bd');
+  right(0,0,6,180,white?'#deddd6':'#a0bdb0');
+  box(-.14,-.14,.14,6.14,0,180,'#fff2cf','#d6b18a','none');
+  box(0,-.14,6,.14,0,180,'#e8d9b6','none','#748d80');
+  left(0,0,6,10,'#ce8d5c');right(0,0,6,10,'#955d40');
+  left(1,49,3.5,109,'#b8774b');left(1.1,54,3.3,99,'#fff5da');
+  left(1.22,60,3.06,87,'#9dd6dc');
+  if(!white){
+    left(1.22,60,3.06,38,'#87af87');
+    for(let i=0;i<14;i++) oval(...pt(0,1.46+i*.2,93+Math.sin(i)*8),12,14,['#6c9c79','#92bc7f','#adcc8c'][i%3]);
+  }
+  left(2.69,57,.12,94,'#fff6dd');left(1.15,107,3.15,6,'#fff6dd');
+  box(0,.86,.09,3.77,48,6,...wood);
+  if(!white){
+    for(const a of [1.05,3.98]){
+      left(a,55,.53,108,'#d47c53');left(a+.1,55,.13,108,'#f39f66');
+      left(a-.04,89,.62,6,'#ffe1a0');
+    }
+    left(.81,161,3.9,4,'#85513d');
+    for(const a of [0,1]) for(const b of [0,1]) plane(.1+a*1.13,1.44+b*1.32,1.03,1.22,1,'#fff0bd');
+  }
+  right(4,0,1.66,155,'#734c3e');right(4.1,0,1.46,148,'#bc7650');
+  for(const [z,h] of [[12,46],[70,67]]){
+    right(4.26,z,1.14,h,'#995637');right(4.32,z+3,1.04,h-6,'#d28d59');
+  }
+  oval(...pt(4.33,0,65),5,6,'#ffdb72');
+  if(!empty && !white){
+    plane(.8,1.55,4.3,3.5,1,'#fff2ca');
+    plane(.87,1.62,4.16,3.36,1,'#c35f48');
+    plane(1,1.75,3.9,3.1,1,'#fbd399');
+    plane(1.04,1.79,3.82,3.02,1,'#df805f');
+    for(let i=0;i<18;i++) for(const y of [1.42,5.05]) plane(.85+i*.24,y,.065,.13,1,'#fff2ca');
+    for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+      const x=1.5+i*.72,y=2.25+j*.7;
+      poly([[x-.18,y,1],[x,y-.18,1],[x+.18,y,1],[x,y+.18,1]],'#f5ac7d');
+    }
+  }
+  const [w,d]=footprint(s);
+  if(grid){
+    plane(0,0,4,1,2,'#ce6044', '#9c4536');
+    plane(4,0,2,2,2,'#ce6044', '#9c4536');
+    if(!empty)plane(s.x,s.y,w,d,2,'#62b9a5','#1b594d',3);
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++)plane(i,j,1,1,3,'none','#fff9df',1.5);
+  }
+  function flower(){
+    const [x,y,z]=plant(s),[a,b]=pt(x,y,z);
+    if(white){box(x-.22,y-.22,.44,.44,z,plantHeight,...pale);return}
+    oval(a+3,b,21,8,'#684233',0);
+    for(let i=0;i<=20;i++)oval(a,b-i,12+i*.23,6+i*.11,'#e9b65d');
+    oval(a,b-21,18,9,'#ffde91');oval(a,b-21,14,6,'#70402d');
+    for(const [i,j,r,c] of [[0,43,0,'#32705b'],[-12,37,-47,'#468760'],[12,39,46,'#285a49'],[1,34,-18,'#84ae59'],[-15,28,-68,'#689e52'],[14,29,62,'#528c52']]) oval(a+i,b-j,7,15,c,r);
+  }
+  if(!empty){
+    // 书柜背板和层板 → 书与花盆 → 外框和前沿。
+    out+='<g id="case-back">';
+    box(.35,.03,3.15,.93,0,10,...paint);
+    right(.35,10,3.15,126,white?'#abaea7':'#754638');
+    box(.35,0,.12,.96,10,126,...paint);
+    if(!white){
+      box(.6,.13,1.18,.68,10,26,'#f6d4a1','#c8956c','#ab714e');
+      oval(...pt(1.18,.82,24),7,3,'#744231');
+    }
+    box(.35,0,3.15,.96,50,5,...paint);
+    if(!white){
+      for(let i=0;i<6;i++){
+        const h=[44,40,51,39,47,55][i],x=.55+i*.21;
+        box(x,.17,.2,.62,55,h,'#fff2cf',['#e2aa5c','#549688','#fff1bb','#d06649','#7db8a3','#edb666'][i],'#713d30');
+        poly([[x,.79,63],[x+.2,.79,63],[x+.2,.79,65],[x,.79,65]],'#ffe6aa');
+      }
+    }
+    out+='</g><g id="case-item">';
+    if(s.slot==='high')flower();
+    out+='</g><g id="case-front">';
+    box(3.38,0,.12,.96,10,126,...paint);
+    box(.29,-.01,3.26,1.06,136,7,...paint);
+    if(!white)for(let i=0;i<3;i++)box(.65,.17,.95,.65,143+i*6,6,'#ffdf98',['#ad5040','#3c706c','#dd9952'][i]);
+    out+='</g>';
+    const {x,y}=s;
+    out+='<g opacity=".18">';plane(x+.15,y+.05,w,d,4,'#613725');out+='</g>';
+    if(white) box(x,y,w,d,0,72,...pale);
+    else{
+      for(const i of [.13,w-.34])for(const j of [.13,d-.34]){
+        oval(...pt(x+i+.1,y+j+.1),12,5,'#945a42');
+        box(x+i,y+j,.21,.21,0,64,...wood);
+      }
+      box(x+.1,y+.1,w-.2,d-.2,45,17,'#b47349','#a66240','#8f5239');
+      box(x,y,w,d,62,10,'#ffce89','#cd8553','#a25e3f');
+      for(const n of [.5,1,1.5]){
+        const l=onTable(s,.08,n),r=onTable(s,2.92,n);
+        poly([[...l,72],[...r,72]],'none','#df9e5a',1);
+      }
+      // 摊开的笔记本，始终指向桌子的正面。
+      for(const u of [1.02,1.5]){
+        poly([[u,.65],[u+.47,.65],[u+.47,1.36],[u,1.36]].map(p=>[...onTable(s,...p),73]),'#fff4cd','#b8774b');
+        for(const v of [.82,.96,1.1])poly([[...onTable(s,u+.09,v),73],[...onTable(s,u+.38,v),73]],'none','#cda680');
+      }
+    }
+    if(grid){
+      for(const key of ['A','B'])marker(...onTable(s,...slots[key]),74,key,'#196856');
+    }
+    if(s.slot!=='high')flower();
+    if(grid && s.slot!=='high')marker(...plant(s).slice(0,2),144,s.slot,'#196856');
+  }
+  if(rejected){
+    out+='<g fill="none" stroke-dasharray="7 4">';
+    if(rejected.slot==='low')plane(2.04,.1,1.15,.85,12,'none','#ffede1',4);
+    else plane(rejected.x,rejected.y,...footprint(rejected),5,'none','#b42e21',5);
+    out+='</g>';
+  }
+  return out;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id), key='kb-study-1';
+let state=initial, stage='finish';
+function refresh(msg,rejected=null) {
+  const empty=stage==='empty',rules=el('grid').checked;
+  el('view').innerHTML=drawRoom(state,stage,rules,rejected);
+  el('legend').textContent=rules
+    ? (empty?'砖红为书柜和门口预留，白线为摆放格。':'砖红为书柜和门口预留，绿色为木桌占地与桌面落点。')
+    : '勾选后查看 6 × 6 格摆放区。';
+  el('desk').textContent=empty?'切换到白模或成品后可以摆放。':'占地 '+footprint(state).join(' × ')+' 格　朝向 '+state.q*90+'°　格角 ('+state.x+', '+state.y+')';
+  el('pot').textContent=empty?'':(state.slot==='high'?'书柜上层 · 净高 81':'桌面 '+state.slot+' · 随桌子移动')+'　盆栽高 58';
+  document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stage===stage));
+  document.querySelectorAll('[data-act]').forEach(b=>{
+    b.disabled=empty;
+    const a=b.dataset.act;
+    if(a!=='turn') b.setAttribute('aria-pressed',!empty && (a===state.slot ||
+      stations[a]?.join() === [state.x,state.y].join()));
+  });
+  el('save').disabled=empty;
+  el('status').className=rejected?'bad':'';
+  el('status').textContent=msg;
+}
+document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{
+  stage=b.dataset.stage;
+  refresh({empty:'移走家具和地毯。看窗下的地板、踢脚线和墙面是否完整。',block:'用简单色块试尺寸。柜子保留开口，方便试放花盆。',finish:'对照桌脚、接触阴影和桌面小物的位置。'}[stage]);
+});
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+  const r=attempt(state,b.dataset.act);
+  state=r.state;
+  refresh(r.error?r.error+'，保留原位。':state.slot==='high'?'花盆留在书柜上。现在可以单独搬桌子。':'花盆跟随桌面 '+state.slot+'。换一个朝向，看它移到了哪一边。',r.rejected);
+});
+el('grid').onchange=()=>refresh(el('grid').checked
+  ? {empty:'对比木板缝和白线，铺地板和摆家具可以用不同的间距。',block:'旋转木桌，检查桌面 A、B 两点是否跟随。',finish:'同一张地毯可以跨过好几格，家具仍能放在上面。'}[stage]
+  : '隐藏标记后，摆放规则仍生效。');
+el('save').onclick=()=>{
+  try{localStorage.setItem(key,JSON.stringify(state));refresh('已在当前浏览器保存一份布局。')}
+  catch{refresh('浏览器禁止本地存储，未保存。')}
+};
+el('restore').onclick=()=>{
+  try{
+    const raw=localStorage.getItem(key);
+    if(!raw)return refresh('还没有存档，请先保存布局。');
+    state=decode(raw);stage='finish';refresh('已按桌子位置、朝向和花盆落点重建。');
+  }catch{refresh('无法读取有效布局，保留原位。')}
+};
+function reset(){
+  state=initial;stage='finish';el('grid').checked=false;
+  refresh('试着把桌子搬到窗边，看看花盆和地毯分别留在哪里。');
+}
+el('reset').onclick=reset;
+reset();
+</script>
+</html>
