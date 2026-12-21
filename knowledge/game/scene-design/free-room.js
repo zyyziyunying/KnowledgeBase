@@ -1,22 +1,24 @@
 // World units are metres. +Y points towards the back wall, heading 0 faces -Y.
-const Furnish = (() => {
-  const spec={
-    sofa:{name:'沙发',verb:'坐下',w:2.96,d:1.40,origin:[-1.10,1.78],duration:5},
+const Furnish = (function createRoom(config = {}) {
+  const spec=config.spec ?? {
+    sofa:{name:'沙发',verb:'坐下',w:2.96,d:1.40,origin:[-1.10,1.78],duration:5,
+      seat:{offsets:[0,-.41,.41],stand:1.14,depth:.56}},
     table:{name:'茶几',verb:'喝茶',w:1.94,d:1.04,origin:[-1,-.61],duration:3.3},
     shelf:{name:'书架',verb:'读书',w:1.27,d:.57,origin:[1.035,2.36],duration:4.4},
     front:{name:'矮柜',verb:'翻杂志',w:1.56,d:.60,origin:[2.55,-1.60],duration:3.8},
     plant:{name:'盆栽',verb:'浇水',w:.88,d:.88,origin:[-3.02,-2.12],duration:2.6},
     lamp:{name:'落地灯',verb:'开关灯',w:.84,d:.84,origin:[-2.91,1.89],duration:1.6}
   };
-  const initial={sofa:[-.78,1.78],table:[-.8,-.61],shelf:[1.34,2.31],
+  const initial=config.initial ?? {sofa:[-.78,1.78],table:[-.8,-.61],shelf:[1.34,2.31],
     front:[2.55,-1.60],plant:[-2.66,-2.09],lamp:[-2.69,1.92]};
-  const limit=[-3.12,-2.75,3.51,2.62], entry=[2,1.64,3.28,2.62];
+  const limit=config.limit ?? [-3.12,-2.75,3.51,2.62], entry=config.entry ?? [2,1.64,3.28,2.62];
+  const spawn=config.spawn ?? {x:1.08,y:-1.96,heading:.15};
   const radius=.36, rightAngle=Math.PI/2;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const lerp=(a,b,t)=>a+(b-a)*t;
   const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
   function startLayout(){
-    return Object.fromEntries(Object.entries(initial).map(([id,[x,y]])=>[id,{id,x,y,q:0}]));
+    return Object.fromEntries(Object.entries(initial).map(([id,[x,y,q=0]])=>[id,{id,x,y,q}]));
   }
   function local(f,x,y){
     const [dx,dy]=[[x,y],[-y,x],[-x,-y],[y,-x]][f.q];
@@ -56,9 +58,9 @@ const Furnish = (() => {
     return true;
   }
   function affordances(f){
-    const {w,d}=spec[f.id],h=f.q*rightAngle;
-    if(f.id==='sofa')return [0,-.41,.41].map(x=>({
-      ...local(f,x,-1.14),seat:local(f,x,-.56),face:h,penalty:Math.abs(x)*1.2
+    const {w,d,seat}=spec[f.id],h=f.q*rightAngle;
+    if(seat)return seat.offsets.map(x=>({
+      ...local(f,x,-seat.stand),seat:local(f,x,-seat.depth),face:h,penalty:Math.abs(x)*1.2
     }));
     const x=f.id==='table' ? .33 : 0;
     const stand=[{...local(f,x,-d/2-.41),face:h+Math.PI}];
@@ -113,7 +115,7 @@ const Furnish = (() => {
     constructor(){
       this.layout=startLayout();
       this.nav=navigation(this.layout);
-      this.person={x:1.08,y:-1.96,travel:0,heading:.15,weight:0,sit:0};
+      this.person={...spawn,travel:0,weight:0,sit:0};
       this.phase='idle';this.path=[];this.action=null;this.elapsed=0;
       this.auto=false;this.lit=false;this.history=[];this.turn=0;
       this.message='拖动家具来布置客厅，点一下就能让小人去使用。';
@@ -166,7 +168,7 @@ const Furnish = (() => {
       }
       if(this.person.sit>0&&this.action===f.id){
         this.pending=f;this.next=this.action;this.setPhase('rise');
-        this.message='先起身，再搬沙发。';
+        this.message='先起身，再搬'+spec[f.id].name+'。';
       }else this.commit(f);
       return '';
     }
@@ -222,7 +224,7 @@ const Furnish = (() => {
         const u=p.sit*p.sit*(3-2*p.sit);
         p.x=lerp(this.goal.x,this.goal.seat.x,u);p.y=lerp(this.goal.y,this.goal.seat.y,u);
         if(p.sit===1&&!rising){
-          this.setPhase('use');this.message='坐在沙发上休息。点地面或其他家具就会起身。';
+          this.setPhase('use');this.message='坐在'+spec[this.action].name+'上休息。点地面或其他家具就会起身。';
         }else if(p.sit===0&&rising){
           if(this.pending){this.commit(this.pending);this.pending=null}
           this.start(this.next);
@@ -240,5 +242,5 @@ const Furnish = (() => {
       }
     }
   }
-  return {Home,spec,initial,placement,limit,entry,radius,rect,local,inside,clearLine,navigation,affordances};
+  return {createRoom,spawn,Home,spec,initial,placement,limit,entry,radius,rect,local,inside,clearLine,navigation,affordances};
 })();

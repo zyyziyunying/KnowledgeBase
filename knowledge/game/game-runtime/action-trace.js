@@ -24,8 +24,8 @@ const ActionTrace = (() => {
   };
 
   // Report each candidate separately. The actual choice is still Home.start's.
-  function candidates(home, target) {
-    return affordances(home.layout[target]).map(point => {
+  function candidates(home, target, points = affordances) {
+    return points(home.layout[target]).map(point => {
       const route = home.nav.plan(home.person, [point]);
       return {point, distance: route?.distance ?? null,
         cost: route ? route.distance + (point.penalty || 0) : null};

@@ -81,10 +81,10 @@ function snapshot(id, t) {
     orb:f.orb ?? null, garden:garden()};
 }
 
-function resume(s, available = true) {
-  const h = new Furnish.Home();
+function resume(s, available, room) {
+  const h = new room.Home();
   h.layout = s.layout;
-  h.nav = Furnish.navigation(h.layout);
+  h.nav = room.navigation(h.layout);
   const {x,y,heading} = s.actor ?? {};
   if (![x,y,heading].every(Number.isFinite)) throw Error('角色落点或朝向缺失');
   Object.assign(h.person, {x,y,heading});
@@ -107,19 +107,20 @@ function resume(s, available = true) {
 
 // First settle the unattended systems. Only explicit foreground steps can
 // move the actor. The table is moved by a new input, never by offline time.
-function restore(saved, now, {steps = 0, moveAt, available} = {}) {
+function restore(saved, now, {steps = 0, moveAt, available = true} = {}, room = Furnish) {
   if (saved?.version !== 1) throw Error('未知存档版本');
   if (![null,'carried','embedded'].includes(saved.orb) ||
       (saved.target === 'shelf' && saved.orb === null)) throw Error('宝珠归属无效');
   const s = structuredClone(saved);
   const time = settle(s.garden, now);
-  const {h, gate, reason} = resume(s, available);
+  const {h, gate, reason} = resume(s, available, room);
   const start = {phase:h.phase, slot:gate?.slot ?? 'free', reason};
   let completedAt = null;
   for (let i = 1; i <= steps; i++) {
     if (!gate?.end && gate?.started == null) h.tick(1/60);
     if (i === moveAt) {
-      const error = h.move({...h.layout.table, x:-.8, y:-.61});
+      const [x,y,q=0] = room.initial.table;
+      const error = h.move({...h.layout.table,x,y,q});
       if (error) throw Error(error);
     }
     gate?.check(i);

@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.production.room-check",
+  "topic_document": "../../../../knowledge/game/production/换一间房后玩家还会坐下吗.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "Godot 4.5-stable 类参考用于核对场景与资源边界，Xbox 与 GOV.UK 指南用于设计试玩。四种组合、位移数量与运行结果只取自本地教学代码，未收集玩家结果。",
+  "claims": [
+    {
+      "id": "production-content",
+      "section": "2 一件家具怎样交到下一间房",
+      "statement": "对照场景的实例化、打包时的所有权和资源共享，界定模板和每间房可变状态的区别。",
+      "source_ids": [
+        "scene",
+        "resource"
+      ]
+    },
+    {
+      "id": "production-check",
+      "section": "3 两个实际返工点",
+      "statement": "核对编辑器配置警告的出现和刷新条件。逐件可达性和受阻检查由实验另外实现。",
+      "source_ids": [
+        "warnings"
+      ]
+    },
+    {
+      "id": "production-feedback",
+      "section": "5 玩家能从画面读到什么",
+      "statement": "区分目标、当前进展与操作反馈，列出需要真人检查的假设。",
+      "source_ids": [
+        "objectives"
+      ]
+    },
+    {
+      "id": "production-study",
+      "section": "6 怎样复查第一次操作",
+      "statement": "核对任务措辞、参与者与观察方式，把玩家操作和解释分开记录。",
+      "source_ids": [
+        "testing",
+        "objectives"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "scene",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/PackedScene.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/PackedScene.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/PackedScene.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/PackedScene.xml",
+      "raw_encoding": "identity",
+      "sha256": "666cd8a4ac1acb6a8dbf0a99030a59e7ddbaad3416759ddeeccc1376964b87b5",
+      "assertions": [
+        "name=\"instantiate\"",
+        "Instantiates the scene's node hierarchy.",
+        "and all owned sub-nodes",
+        "member Node.owner"
+      ]
+    },
+    {
+      "id": "resource",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Resource.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Resource.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Resource.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Resource.xml",
+      "raw_encoding": "identity",
+      "sha256": "332bf22d86bffa2976e9d7e848a13894c14a5998ffc3728b3c1e0ce37c02568f",
+      "assertions": [
+        "global cache of all loaded resources",
+        "name=\"resource_local_to_scene\"",
+        "the resource is duplicated for each instance"
+      ]
+    },
+    {
+      "id": "warnings",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Node.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Node.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_encoding": "identity",
+      "sha256": "7dcf98da8b8dd19bc839521a410481fa4f847aa59c9cb3ab198c06bf7cda9925",
+      "assertions": [
+        "name=\"_get_configuration_warnings\"",
+        "displayed as warnings in the Scene dock",
+        "[code]tool[/code] script",
+        "name=\"update_configuration_warnings\""
+      ]
+    },
+    {
+      "id": "objectives",
+      "source_class": "official_document",
+      "title": "Xbox Accessibility Guideline 109 · Objective clarity",
+      "publisher": "Microsoft",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-11-13",
+      "license": "Microsoft Learn 官方文档，仅链接与概述。",
+      "url": "https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109",
+      "applies_to": "按页面显示的最后更新日期记录，限所链接版本。用于核对目标与进度的可见性，不给出本例提示的效果。"
+    },
+    {
+      "id": "testing",
+      "source_class": "official_document",
+      "title": "Using moderated usability testing",
+      "publisher": "GOV.UK Service Manual · User research community",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2017-10-03",
+      "license": "Open Government Licence v3.0，另有说明的内容除外。",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing",
+      "applies_to": "用于任务设计和主持方式。只迁移中立措辞与观察原则，和游戏目标指引、实际原型并读。60 秒与成功标准是本地设定。"
+    }
+  ]
+}
