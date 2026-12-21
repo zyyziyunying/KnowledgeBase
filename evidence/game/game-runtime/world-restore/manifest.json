@@ -1,0 +1,238 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.world-restore",
+  "topic_document": "../../../../knowledge/game/game-runtime/玩家离开后世界怎样继续.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "对读 Luanti 5.13.0 世界时钟、Antimatter Dimensions 5409e320 存档迁移与补算、Godot 4.5-stable 类参考及 SQLite 事务文档。外部项目只核对源码与文档，跨进程实验单独运行原客厅规则和教学模型。",
+  "claims": [
+    {
+      "id": "restore-clocks",
+      "section": "1 谁在推进时间",
+      "statement": "核对运行内计时和系统时间的起点及可调性，追踪区块时间戳怎样参与激活。",
+      "source_ids": [
+        "clock",
+        "block"
+      ]
+    },
+    {
+      "id": "restore-save",
+      "section": "2 退出前怎样留下一份能用的存档",
+      "statement": "区分移动端暂停通知、文件缓冲写出与事务提交。",
+      "source_ids": [
+        "pause",
+        "flush",
+        "lang-transaction"
+      ]
+    },
+    {
+      "id": "restore-offline",
+      "section": "3 十小时要不要跑完两百多万步",
+      "statement": "追踪实际读档入口、离线开关、步数限制及时间分配。教学实验的生长上限独立设定。",
+      "source_ids": [
+        "load",
+        "ticks"
+      ]
+    },
+    {
+      "id": "restore-migration",
+      "section": "4 先找回对象，再恢复任务",
+      "statement": "检查存档迁移和离线模拟的调用顺序、默认值与版本更新。",
+      "source_ids": [
+        "load",
+        "migrate"
+      ]
+    },
+    {
+      "id": "restore-commit",
+      "section": "6 写到一半退出会怎样",
+      "statement": "核对事务可见性与原子提交的条件。中断位置及读回结果见本地测试。",
+      "source_ids": [
+        "lang-transaction",
+        "atomiccommit"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "clock",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / doc/classes/Time.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Time.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Time.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Time.xml",
+      "raw_encoding": "identity",
+      "sha256": "a51c71a783e2b1d82e3d93090e863e8d1a31729f5e09727c99008e2e0a2869d9",
+      "assertions": [
+        "name=\"get_ticks_msec\"",
+        "since the engine started",
+        "guaranteed to be monotonic",
+        "the user can manually set",
+        "name=\"get_unix_time_from_system\"",
+        "based on the system time in UTC"
+      ]
+    },
+    {
+      "id": "pause",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / doc/classes/Node.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Node.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_encoding": "identity",
+      "sha256": "7dcf98da8b8dd19bc839521a410481fa4f847aa59c9cb3ab198c06bf7cda9925",
+      "assertions": [
+        "name=\"NOTIFICATION_APPLICATION_PAUSED\"",
+        "Specific to the Android and iOS platforms."
+      ]
+    },
+    {
+      "id": "flush",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / doc/classes/FileAccess.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/FileAccess.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/FileAccess.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/FileAccess.xml",
+      "raw_encoding": "identity",
+      "sha256": "65c1226a106c5fea863f965d815fddd2b2558769fc2915422332658e5385bcac",
+      "assertions": [
+        "only if the process exits \"normally\"",
+        "name=\"flush\"",
+        "Flushing is automatically performed when the file is closed."
+      ]
+    },
+    {
+      "id": "block",
+      "source_class": "official_source",
+      "title": "Luanti 5.13.0 / src/serverenvironment.cpp",
+      "publisher": "Luanti",
+      "retrieved_at": "2026-12-21",
+      "license": "LGPL-2.1-or-later",
+      "repository_url": "https://github.com/luanti-org/luanti",
+      "revision": "5ab66da6f72e89fe9c9b71b3e952da1676a8e172",
+      "path": "src/serverenvironment.cpp",
+      "web_url": "https://github.com/luanti-org/luanti/blob/5ab66da6f72e89fe9c9b71b3e952da1676a8e172/src/serverenvironment.cpp",
+      "raw_url": "https://raw.githubusercontent.com/luanti-org/luanti/5ab66da6f72e89fe9c9b71b3e952da1676a8e172/src/serverenvironment.cpp",
+      "raw_encoding": "identity",
+      "sha256": "c1c2460ec0ab9c386adf2541d932532632f7550238e27de75f6caabc9eba0548",
+      "assertions": [
+        "args.setU64(\"game_time\", m_game_time);",
+        "m_game_time = args.getU64(\"game_time\");",
+        "m_game_time += inc_i;",
+        "void ServerEnvironment::activateBlock(MapBlock *block)",
+        "stamp != BLOCK_TIMESTAMP_UNDEFINED",
+        "dtime_s = m_game_time - stamp;",
+        "activateObjects(block, dtime_s);",
+        "block->step((float)dtime_s",
+        "node_on_timer(p, n, d)"
+      ]
+    },
+    {
+      "id": "load",
+      "source_class": "official_source",
+      "title": "IvarK Antimatter Dimensions 5409e320 / src/core/storage/storage.js",
+      "publisher": "IvarK",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/IvarK/AntimatterDimensionsSource",
+      "revision": "5409e320cecef96a917cca1dfb68f1f183e499ca",
+      "path": "src/core/storage/storage.js",
+      "web_url": "https://github.com/IvarK/AntimatterDimensionsSource/blob/5409e320cecef96a917cca1dfb68f1f183e499ca/src/core/storage/storage.js",
+      "raw_url": "https://raw.githubusercontent.com/IvarK/AntimatterDimensionsSource/5409e320cecef96a917cca1dfb68f1f183e499ca/src/core/storage/storage.js",
+      "raw_encoding": "identity",
+      "sha256": "acc55502e5297d115e40a8547f983537222ac61cafc92e296256bfedaf03503e",
+      "assertions": [
+        "player = migrations.patchPreReality(playerObject);",
+        "player = migrations.patchPostReality(player);",
+        "const rawDiff = Date.now() - player.lastUpdate;",
+        "this.offlineEnabled ?? player.options.offlineProgress",
+        "if (diff > 10000)",
+        "simulateTime(diff / 1000, false, diff < 50 * 1000);",
+        "Math.clampMax(Math.floor(simulatedMs / 33), 1e6)"
+      ]
+    },
+    {
+      "id": "ticks",
+      "source_class": "official_source",
+      "title": "IvarK Antimatter Dimensions 5409e320 / src/game.js",
+      "publisher": "IvarK",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/IvarK/AntimatterDimensionsSource",
+      "revision": "5409e320cecef96a917cca1dfb68f1f183e499ca",
+      "path": "src/game.js",
+      "web_url": "https://github.com/IvarK/AntimatterDimensionsSource/blob/5409e320cecef96a917cca1dfb68f1f183e499ca/src/game.js",
+      "raw_url": "https://raw.githubusercontent.com/IvarK/AntimatterDimensionsSource/5409e320cecef96a917cca1dfb68f1f183e499ca/src/game.js",
+      "raw_encoding": "identity",
+      "sha256": "3c8833a1aae032427b0d6448499c0de25cf814362d096fd35a4f13528e4e95e1",
+      "assertions": [
+        "export function simulateTime(seconds, real, fast)",
+        "let ticks = Math.floor(seconds * 20);",
+        "ticks = maxTicks;",
+        "ticks = 50;",
+        "const diff = remainingRealSeconds / i;",
+        "gameLoop(1000 * diff);",
+        "BlackHoles.calculateOfflineTick"
+      ]
+    },
+    {
+      "id": "migrate",
+      "source_class": "official_source",
+      "title": "IvarK Antimatter Dimensions 5409e320 / src/core/storage/migrations.js",
+      "publisher": "IvarK",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/IvarK/AntimatterDimensionsSource",
+      "revision": "5409e320cecef96a917cca1dfb68f1f183e499ca",
+      "path": "src/core/storage/migrations.js",
+      "web_url": "https://github.com/IvarK/AntimatterDimensionsSource/blob/5409e320cecef96a917cca1dfb68f1f183e499ca/src/core/storage/migrations.js",
+      "raw_url": "https://raw.githubusercontent.com/IvarK/AntimatterDimensionsSource/5409e320cecef96a917cca1dfb68f1f183e499ca/src/core/storage/migrations.js",
+      "raw_encoding": "identity",
+      "sha256": "cab139ff4cbc105b215de0fc48c2ecd62995bf76940c63682cd7a1549fe31a19",
+      "assertions": [
+        "patch(saveData, maxVersion)",
+        "deepmergeAll([Player.defaultStart, saveData])",
+        "player.version < v && v < maxVersion",
+        "patch(player);",
+        "player.version = version;"
+      ]
+    },
+    {
+      "id": "lang-transaction",
+      "source_class": "official_document",
+      "title": "Transaction",
+      "publisher": "SQLite",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-02-18",
+      "license": "SQLite 官方文档，仅作链接与概述。",
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "applies_to": "修订日期取自页面末尾。显式事务的开始、提交与回滚，限 SQLite。"
+    },
+    {
+      "id": "atomiccommit",
+      "source_class": "official_document",
+      "title": "Atomic Commit In SQLite",
+      "publisher": "SQLite",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-04-21",
+      "license": "SQLite 官方文档，仅作链接与概述。",
+      "url": "https://www.sqlite.org/atomiccommit.html",
+      "applies_to": "修订日期取自页面末尾。只参照单数据库回滚日志的原子提交及其文件系统假设，不能据此推断任意设备的断电结果。"
+    }
+  ]
+}
