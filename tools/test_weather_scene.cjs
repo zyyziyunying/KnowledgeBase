@@ -5,7 +5,7 @@ const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
 
 function model(file, names) {
-  const page = readFileSync(join(__dirname, '../knowledge/game/shaders',file+'.html'),'utf8');
+  const page = readFileSync(join(__dirname, '../knowledge/game/weather',file === '山谷天气联动实验' ? 'integration' : 'atmosphere',file+'.html'),'utf8');
   const source = page.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
   return runInNewContext(source+'\n({'+names+'})');
 }

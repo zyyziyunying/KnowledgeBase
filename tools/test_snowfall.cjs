@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
-const page = readFileSync(join(__dirname,'../knowledge/game/shaders/山谷落雪实验.html'),'utf8');
+const page = readFileSync(join(__dirname,'../knowledge/game/weather/precipitation/山谷落雪实验.html'),'utf8');
 const script = page.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
 const {defaults, flakes, makeFlakes, single, position, velocity} =
   runInNewContext(script+'\n({defaults,flakes,makeFlakes,single,position,velocity})');

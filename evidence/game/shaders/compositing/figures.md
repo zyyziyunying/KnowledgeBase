@@ -1,6 +1,6 @@
 # 渲染管线与图层合成的配图和复查
 
-[讲义](../../../../knowledge/game/shaders/渲染管线与图层合成.md)的图片取自仓库内的教学实验和手绘示意图。无外部游戏素材。图中的视觉顺序、框架层树、前景像素分别核对，不能相互替代。
+[讲义](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md)的图片取自仓库内的教学实验和手绘示意图。无外部游戏素材。图中的视觉顺序、框架层树、前景像素分别核对，不能相互替代。
 
 ## 浏览器
 
@@ -11,11 +11,11 @@ node tools/check_compositing.cjs
 node tools/check_compositing.cjs --figures
 ```
 
-- [原实验分步图](../../../../knowledge/game/shaders/assets/compositing/frame.png)取自[四格实验](../../../../knowledge/game/shaders/果冻按压实验.html)固定按压时的 D 格。脚本先在正常运行时记录 WebGL 调用与深度、混合状态，检查开关和 SVG 圆数。为排图单独隐藏文字，第一幅跳过主体绘制并关触点，第二幅恢复主体，第三幅恢复触点。三幅是对照截图，不代表设备内部缓冲区快照。
-- [中间画面](../../../../knowledge/game/shaders/assets/compositing/middle.png)与[最终结果](../../../../knowledge/game/shaders/assets/compositing/result.png)截自[合成实验](../../../../knowledge/game/shaders/图层合成实验.html)第 2 和第 3 步。输入为 50% 不透明度、48% 间距、桃色先画，取样点在画布中心附近。白圈和棋盘是网页元素，不进入读数。
+- [原实验分步图](../../../../knowledge/game/shaders/assets/compositing/frame.png)取自[四格实验](../../../../knowledge/game/shaders/deformation/果冻按压实验.html)固定按压时的 D 格。脚本先在正常运行时记录 WebGL 调用与深度、混合状态，检查开关和 SVG 圆数。为排图单独隐藏文字，第一幅跳过主体绘制并关触点，第二幅恢复主体，第三幅恢复触点。三幅是对照截图，不代表设备内部缓冲区快照。
+- [中间画面](../../../../knowledge/game/shaders/assets/compositing/middle.png)与[最终结果](../../../../knowledge/game/shaders/assets/compositing/result.png)截自[合成实验](../../../../knowledge/game/shaders/basics/图层合成实验.html)第 2 和第 3 步。输入为 50% 不透明度、48% 间距、桃色先画，取样点在画布中心附近。白圈和棋盘是网页元素，不进入读数。
 - 本次离线 Chrome 检查在交叠点读到 191 和 128，满值 255。脚本验证逐步画面、换序前后的预乘 RGBA、分开、单块、背景切换、不透明度端点和中间值、375 像素视口与键盘取样。还模拟了 WebGL 2 不可用的情况，确认页面会停用 WebGL 控件并保留讲义入口。8 位 Alpha 允许 1 个单位的舍入差。截图受字体、设备缩放和图形实现影响，不对重绘结果逐字节断言。
-- 复查[第 1 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#1-果冻画一帧究竟画了几次)时先重置，再点「固定按压」。保持「对照静止位置」关闭，才可以单独切换「触点标记」。对照原版的 `const shadow=`、`premultipliedAlpha:false` 与双果冻的 `premultipliedAlpha:true`、`gl.enable(gl.BLEND)`。前者的画布合成属性与后者的画布内混合开关分开查，见 [WebGL 上下文属性](https://registry.khronos.org/webgl/specs/1.0.3/)和 [WebGL 2 规范](https://registry.khronos.org/webgl/specs/2.0.0/)。
-- 复查[第 3 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#3-两块果冻都设为半透明重叠处为什么不同)时重置到第 3 步，取样点保持在中心。只勾纯色仍读到 191 / 128，保持纯色调到 100% 后为 255 / 255。再次重置，只点「分开」，中心为 0 / 0，点单块内部约为 128 / 128。第 3 步的 draw 数始终为 2 / 3。前两步 B 只把 `DRAW_FRAMEBUFFER` 切到默认帧缓冲后复制，读数来自仍绑定为读目标的自建帧缓冲。
+- 复查[第 1 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#1-果冻画一帧究竟画了几次)时先重置，再点「固定按压」。保持「对照静止位置」关闭，才可以单独切换「触点标记」。对照原版的 `const shadow=`、`premultipliedAlpha:false` 与双果冻的 `premultipliedAlpha:true`、`gl.enable(gl.BLEND)`。前者的画布合成属性与后者的画布内混合开关分开查，见 [WebGL 上下文属性](https://registry.khronos.org/webgl/specs/1.0.3/)和 [WebGL 2 规范](https://registry.khronos.org/webgl/specs/2.0.0/)。
+- 复查[第 3 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#3-两块果冻都设为半透明重叠处为什么不同)时重置到第 3 步，取样点保持在中心。只勾纯色仍读到 191 / 128，保持纯色调到 100% 后为 255 / 255。再次重置，只点「分开」，中心为 0 / 0，点单块内部约为 128 / 128。第 3 步的 draw 数始终为 2 / 3。前两步 B 只把 `DRAW_FRAMEBUFFER` 切到默认帧缓冲后复制，读数来自仍绑定为读目标的自建帧缓冲。
 
 ## Flutter
 
@@ -48,7 +48,7 @@ Widget 测试只遍历指定重绘边界下的层树，使用 `toImage()` 读取
 
 ### 透明度分组的两条路径
 
-[第 2 节的层树](../../../../knowledge/game/shaders/渲染管线与图层合成.md#2-flutter-画一帧时layer-在哪一步出现)与[第 4 节的分组判断](../../../../knowledge/game/shaders/渲染管线与图层合成.md#4-什么时候才需要中间画面)共用上面的矩形。独立工程里只复查这部分，可按已有测试名筛选。
+[第 2 节的层树](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#2-flutter-画一帧时layer-在哪一步出现)与[第 4 节的分组判断](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#4-什么时候才需要中间画面)共用上面的矩形。独立工程里只复查这部分，可按已有测试名筛选。
 
 ```sh
 flutter test --no-pub test/compositing_test.dart -r expanded --plain-name '同一个 Stack'
@@ -126,7 +126,7 @@ flutter test --no-pub test/compositing_test.dart -r expanded --plain-name '只�
 
 两个固定点不能证明中间三步都移动了。每帧另查当前右缘为白色、圆心为粉色，移动后查旧左缘恢复粉色。每步恰好走一个直径，旧右缘与新左缘重合，用那里检查残影会误判。
 
-[前后对照图](../../../../knowledge/game/shaders/assets/compositing/repaint.svg)按两支画笔的坐标手绘，虚线、文字和记录色条为注解。[网页切换器](../../../../knowledge/game/shaders/图层合成实验.html#repaint)引用同图的 `#frames` 视图，`showPaintCounts` 展示上表读数。修改测试时同步复核图和读数。`check_compositing.cjs` 检查三档显示和窄屏布局，实际 paint 次数由 Flutter 测试验证。
+[前后对照图](../../../../knowledge/game/shaders/assets/compositing/repaint.svg)按两支画笔的坐标手绘，虚线、文字和记录色条为注解。[网页切换器](../../../../knowledge/game/shaders/basics/图层合成实验.html#repaint)引用同图的 `#frames` 视图，`showPaintCounts` 展示上表读数。修改测试时同步复核图和读数。`check_compositing.cjs` 检查三档显示和窄屏布局，实际 paint 次数由 Flutter 测试验证。
 
 #### 从通知复查图 5b
 
@@ -138,13 +138,13 @@ flutter test --no-pub test/compositing_test.dart -r expanded --plain-name '只�
 
 ### 真机 profile 和帧捕获
 
-[第 6 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#6-主体没再调用-paintgpu-还要画它吗)只问同一个问题。主体 paint 为零的这一步，旧白圈下的粉色是怎样得到的？
+[第 6 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#6-主体没再调用-paintgpu-还要画它吗)只问同一个问题。主体 paint 为零的这一步，旧白圈下的粉色是怎样得到的？
 
 **先写预测，再开工具。** 三档都应看到 F3 → F4 的同一对颜色变化。若局部更新可用且历史缓冲允许，`body` 可能只需要覆盖两圈附近的区域。`none`、`group` 的主体与圈在同一份绘制记录里，更新范围可能更大。若三组都走全帧路径，GPU 工作可能很接近。不能预填哪组更快。
 
 **已复核的部分。** 本节初次复查时 Flutter 3.47.8 下六项测试通过。新增测试驱动 `JellyLoop` 走完一圈，统计函数用构造的 FrameTiming 检查分位数和计数，合成数据不用于估计真机性能。三档 Android arm64 profile AOT 都已编译，iOS 只验证了 `body` 的配置生成。没有在移动真机安装、计时或抓帧。下面是复查方案。
 
-[前后图](../../../../knowledge/game/shaders/assets/compositing/raster.svg)按 `JellyScene` 坐标绘制，[网页](../../../../knowledge/game/shaders/图层合成实验.html#pixels)切换同一 SVG 的 `#f3`、`#f4` 视图。A、B 为画面局部坐标，黑色注解不进取样。三组的原始 RGBA 均为下表读数。
+[前后图](../../../../knowledge/game/shaders/assets/compositing/raster.svg)按 `JellyScene` 坐标绘制，[网页](../../../../knowledge/game/shaders/basics/图层合成实验.html#pixels)切换同一 SVG 的 `#f3`、`#f4` 视图。A、B 为画面局部坐标，黑色注解不进取样。三组的原始 RGBA 均为下表读数。
 
 | 帧号 | 圆心 | A (90, 52) | B (130, 52) |
 | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ python3 tools/verify_evidence.py --online evidence/game/shaders/compositing/mani
 
 ### 同机 F4 验证
 
-[第 7 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#7-拆出白圈后f4-实际写入的范围缩小了吗)沿用三档和同一条轨迹。先预计三组变色位置相同。若能局部更新，`body` 的损伤框有机会小于另外两组。检查平台入口后再决定设备上应该寻找什么证据。
+[第 7 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#7-拆出白圈后f4-实际写入的范围缩小了吗)沿用三档和同一条轨迹。先预计三组变色位置相同。若能局部更新，`body` 的损伤框有机会小于另外两组。检查平台入口后再决定设备上应该寻找什么证据。
 
 #### 复查像素和反例
 
@@ -231,7 +231,7 @@ flutter test --no-pub test/compositing_test.dart -r expanded --dart-define=PRINT
 | 两框的最小外接矩形 | `[68,132) × [40,64)` |
 | `remaining=0/262/0` | F4 小框贴回 F3、贴回 F2、F4 大框贴回 F2 后，分别还有多少像素与完整 F4 不同 |
 
-`remaining` 每次从旧图的独立副本开始，逐行覆盖指定范围，再与 F4 全图比较。这里人为指定了底图和修补框，没有读到手机正在使用的缓冲区，也没有运行 C++ 损伤计算。[图 7](../../../../knowledge/game/shaders/assets/compositing/damage.svg) 的 `difference`、`residue` 路径分别取自 `body` 输出的 `F3-F4 mask`、`stale mask`，每段从 x 起点到终点，线宽 1，放在行中心。粉色底和白圈为局部示意。[切换器](../../../../knowledge/game/shaders/图层合成实验.html#damage)回放三种结果。换引擎时重查边缘读数，精确计数只记录本轮观察。
+`remaining` 每次从旧图的独立副本开始，逐行覆盖指定范围，再与 F4 全图比较。这里人为指定了底图和修补框，没有读到手机正在使用的缓冲区，也没有运行 C++ 损伤计算。[图 7](../../../../knowledge/game/shaders/assets/compositing/damage.svg) 的 `difference`、`residue` 路径分别取自 `body` 输出的 `F3-F4 mask`、`stale mask`，每段从 x 起点到终点，线宽 1，放在行中心。粉色底和白圈为局部示意。[切换器](../../../../knowledge/game/shaders/basics/图层合成实验.html#damage)回放三种结果。换引擎时重查边缘读数，精确计数只记录本轮观察。
 
 **哪些值由测试锁定。** `_checkDamage` 精确断言前两次差分框、合并框、`from3 == 0` 和 `repaired == 0`，对 `delta.count` 检查 `0 < count < 1056`，对 `from2` 检查大于零。要复核图中的 574 和 262，需在三条 `F3-F4=` 日志中逐条检查 `count` 与 `remaining` 中间项。若版本变更后测试仍通过但数字不同，重新核对遮罩、图注和网页回放。
 
@@ -261,7 +261,7 @@ flutter test --no-pub test/compositing_test.dart -r expanded --dart-define=PRINT
 
 ### 重绘边界的成本对照
 
-[第 8 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#8-仍然画整帧给主体包重绘边界省了什么)把第 5 节的三档各跑两次。预测只通知白圈时，`body` 能跳过主体录制，但仍需提交新场景。若两支画笔同帧收到通知，`body` 可能要分别开录和收尾，其他两档仍共用画布。先检验调用，再另测时间。
+[第 8 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#8-仍然画整帧给主体包重绘边界省了什么)把第 5 节的三档各跑两次。预测只通知白圈时，`body` 能跳过主体录制，但仍需提交新场景。若两支画笔同帧收到通知，`body` 可能要分别开录和收尾，其他两档仍共用画布。先检验调用，再另测时间。
 
 #### 对齐录制和组装
 
@@ -279,7 +279,7 @@ flutter test --no-pub test/compositing_test.dart -r expanded --dart-define=PRINT
 - [测试](../../../../tools/compositing_test.dart)的 `_RecordingBinding` 使用 [RendererBinding 的测试接口](https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/packages/flutter/lib/src/rendering/binding.dart#L374-L397)。只在 `sample=false` 的 F1 至 F4 的 pump 内计数。创建真实录制器，`_RecordingBuilder` 转发本例用到的操作，未覆盖的命令会让测试失败。录制器、addPicture、build 统计整个最小测试视图。测试核对 addPicture 收到的正是层树里的新 Picture。本例两列相同，不推广成接口的一一对应关系。
 - `_observeStep` 每一步都保存变化前的对象引用。只针对额外边界上一次的 EngineLayer 检查 `innerRetained` 和 `innerOldLayer`，表中数字为四次布尔判断为真的步数。破折号表示没有内侧边界。固定外框和宿主不计入这两列。内侧 OffsetLayer 对象始终相同。只有 `body + sync=false` 保留了其原来的 Picture 和引擎层句柄。包含移动白圈的 Picture 每步都换。
 - `sample=true` 关闭这些计数，另跑同一轨迹取图。六种设置都用 `none + sync=false` 的对应帧作基准，F0 至 F4 逐字节一致。第 7 节的差分只需在默认三组运行。图中的「三笔」按[画笔代码](../../../../tools/compositing_profile.dart)中的 drawRRect、drawOval、drawCircle 计算，不含 Canvas 状态操作，也没有数 GPU 命令。
-- [图 8](../../../../knowledge/game/shaders/assets/compositing/record.svg)手绘单步的两条路径。[网页](../../../../knowledge/game/shaders/图层合成实验.html#record)的 `showRecording` 回放四步总数，`checkRecording` 检查两档切换和恢复。手绘示意、调用统计与 profile 时间分开使用。
+- [图 8](../../../../knowledge/game/shaders/assets/compositing/record.svg)手绘单步的两条路径。[网页](../../../../knowledge/game/shaders/basics/图层合成实验.html#record)的 `showRecording` 回放四步总数，`checkRecording` 检查两档切换和恢复。手绘示意、调用统计与 profile 时间分开使用。
 
 #### 源码和提交边界
 
@@ -322,7 +322,7 @@ flutter run --profile -d "$DEVICE" -t "$ENTRY" --dart-define=MODE=group --dart-d
 
 ### 色带分档与收益判定
 
-[第 9 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#9-主体画到多复杂重绘边界的收益才值得关注)先预测，静止主体隔开后，块数越多，UI 每步跳过的矩形计算和录制越多。两支画笔一起收到通知时，这项节省消失。raster 和 GPU 仍可能处理色带，先不预测哪一档耗时更低。
+[第 9 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#9-主体画到多复杂重绘边界的收益才值得关注)先预测，静止主体隔开后，块数越多，UI 每步跳过的矩形计算和录制越多。两支画笔一起收到通知时，这项节省消失。raster 和 GPU 仍可能处理色带，先不预测哪一档耗时更低。
 
 #### 逐档复查画面与录制
 
@@ -347,7 +347,7 @@ flutter test --no-pub test/compositing_test.dart -r expanded --plain-name '色�
 
 在 Flutter 3.44.1 固定源码中，[Picture.approximateBytesUsed](https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting.dart#L8513-L8518) 通过[原生绑定](https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting.dart#L8597-L8599)到 [Picture::GetAllocationSize](https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting/picture.cc#L134-L141)。有 DisplayList 时加上 Picture 自身大小。[DisplayList::bytes](https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/display_list/display_list.h#L276-L282) 包括对象、指令存储和默认计入的嵌套指令字节。它可能漏掉引用的图像等开销。这里不测总分配量、存活内存、传输量、显存或时间。不同版本和架构的字节值可变，测试只断言调用、引用、画面和读数有效性。
 
-[图 9](../../../../knowledge/game/shaders/assets/compositing/complexity.svg)手绘首尾两档。[网页](../../../../knowledge/game/shaders/图层合成实验.html#complexity)用 SVG 标出切法，`showStripe` 回放表中数字。[checkComplexity](../../../../tools/check_compositing.cjs) 检查六档两种通知、三行数值、格数和页面宽度，包括 375 像素视口和 WebGL 2 失效场景。网页不测 Flutter 性能。
+[图 9](../../../../knowledge/game/shaders/assets/compositing/complexity.svg)手绘首尾两档。[网页](../../../../knowledge/game/shaders/basics/图层合成实验.html#complexity)用 SVG 标出切法，`showStripe` 回放表中数字。[checkComplexity](../../../../tools/check_compositing.cjs) 检查六档两种通知、三行数值、格数和页面宽度，包括 375 像素视口和 WebGL 2 失效场景。网页不测 Flutter 性能。
 
 #### 对照图 9b 复查一笔矩形
 
@@ -389,7 +389,7 @@ flutter run --profile -d "$DEVICE" -t "$ENTRY" --dart-define=TILES=64 --dart-def
 
 ### 单笔色带的片元分档
 
-[第 10 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#10-色带只画一笔片元计算变复杂还能省什么)的预测是，固定一个矩形后，增加片元循环轮数不会增加 Dart 绘制次数。只包主体且只通知白圈时，UI 能省掉每步重录主体的工作。若 GPU 仍用相同程序给同一范围着色，边界本身没有删掉循环。是否走这条路径、耗时是否可分辨，另行采集。
+[第 10 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#10-色带只画一笔片元计算变复杂还能省什么)的预测是，固定一个矩形后，增加片元循环轮数不会增加 Dart 绘制次数。只包主体且只通知白圈时，UI 能省掉每步重录主体的工作。若 GPU 仍用相同程序给同一范围着色，边界本身没有删掉循环。是否走这条路径、耗时是否可分辨，另行采集。
 
 #### 固定一笔并复查输出
 
@@ -422,7 +422,7 @@ Flutter 3.47.8 的 flutter_test 读数如下。变化点数只和上一档的**�
 | body | 也通知主体 | 4 / 4 | 4 | 8 | 2752 | — |
 | group | 两种分别测 | 4 / 4 | 4 | 4 | 2080 | — |
 
-导出开关把各档基准组已读取的 F4 自上而下拼成[图集](../../../../knowledge/game/shaders/assets/compositing/stripe-frames.png)，无需额外 pump。确认取样与层树后可用输出更新同名文件。默认测试不写图。[网页](../../../../knowledge/game/shaders/图层合成实验.html#fragment)切换图集位置并放大色带，[检查脚本](../../../../tools/check_compositing.cjs)的 `checkFragment` 复查四档、图集尺寸、位置、两种通知与表格，包括 375 像素视口及 WebGL 2 不可用的情况。[图 10](../../../../knowledge/game/shaders/assets/compositing/fragment.svg)手绘两端的计算过程，色块使用表中实测值。这里没有用 WebGL 代替 Flutter 测试。
+导出开关把各档基准组已读取的 F4 自上而下拼成[图集](../../../../knowledge/game/shaders/assets/compositing/stripe-frames.png)，无需额外 pump。确认取样与层树后可用输出更新同名文件。默认测试不写图。[网页](../../../../knowledge/game/shaders/basics/图层合成实验.html#fragment)切换图集位置并放大色带，[检查脚本](../../../../tools/check_compositing.cjs)的 `checkFragment` 复查四档、图集尺寸、位置、两种通知与表格，包括 375 像素视口及 WebGL 2 不可用的情况。[图 10](../../../../knowledge/game/shaders/assets/compositing/fragment.svg)手绘两端的计算过程，色块使用表中实测值。这里没有用 WebGL 代替 Flutter 测试。
 
 #### 固定源码中的程序与参数
 
@@ -476,7 +476,7 @@ flutter run --debug -d "$DEVICE" -t "$ENTRY" --dart-define=STEPS=64 --dart-defin
 
 ### 静止色带的预生成与复用
 
-[第 11 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#11-静止色带先画成纹理复用多久才值得)先预测，预生成要额外录制并栅格化色带，后续有机会用较便宜的采样替代复杂着色。若原本只需着色一次，或两条路径后续都被裁掉，就很难摊回生成成本。先验证像素，再测成立条件。
+[第 11 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#11-静止色带先画成纹理复用多久才值得)先预测，预生成要额外录制并栅格化色带，后续有机会用较便宜的采样替代复杂着色。若原本只需着色一次，或两条路径后续都被裁掉，就很难摊回生成成本。先验证像素，再测成立条件。
 
 #### 成对复查与分辨率反例
 
@@ -503,7 +503,7 @@ shasum -a 256 build/texture-strips.png
 
 `body + sync=false` 另保留一份主体 Picture，直接组约 448 B，预生成组约 416 B。后者还引用一张图。[估算接口](https://github.com/flutter/flutter/blob/924134a44c189315be2148659913dda1671cbe99/engine/src/flutter/lib/ui/painting.dart#L8513-L8518)不保证计入图像，不能据此说预生成少用了 32 B 内存。表里 0 次画图表示没有重新录这一笔，不能用它确定实际采样次数。
 
-[图 11](../../../../knowledge/game/shaders/assets/compositing/texture-strips.png)是三张 3 倍 F4 按原始坐标截取的 384 × 24 色带，依次为直接、3 倍图和 1 倍图放大。图集没有改变实验用的画面。[网页](../../../../knowledge/game/shaders/图层合成实验.html#texture)切换下面一条的来源，另提供假设成本试算。[checkTexture](../../../../tools/check_compositing.cjs) 检查图集尺寸和位置、相等与不等两种读数、刚好持平和开始节省的边界以及无法节省的情况，覆盖 375 像素视口与 WebGL 2 失效。
+[图 11](../../../../knowledge/game/shaders/assets/compositing/texture-strips.png)是三张 3 倍 F4 按原始坐标截取的 384 × 24 色带，依次为直接、3 倍图和 1 倍图放大。图集没有改变实验用的画面。[网页](../../../../knowledge/game/shaders/basics/图层合成实验.html#texture)切换下面一条的来源，另提供假设成本试算。[checkTexture](../../../../tools/check_compositing.cjs) 检查图集尺寸和位置、相等与不等两种读数、刚好持平和开始节省的边界以及无法节省的情况，覆盖 375 像素视口与 WebGL 2 失效。
 
 #### 快照、纹理采样与占用复查
 
@@ -559,7 +559,7 @@ flutter run --debug -d "$DEVICE" -t "$ENTRY" --dart-define=STEPS=64 --dart-defin
 
 ### 改色与缩放的逐帧验证
 
-[第 12 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#12-色带换颜色或改大小什么时候必须重新生成纹理)先预测，旧图在目标换色时会保留原色，放大时能覆盖新范围但可能少细节。目标恢复后原图有机会重新匹配。把换色放到画图时处理，作为检验「换色一定要重做」的反例。
+[第 12 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#12-色带换颜色或改大小什么时候必须重新生成纹理)先预测，旧图在目标换色时会保留原色，放大时能覆盖新范围但可能少细节。目标恢复后原图有机会重新匹配。把换色放到画图时处理，作为检验「换色一定要重做」的反例。
 
 #### 单变量与逐帧读数
 
@@ -595,7 +595,7 @@ Flutter 3.47.8 下 48 组 refresh 和 24 组 remap 对应的 240 和 120 对整�
 
 这里数的是应用显式创建的色带图像，排除验证用的整帧读回。测试检查生成前后的句柄身份和尺寸，发布替换图后释放旧句柄，卸载时释放当前句柄。等待期间旧图仍有效。只包主体且只通知白圈时，F1、F3 可接回原主体，F2、F4 则重录主体与白圈。其余设置仍按[第 8 节](#对齐录制和组装)的通知及边界规则执行。
 
-[图 12](../../../../knowledge/game/shaders/assets/compositing/stripe-pair.png)取 64 轮 F2。左列改色，右列缩放，三行依次为 direct、old、refresh。[回放图集](../../../../knowledge/game/shaders/assets/compositing/stripe-changes.png)每行五帧，每档依次放四行改色和三行缩放，改色第四行为 remap。两张都取 body、sync=false。[实验页](../../../../knowledge/game/shaders/图层合成实验.html#changes)切换帧与档位并放大色带，改变边界与通知时复用相同像素，只切换计数。[checkChanges](../../../../tools/check_compositing.cjs) 检查图集定位、读数、窄屏和无 WebGL 2 场景。
+[图 12](../../../../knowledge/game/shaders/assets/compositing/stripe-pair.png)取 64 轮 F2。左列改色，右列缩放，三行依次为 direct、old、refresh。[回放图集](../../../../knowledge/game/shaders/assets/compositing/stripe-changes.png)每行五帧，每档依次放四行改色和三行缩放，改色第四行为 remap。两张都取 body、sync=false。[实验页](../../../../knowledge/game/shaders/basics/图层合成实验.html#changes)切换帧与档位并放大色带，改变边界与通知时复用相同像素，只切换计数。[checkChanges](../../../../tools/check_compositing.cjs) 检查图集定位、读数、窄屏和无 WebGL 2 场景。
 
 #### 失效条件与固定源码
 
@@ -652,7 +652,7 @@ flutter run --debug -d "$DEVICE" -t "$ENTRY" --dart-define=STEPS=64 --dart-defin
 
 ### 连续拖动与异步交付
 
-[第 13 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#13-连续拖动时怎样防止晚到的旧纹理盖回新画面)先预测，直接替换会让晚到的旧请求覆盖新图。按最新请求号验收能保住新结果，但已开工的图仍要处理。合并待办能跳过中间请求，最新图也可能等得更久。先测正确性，另跑无人工延迟的 profile。
+[第 13 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#13-连续拖动时怎样防止晚到的旧纹理盖回新画面)先预测，直接替换会让晚到的旧请求覆盖新图。按最新请求号验收能保住新结果，但已开工的图仍要处理。合并待办能跳过中间请求，最新图也可能等得更久。先测正确性，另跑无人工延迟的 profile。
 
 #### 固定输入与放行次序
 
@@ -705,7 +705,7 @@ Flutter 3.47.8 下四档 × 三种边界 × 两种通知 × 两类改变 × 三�
 - 只包主体、只通知白圈时，F0 至 F3 主体累计 paint 仍为 1。late 的 F4、H1、H2，直接替换为 2、3、4，丢弃为 2、2、2，合并为 1、1、2。其他五种设置在移动时主体跟着画。停手后若发生替换，未隔开主体与圈的组还可能带着白圈重录。
 - 另测两种退出时机，受控组不放行就卸载，live 组发出请求后立即关闭。清空待办并等在途任务结束。三种策略都核对了无待办、无在途、未发布迟到图、已生成的句柄全部释放。未模拟设备丢失或生成失败。
 
-[图 13](../../../../knowledge/game/shaders/assets/compositing/drag-pair.png)取 64 轮改色的 late，三行依次是 replace、discard、merge，三列是 F4、H1、H2。[图集](../../../../knowledge/game/shaders/assets/compositing/drag-frames.png)每行 7 格，按轮数、改变项、顺序、策略排列。取 body、sync=false。[网页](../../../../knowledge/game/shaders/图层合成实验.html#drag)回放截图和读数。[checkDrag](../../../../tools/check_compositing.cjs) 检查 336 个位置的编号、像素差、开工及释放数，覆盖窄屏和无 WebGL 2 场景。
+[图 13](../../../../knowledge/game/shaders/assets/compositing/drag-pair.png)取 64 轮改色的 late，三行依次是 replace、discard、merge，三列是 F4、H1、H2。[图集](../../../../knowledge/game/shaders/assets/compositing/drag-frames.png)每行 7 格，按轮数、改变项、顺序、策略排列。取 body、sync=false。[网页](../../../../knowledge/game/shaders/basics/图层合成实验.html#drag)回放截图和读数。[checkDrag](../../../../tools/check_compositing.cjs) 检查 336 个位置的编号、像素差、开工及释放数，覆盖窄屏和无 WebGL 2 场景。
 
 #### 请求号与生命周期的源码边界
 
@@ -758,7 +758,7 @@ flutter run --debug -d "$DEVICE" -t "$ENTRY" --dart-define=STEPS=64 --dart-defin
 
 ### 拖动预览与高清恢复
 
-[讲义第 14 节](../../../../knowledge/game/shaders/渲染管线与图层合成.md#14-拖动时先看预览停手后怎样恢复高清画面) · [交互回放](../../../../knowledge/game/shaders/图层合成实验.html#preview) · [固定来源](manifest.json)中的 `compositing-preview-resolution`、`compositing-preview-iterations`、`compositing-preview-restore`。
+[讲义第 14 节](../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md#14-拖动时先看预览停手后怎样恢复高清画面) · [交互回放](../../../../knowledge/game/shaders/basics/图层合成实验.html#preview) · [固定来源](manifest.json)中的 `compositing-preview-resolution`、`compositing-preview-iterations`、`compositing-preview-restore`。
 
 **先预测。** 同一目标下，减少采样点可能出现台阶，少算几轮可能改变花纹。最后一张预览和高清图要求的颜色与显示尺寸可以相同，只按改色或缩放参数验收挡不住质量回退。预览能否更早上屏、能否抵消多一次高清生成，留给真机验证。
 

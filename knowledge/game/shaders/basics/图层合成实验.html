@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两块果冻怎样一起淡出 · 图层合成实验</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#252d3c;--dim:#566174;--line:#e1e1df;--rose:#ad3945;--sea:#087261}
+body{margin:0;background:#f7f6f2;color:var(--ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1112px;padding:32px 24px;margin:auto}
+header,.row,.read,.bar,.steps{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}
+small,.note,footer{font-size:14px;color:var(--dim)}
+.kicker{font:bold 12px/2 ui-monospace,monospace;letter-spacing:.12em;color:var(--rose)}
+button,input{font:inherit;cursor:pointer;accent-color:var(--sea)}
+button{background:#fff;border:1px solid #d8dada;border-radius:10px;color:inherit;font-weight:550;padding:7px 14px}
+button:hover{border-color:#798499}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+article,.box{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+article{--accent:var(--rose)}article+article{--accent:var(--sea)}
+.caption,.read{padding:14px 20px}
+h2{font-size:20px;color:var(--accent)}
+.caption p{color:var(--dim);font-size:14px}
+.pad{position:relative;background:repeating-conic-gradient(#edeeef 0 25%,#f9fafa 0 50%) 0 0 / 36px 36px}
+.dark .pad{background:repeating-conic-gradient(#202937 0 25%,#2b3547 0 50%) 0 0 / 36px 36px}
+canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.pin{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #182839,inset 0 0 0 1px #182839}
+.read{gap:4px;font-size:14px}.read b{font-size:27px;color:var(--accent);margin-right:10px}
+.read>span{display:flex;align-items:center}.read small{font-variant-numeric:tabular-nums}
+.box{padding:18px 20px}.steps{justify-content:start;gap:8px}
+#guide{margin-top:10px;font-size:16px}
+.bar{gap:10px;margin-top:8px}.bar label{display:flex;align-items:center;gap:6px}
+.sliders{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.sliders label{display:flex;gap:12px;align-items:center;font-weight:600}
+input[type=range]{min-width:50px;flex:1;width:0}
+output{font-variant-numeric:tabular-nums;color:var(--sea);min-width:3em;text-align:right}
+footer{margin:16px 2px}a{color:var(--sea)}#error{color:var(--rose)}
+#repaint{margin-top:24px}
+#repaint img{width:100%;height:auto;aspect-ratio:900/216;max-width:820px;display:block;margin:12px auto}
+select{font:inherit;border-radius:6px;padding:5px;color:inherit;background:white}
+#counts,#colors{font-weight:650}
+#pixels,#damage{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#pixels img{width:100%;max-width:450px;height:auto;aspect-ratio:450/250}
+#pixels div,#damage div{flex:1 1 290px}
+#pixels p,#damage p{margin:8px 0}
+#damage img{width:100%;max-width:400px;height:auto;aspect-ratio:4/3}
+#damage .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+:is(#record,#complexity,#fragment){margin-top:16px}
+:is(#record,#complexity,#fragment) .row{justify-content:start;margin:12px 0}
+:is(#record,#complexity,#fragment) table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+:is(#record,#complexity,#fragment) th,:is(#record,#complexity,#fragment) td{padding:8px 4px;border-bottom:1px solid var(--line)}
+:is(#record,#complexity,#fragment) tr>:first-child{text-align:left;white-space:nowrap}
+#recordBody,#stripeBody,#waveBody{background:#e1f6ee;color:#065948}
+#record[data-sync=true] #recordBody,#complexity[data-sync=true] #stripeBody,#fragment[data-sync=true] #waveBody{background:#fbe0df;color:#892634}
+#recordResult,#stripeResult,#waveResult{margin:12px 0 4px;font-weight:600}
+.stripeDemo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#f7f6f2;border-radius:12px;padding:10px 16px;margin:12px 0}
+.stripeDemo div{flex:1 1 250px}
+.stripeDemo svg{display:block;width:100%;height:auto}
+.stripeDemo>svg{width:130px}
+.stripeDemo div svg{margin:6px 0}
+.waveDemo{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:#f7f6f2;border-radius:12px;padding:14px 18px;margin:10px 0}
+.waveDemo>div{flex:1 1 250px}
+#still,#detail{display:block;position:relative;overflow:hidden}
+#still{width:160px;aspect-ratio:160/96}
+#detail{aspect-ratio:128/8;margin:8px 0}
+.waveDemo img{position:absolute;width:100%;transform:translateY(var(--shift));image-rendering:pixelated}
+#detail img{width:125%;left:-12.5%;top:-350%}
+#swatch{display:inline-block;width:1em;height:1em;vertical-align:-.12em;border-radius:50%;margin:0 4px;border:1px solid #0002}
+#texture{margin-top:16px}
+#texture .row{justify-content:start;margin:12px 0}
+#texture .crop{overflow:hidden;width:100%;aspect-ratio:16/1;margin:4px 0 12px}
+.crop img{display:block;width:100%;image-rendering:pixelated}
+#bakedStrip{transform:translateY(-33.333333%)}
+#texture[data-small=true] #bakedStrip{transform:translateY(-66.666667%)}
+#match{font-weight:650;color:var(--sea)}
+#texture[data-small=true] #match{color:var(--rose)}
+#texture .math{margin:16px 0 8px;background:#f7f6f2;border-radius:12px;padding:14px 16px}
+#costResult{font-weight:650;font-variant-numeric:tabular-nums}
+#changes{margin-top:16px}
+#changes .row{justify-content:start;margin:12px 0}
+#comparisons{background:#f7f6f2;border-radius:12px;padding:0 16px;margin:12px 0}
+.editRow{display:grid;align-items:center;grid-template-columns:8em 120px minmax(0,1fr) 9em;gap:18px;padding:6px 0}
+.editRow+.editRow{border-top:1px solid #e1dfda}
+.editRow small,.editRow strong{display:block;font-variant-numeric:tabular-nums}
+.editRow strong{color:var(--sea)}
+.editRow[data-miss=true] strong{color:var(--rose)}
+.editFrame,.editCrop{overflow:hidden;position:relative;aspect-ratio:160/96}
+.editCrop{aspect-ratio:16/1}
+.editRow img{position:absolute;width:500%;transform:translate(var(--fx),var(--fy));image-rendering:pixelated}
+.editCrop img{width:625%;left:-12.5%;top:-350%}
+#editResult{font-weight:600;margin-bottom:6px}
+#drag{margin-top:16px}
+#drag .row{justify-content:start;margin:12px 0}
+#dragCards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.dragCard{background:#f7f6f2;padding:14px;border-radius:12px;text-align:center;font-variant-numeric:tabular-nums}
+.dragCard b,.dragCard small,.dragCard strong{display:block}
+.dragCard strong{color:var(--sea)}
+.dragCard[data-status=old] strong{color:var(--rose)}
+.dragCard[data-status=wait] strong{color:#885410}
+.dragShot{display:block;position:relative;overflow:hidden;aspect-ratio:160/96;max-width:200px;margin:6px auto}
+.dragShot img{position:absolute;left:0;top:0;width:700%;transform:translate(var(--fx),var(--fy))}
+#dragResult{margin-bottom:8px;font-weight:600}
+@media(max-width:710px){
+ #drag .row{gap:8px}
+ #dragCards{grid-template-columns:1fr;gap:6px}
+ .dragCard{display:grid;grid-template-columns:100px 1fr;align-items:center;text-align:left;gap:0 12px;padding:9px}
+ .dragShot{grid-row:1/5;width:100%}
+ .dragCard small{font-size:13px}#drag a{white-space:nowrap}
+ #changes .row{gap:8px}
+ #comparisons{padding:0 9px}
+ .editRow{grid-template-columns:1fr 78px 1.1fr;gap:6px;font-size:13px;padding:8px 0}
+ .editRow small{font-size:12px}
+ .editCrop{grid-column:1/-1;grid-row:2}
+ #changes a{white-space:nowrap}
+ #texture .row{gap:8px}#texture a{white-space:nowrap}
+ .waveDemo{justify-content:center;gap:6px;padding:10px 12px}
+ .stripeDemo{gap:4px;justify-content:center}
+ :is(#record,#complexity,#fragment) table{font-size:13px}:is(#record,#complexity,#fragment) a{white-space:nowrap}
+ main{padding:14px 10px}.grid{gap:10px;grid-template-columns:1fr}
+ .caption,.read{padding:8px 12px}.box{padding:12px}h2{font-size:17px}
+ .sliders{grid-template-columns:1fr;gap:10px}button{font-size:14px;padding:7px 9px}
+ .steps{gap:4px}.read b{font-size:21px}body{font-size:14px}
+}
+#preview{margin-top:16px}
+#preview .row{justify-content:start;margin:12px 0}
+#previewCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.previewCard{text-align:center;background:#f7f6f2;padding:14px;border-radius:12px;font-variant-numeric:tabular-nums}
+.previewCard :is(b,small,strong){display:block}
+.previewCard strong{color:var(--sea)}
+.previewCard[data-late=true] strong{color:var(--rose)}
+.previewShot,.previewCrop{display:block;position:relative;overflow:hidden;margin:8px auto;aspect-ratio:160/96;max-width:200px}
+.previewCrop{aspect-ratio:16/1;max-width:none}
+.previewShot img,.previewCrop img{position:absolute;left:0;top:0;width:700%;transform:translate(var(--fx),var(--fy));image-rendering:pixelated}
+.previewCrop img{width:875%;left:-12.5%;top:-350%}
+#previewResult{margin:12px 0 6px;font-weight:600}
+@media(max-width:820px){
+ #previewCards{grid-template-columns:1fr;gap:8px}
+ .previewCard{display:grid;grid-template-columns:100px 1fr;align-items:center;text-align:left;gap:0 10px;padding:10px}
+ .previewShot{grid-row:1/5;width:100%}
+ .previewCrop{grid-column:1/-1;margin:6px 0 0}
+ .previewCard small{font-size:13px}
+}
+</style>
+<main>
+<header>
+ <div><div class="kicker">SHADER　/　图层合成实验</div><h1>两块果冻怎样一起淡出？</h1></div>
+ <button id="reset">恢复初始对比</button>
+</header>
+<p class="note">点任一画面取样，方向键微调白圈。读数来自前景像素，尚未叠到棋盘上。</p>
+<p id="error" role="alert"></p>
+<section class="grid" aria-label="绘制对照" aria-live="polite">
+ <article>
+  <div class="caption"><h2>A　每块分别淡出</h2><p id="pathA"></p></div>
+  <div class="pad"><canvas id="direct" width="960" height="480" tabindex="0" aria-label="逐块绘制，方向键移动取样点"></canvas><i class="pin"></i></div>
+  <div class="read"><span><b id="a"></b><small id="bytesA"></small></span><small id="drawA"></small></div>
+ </article>
+ <article>
+  <div class="caption"><h2>B　整组一起淡出</h2><p id="pathB"></p></div>
+  <div class="pad"><canvas id="group" width="960" height="480" tabindex="0" aria-label="整组绘制，方向键移动取样点"></canvas><i class="pin"></i></div>
+  <div class="read"><span><b id="b"></b><small id="bytesB"></small></span><small id="drawB"></small></div>
+ </article>
+</section>
+<section class="box">
+ <div class="steps" role="group" aria-label="查看绘制步骤">
+  <button data-step="1">① 画第一块</button><button data-step="2">② 画第二块</button><button data-step="3" aria-pressed="true">③ 看结果</button>
+ </div>
+ <p id="guide"></p>
+ <div class="sliders">
+  <label>不透明度<input type="range" min="0" max="100" value="50" id="alpha"><output for="alpha" id="amount"></output></label>
+  <label>两块间距<input type="range" min="0" max="100" value="48" id="gap"><output for="gap" id="distance"></output></label>
+ </div>
+ <div class="bar">
+  <div class="steps">
+   <button id="apart">分开</button><button id="swap">交换前后</button><button id="center">取样回中心</button>
+  </div>
+  <label><input type="checkbox" id="flat">纯色对照</label><label><input type="checkbox" id="dark">深色背景</label>
+ </div>
+</section>
+<footer>间距从完全重合到分开。A 直接画到画布，B 先画进透明纹理，前两步展示这张中间画面。次数只统计果冻和整组的 draw 调用，预览复制与取样另计。<br>
+这是用 WebGL 2 绘制的简化果冻。<a href="渲染管线与图层合成.md">阅读讲义</a>　·　<a href="../deformation/果冻按压实验.html">回到原版四格</a></footer>
+<section id="repaint" class="box" aria-labelledby="question">
+ <h2 id="question">只移动白圈，果冻也要重画吗？</h2>
+ <p>看左上角的高光，它一直没动。猜猜只包主体和包住整组，哪种能让画高光的代码少跑几次？</p>
+ <img src="../assets/compositing/repaint.svg#frames" width="900" height="216" alt="移动前白圈在果冻左边，向右移动四步后，高光和轮廓都没变。">
+ <div class="steps">
+  <label>重绘边界 <select id="boundary">
+   <option value="none">不加</option><option value="body">只包主体</option><option value="group">包住整个 Stack</option>
+  </select></label>
+  <output id="counts" for="boundary"></output>
+ </div>
+ <p class="note">这里回放 Flutter 3.47.8 测试结果。统计移动四步的 paint 调用，首帧另计。上方 WebGL 控件不影响这组数据。<a href="../../../../tools/compositing_test.dart">查看测试</a></p>
+</section>
+<section class="box" id="pixels" aria-labelledby="old-edge">
+ <img id="edge" src="../assets/compositing/raster.svg#f3" width="450" height="250" alt="A 标记原白圈的左缘，B 标记下一帧白圈的右缘。">
+ <div>
+  <h2 id="old-edge">白圈移开，谁补上这点粉色？</h2>
+  <p>从 F3 切到 F4，盯着 A 点。选「只包主体」时，主体的 paint 次数没有增加，那里的颜色却变了。</p>
+  <div class="steps">
+   <label>帧号 <select id="frame"><option value="f3">F3</option><option value="f4">F4</option></select></label>
+   <output id="colors" for="frame"></output>
+  </div>
+  <p class="note">三组的像素读数相同。图按测试坐标绘制，黑圈是注解。这里回放 flutter_test 读数，未采集真机 GPU 命令。</p>
+ </div>
+</section>
+<section class="box" id="damage" aria-labelledby="history-title">
+ <img id="repair" src="../assets/compositing/damage.svg#recent" width="320" height="240" alt="F3 补上小框后与 F4 相同">
+ <div>
+  <h2 id="history-title">同一块 F4，贴到哪一帧上？</h2>
+  <p>虚线框里贴入 F4 的像素。把底图从 F3 换成 F2，看看框左边。再试试补上历史。</p>
+  <div class="controls">
+   <label>底图 <select id="previous"><option>F3</option><option>F2</option></select></label>
+   <label><input id="expand" type="checkbox" disabled>补上历史</label>
+  </div>
+  <p id="repairResult" role="status"></p>
+  <p class="note">三组 F3 → F4 都有 574 个像素变色。这里重放 Flutter 测试中的局部复制，橙色标出差异。实际 GPU 写入范围还需抓帧。<a href="渲染管线与图层合成.md#7-拆出白圈后f4-实际写入的范围缩小了吗">读第 7 节</a></p>
+ </div>
+</section>
+<section class="box" id="record" aria-labelledby="recordTitle">
+ <h2 id="recordTitle">画面没变，为什么多录了一份？</h2>
+ <div class="row">
+  <label>触点移动时 <select id="notify"><option value="ring">只通知白圈</option><option value="both">也通知主体</option></select></label>
+  <span>看「只包主体」一行。画笔收到通知，主体仍画在原处。</span>
+ </div>
+ <table aria-label="白圈移动四步的调用总数，首帧另计">
+  <thead><tr><th>边界</th><th>主体 paint</th><th>白圈 paint</th><th>新录 Picture</th><th>组装 Scene</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">不加</th><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+   <tr id="recordBody"><th scope="row">只包主体</th><td id="bodyPaint">0</td><td>4</td><td id="newPicture">4</td><td>4</td></tr>
+   <tr><th scope="row">包整组</th><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+  </tbody>
+ </table>
+ <p id="recordResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试回放 · F1 至 F4 合计，排除首帧。六种设置的同帧像素一致。次数不能换算成耗时。<a href="渲染管线与图层合成.md#8-仍然画整帧给主体包重绘边界省了什么">读第 8 节</a></p>
+</section>
+<section class="box" id="complexity" aria-labelledby="stripeTitle">
+ <h2 id="stripeTitle">同一条色带，画一笔还是画 1024 笔？</h2>
+ <div class="row">
+  <label>色带分成 <select id="tiles"><option>1</option><option>8</option><option>32</option><option>128</option><option>512</option><option>1024</option></select> 块</label>
+  <label>触点移动时 <select id="stripeNotify"><option value="ring">只通知白圈</option><option value="both">也通知主体</option></select></label>
+ </div>
+ <div class="stripeDemo">
+  <svg viewBox="0 0 160 96" role="img" aria-label="F4 画面示意。白圈在右，色带外观固定">
+   <rect x="8" y="8" width="144" height="80" rx="32" fill="#ed687e"/>
+   <ellipse cx="44" cy="22" rx="15" ry="4" fill="#ffd6d4"/><circle cx="67" cy="21" r="3" fill="#ffd6d4"/>
+   <rect x="16" y="28" width="128" height="8" fill="#ffad9e"/><circle cx="120" cy="52" r="10" fill="none" stroke="white" stroke-width="4"/>
+  </svg>
+  <div>色带放大 · <b id="dimensions"></b>
+   <svg viewBox="0 0 128 8" aria-hidden="true">
+    <pattern id="cells" patternUnits="userSpaceOnUse" width="128" height="8"><path d="M0 8V0H128" fill="none" stroke="#873747" stroke-width=".22"/></pattern>
+    <rect width="128" height="8" fill="#ffad9e"/><rect width="128" height="8" fill="url(#cells)"/>
+   </svg>
+   <p class="note">网格只标出画笔落在哪里。画完后看不到分隔线。</p>
+  </div>
+ </div>
+ <table aria-label="F1 至 F4 色带绘制次数和新增记录估算">
+  <thead><tr><th>边界</th><th>主体 paint</th><th>色带 drawRect</th><th>新 Picture 合计 (B)</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">不加</th><td>4</td><td></td><td></td></tr>
+   <tr id="stripeBody"><th scope="row">只包主体</th><td></td><td></td><td></td></tr>
+   <tr><th scope="row">包整组</th><td>4</td><td></td><td></td></tr>
+  </tbody>
+ </table>
+ <p id="stripeResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试回放 · F1 至 F4 合计，保留原来三笔，另计色带。字节数估算新记录的大小，不能据此推断耗时或显存。<a href="渲染管线与图层合成.md#9-主体画到多复杂重绘边界的收益才值得关注">读第 9 节</a></p>
+</section>
+<section class="box" id="fragment" aria-labelledby="waveTitle">
+ <h2 id="waveTitle">只画一笔，颜色多算几轮会怎样？</h2>
+ <div class="row">
+  <label>每个片元算 <select id="waveSteps"><option>1</option><option>4</option><option>16</option><option>64</option></select> 轮</label>
+  <label>触点移动时 <select id="waveNotify"><option value="ring">只通知白圈</option><option value="both">也通知主体</option></select></label>
+ </div>
+ <div class="waveDemo">
+  <span id="still"><img src="../assets/compositing/stripe-frames.png" alt="Flutter 测试 F4，右侧有白圈，花纹只在色带内变化"></span>
+  <div>色带放大 · 每次重画只调用一次 drawRect
+   <span id="detail"><img src="../assets/compositing/stripe-frames.png" alt=""></span>
+   <span>取样 (80, 32) <i id="swatch"></i><b id="waveSample"></b></span>
+  </div>
+ </div>
+ <table aria-label="白圈移动四步的调用和记录估算，首帧另计">
+  <thead><tr><th>边界</th><th>色带 drawRect</th><th>新 Picture</th><th>新记录合计 (B)</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">不加</th><td>4</td><td>4</td><td>2080</td></tr>
+   <tr id="waveBody"><th scope="row">只包主体</th><td></td><td></td><td></td></tr>
+   <tr><th scope="row">包整组</th><td>4</td><td>4</td><td>2080</td></tr>
+  </tbody>
+ </table>
+ <p id="waveResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试截图与读数回放 · F1 至 F4 合计。网页没有运行手机 GPU 计时。<a href="渲染管线与图层合成.md#10-色带只画一笔片元计算变复杂还能省什么">读第 10 节</a></p>
+</section>
+<section class="box" id="texture" aria-labelledby="textureTitle">
+ <h2 id="textureTitle">把色带先画成图，能直接拿来用吗？</h2>
+ <div class="row">
+  <label>预生成尺寸 <select id="bakeSize"><option value="3">384 × 24（3 倍）</option><option value="1">128 × 8（1 倍）</option></select></label>
+  <span id="match" role="status"></span>
+ </div>
+ 直接着色 · 64 轮
+ <div class="crop"><img src="../assets/compositing/texture-strips.png" alt="直接着色的色带"></div>
+ 预生成后画图 · 最近邻采样
+ <div class="crop"><img id="bakedStrip" src="../assets/compositing/texture-strips.png" alt="按选定分辨率预生成的色带"></div>
+ <p class="note">Flutter 3.47.8 测试 · F4 固定为 3 倍输出，只包主体，只通知白圈。这里放大色带，差异按原始整帧像素计算。</p>
+ <div class="math">
+  <b>画面相同后，试算要用几次才能省下工作</b>
+  <p class="note">假设生成花 10 份，每次画图花 1 份。数字仅用于算术练习，与上图的轮数和实测耗时无关。</p>
+  <div class="row">
+   <label>直接着色每次花 <select id="shadeCost"><option>3</option><option>2</option><option>1</option></select> 份</label>
+   <label>实际要画 <select id="uses"><option>1</option><option selected>5</option><option>6</option><option>10</option><option>11</option><option>20</option></select> 次</label>
+  </div>
+  <p id="costResult" role="status"></p>
+ </div>
+ <p class="note">次数包括第一次显示。色带被裁掉、两边都跳过的帧不计入。<a href="渲染管线与图层合成.md#11-静止色带先画成纹理复用多久才值得">读第 11 节</a></p>
+</section>
+<section class="box" id="changes" aria-labelledby="editTitle">
+ <h2 id="editTitle">旧色带什么时候还能用？</h2>
+ <div class="row">
+  <label>只改 <select id="editWhat"><option value="color">颜色</option><option value="scale">缩放</option></select></label>
+  <label>帧号 <select id="editFrame"><option>F0</option><option selected>F1</option><option>F2</option><option>F3</option><option>F4</option></select></label>
+  <label>片元计算 <select id="editSteps"><option>1</option><option>4</option><option>16</option><option selected>64</option></select> 轮</label>
+ </div>
+ <p class="note">F0、F1 用原设置，F2 改变，F3 保持，F4 恢复。以直接着色为准，比较整帧像素。</p>
+ <div id="comparisons"></div>
+ <div class="row">
+  <label>重绘边界 <select id="editBoundary"><option value="none">不加</option><option value="body" selected>只包主体</option><option value="group">包整组</option></select></label>
+  <label>触点移动时 <select id="editSync"><option value="ring">只通知白圈</option><option value="both">也通知主体</option></select></label>
+ </div>
+ <p id="editResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试截图回放。生成次数与主体 paint 从 F0 累计。色带参数改变时会另外通知主体。<a href="渲染管线与图层合成.md#12-色带换颜色或改大小什么时候必须重新生成纹理">读第 12 节</a></p>
+</section>
+<section class="box" id="drag" aria-labelledby="dragTitle">
+ <h2 id="dragTitle">白圈停了，旧色带怎么又回来了？</h2>
+ <div class="row">
+  <label>观察点 <select id="dragFrame"><option>F0</option><option>F1</option><option>F2</option><option>F3</option><option selected>F4</option><option>H1</option><option>H2</option></select></label>
+  <label>交付顺序 <select id="delivery"><option value="late">乱序 3 → 1 → 2</option><option value="fifo">顺序 1 → 2 → 3</option></select></label>
+  <label>只改 <select id="dragWhat"><option value="color">颜色</option><option value="scale">缩放</option></select></label>
+  <label>片元计算 <select id="dragSteps"><option>1</option><option>4</option><option>16</option><option selected>64</option></select> 轮</label>
+ </div>
+ <p class="note">F1、F2、F3 各发一个请求。F4、H1、H2 放行结果，白圈停在右侧。合并组一次只做一张，按自己的进度交付。</p>
+ <div id="dragCards"></div>
+ <p id="dragResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试回放 · 只包主体，触点只通知白圈。开工数不含初始图，释放数含被换掉的初始图。差异按整帧与当前目标比较。<a href="渲染管线与图层合成.md#13-连续拖动时怎样防止晚到的旧纹理盖回新画面">读第 13 节</a></p>
+</section>
+<section class="box" id="preview" aria-labelledby="previewTitle">
+ <h2 id="previewTitle">手指松开，哪条花纹会跳一下？</h2>
+ <div class="row">
+  <label>观察点 <select id="previewFrame"><option>F0</option><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>H1</option><option>H2</option></select></label>
+  <label>交付 <select id="previewOrder"><option value="fifo">按序</option><option value="late">扣住第 3 张</option></select></label>
+  <label>只改 <select id="previewWhat"><option value="color">颜色</option><option value="scale">缩放</option></select></label>
+  <label>高清档 <select id="previewSteps"><option>1</option><option>4</option><option>16</option><option selected>64</option></select> 轮</label>
+ </div>
+ <p class="note">只把 F3 切到 H1，看下方放大的色带。三组都用最近邻采样，白圈走同一条路。</p>
+ <div id="previewCards"></div>
+ <p id="previewResult" role="status"></p>
+ <p class="note">Flutter 3.47.8 测试回放 · 差异像素与 RGB 平均绝对误差都对照当前目标高清图。误差按固定 128 × 8 区域计算，通道值为 0 到 255。释放数含初始图，开工数不含。<a href="渲染管线与图层合成.md#14-拖动时先看预览停手后怎样恢复高清画面">读第 14 节</a></p>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function showPaintCounts(){
+  const counts={none:[4,4],body:[0,4],group:[4,4]};
+  const [body,ring]=counts[$('boundary').value];
+  $('counts').value='主体 '+body+' 次　白圈 '+ring+' 次';
+}
+$('boundary').onchange=showPaintCounts;
+showPaintCounts();
+function showFrame(){
+  const frame=$('frame').value;
+  $('edge').src='../assets/compositing/raster.svg#'+frame;
+  $('colors').value=frame==='f3'?'A 白色　B 粉色':'A 粉色　B 白色';
+}
+$('frame').onchange=showFrame;
+showFrame();
+function showRepair(){
+  const old=$('previous').value==='F2';
+  $('expand').disabled=!old;
+  if(!old)$('expand').checked=false;
+  const expanded=$('expand').checked;
+  const view=!old?'recent':expanded?'repaired':'older';
+  const result=old&&!expanded?'漏掉 262 个像素，旧白圈还留了一截。':'与 F4 完全相同。';
+  $('repair').src='../assets/compositing/damage.svg#'+view;
+  $('repair').alt=$('previous').value+' 补 '+(expanded?64:44)+' × 24，'+result;
+  $('repairResult').textContent=result;
+}
+$('previous').onchange=$('expand').onchange=showRepair;
+showRepair();
+function showRecording(){
+  const sync=$('notify').value==='both';
+  $('record').dataset.sync=sync;
+  $('bodyPaint').textContent=sync?4:0;
+  $('newPicture').textContent=sync?8:4;
+  $('recordResult').textContent=sync
+    ?'主体和白圈各录一份，每步共两份。四步都没有沿用主体记录。'
+    :'每步只录白圈，主体接回旧层。与不加边界相比，少录了主体的画法，记录份数相同。';
+}
+$('notify').onchange=showRecording;
+showRecording();
+// 与 figures.md 中的 flutter_test 读数对应。列数、合录四步、分录四步、沿用一份。
+const stripeData={
+  1:[1,1792,2496,384], 8:[8,2464,3168,552], 32:[16,4768,5472,1128],
+  128:[32,13984,14688,3432], 512:[64,50848,51552,12648], 1024:[128,100000,100704,24936]
+};
+function showStripe(){
+  const n=Number($('tiles').value),sync=$('stripeNotify').value==='both';
+  const [columns,combined,split,kept]=stripeData[n],rows=n/columns;
+  $('cells').setAttribute('width',128/columns);
+  $('cells').setAttribute('height',8/rows);
+  $('dimensions').textContent=columns+' 列 × '+rows+' 行';
+  $('complexity').dataset.sync=sync;
+  for(const row of document.querySelectorAll('#complexity tbody tr')){
+    const body=row.id==='stripeBody';
+    const count=body&&!sync?0:4;
+    row.cells[1].textContent=count;
+    row.cells[2].textContent=count*n;
+    row.cells[3].textContent=body?(sync?split:960):combined;
+  }
+  $('stripeResult').textContent=sync
+    ?'只包主体也要重画色带，每步新录两份，四步共 8 份。'
+    :'只包主体时，四步只新录 4 份白圈。另有一份沿用的主体记录约 '+kept+' B，未计入表中。';
+}
+$('tiles').onchange=$('stripeNotify').onchange=showStripe;
+showStripe();
+// 每档取同帧像素一致的六组之一。图集自上而下为 1、4、16、64 轮。
+function showWave(){
+  const index=$('waveSteps').selectedIndex, sync=$('waveNotify').value==='both';
+  const [g,b]=[[216,187],[196,174],[168,155],[125,125]][index];
+  $('fragment').style.setProperty('--shift',(-25*index)+'%');
+  $('fragment').dataset.sync=sync;
+  $('swatch').style.background='rgb(255,'+g+','+b+')';
+  $('waveSample').textContent='[255, '+g+', '+b+', 255]';
+  const cells=$('waveBody').cells;
+  cells[1].textContent=sync?4:0;
+  cells[2].textContent=sync?8:4;
+  cells[3].textContent=sync?2752:960;
+  $('waveResult').textContent=sync
+    ?'也通知主体，四步都要重录那一笔。试着只改轮数，表格会变吗？'
+    :'只包主体，四步都沿用旧记录。画面里的颜色仍可能由 GPU 重新计算。';
+}
+$('waveSteps').onchange=$('waveNotify').onchange=showWave;
+showWave();
+function showTexture(){
+  const small=$('bakeSize').value==='1';
+  $('texture').dataset.small=small;
+  $('match').textContent=small?'整帧有 7701 个像素不同，不能等画质比较。':'整帧相同，0 个像素不同。';
+}
+function showCost(){
+  const d=Number($('shadeCost').value),n=Number($('uses').value);
+  const direct=n*d,cached=10+n;
+  const verdict=direct===cached?'两边持平':direct>cached?'预生成少花 '+(direct-cached)+' 份':'预生成多花 '+(cached-direct)+' 份';
+  const threshold=d<=1?'再多用也省不回来。':'从第 '+(Math.floor(10/(d-1))+1)+' 次开始节省。';
+  $('costResult').textContent='直接着色 '+direct+' 份，先画成图 '+cached+' 份。'+verdict+'。'+threshold;
+}
+$('bakeSize').onchange=showTexture;
+$('shadeCost').onchange=$('uses').onchange=showCost;
+showTexture();
+showCost();
+// 图集每行五帧，每档先放四条改色路径，再放三条缩放路径。
+const editRows=['直接着色','照用旧图','变化时重做','旧图换通道'].map(name=>{
+  const row=document.createElement('div');
+  row.className='editRow';
+  row.innerHTML='<b>'+name+'</b><div class="editFrame"><img alt="" src="../assets/compositing/stripe-changes.png"></div>'+
+    '<div class="editCrop"><img alt="" src="../assets/compositing/stripe-changes.png"></div><div><strong></strong><small></small></div>';
+  $('comparisons').append(row);
+  return row;
+});
+function showChange(){
+  const scale=$('editWhat').value==='scale', f=$('editFrame').selectedIndex;
+  const level=$('editSteps').selectedIndex, alt=f===2||f===3;
+  const isolated=$('editBoundary').value==='body'&&$('editSync').value==='ring';
+  const paints=isolated?1+Math.floor(f/2):1+f;
+  const diff=alt?(scale?[976,977,980,982][level]:1024):0;
+  editRows.forEach((row,i)=>{
+    row.hidden=i===3&&scale;
+    const n=level*7+(scale?4:0)+i;
+    row.style.setProperty('--fx',-20*f+'%');
+    row.style.setProperty('--fy',-100*n/28+'%');
+    row.dataset.miss=i===1&&diff!==0;
+    row.querySelector('strong').textContent=i===0?'基准':(i===1?diff:0)+' 个像素不同';
+    row.querySelector('small').textContent='生成 '+[0,1,1+Math.floor(f/2),1][i]+' 次图像';
+  });
+  const result=alt?(scale?'旧图已铺满目标，放大后细节有差异。':'旧图仍是桃色，交换红蓝通道就能对齐。')
+    :f===4?'恢复后，F0 的旧图又和目标相同。':'三条主路径画面一致，切到 F2 再看。';
+  $('editResult').textContent='从 F0 起，主体累计 paint '+paints+' 次。'+result;
+}
+for(const key of ['editWhat','editFrame','editSteps','editBoundary','editSync'])$(key).onchange=showChange;
+showChange();
+// 测试图集按片元档、改变项、交付顺序、策略排列，每行七个观察点。
+const dragCards=['直接替换','丢弃过时结果','合并请求'].map(name=>{
+  const card=document.createElement('div');
+  card.className='dragCard';
+  card.innerHTML='<span class="dragShot"><img alt="" src="../assets/compositing/drag-frames.png"></span>'+
+    '<b>'+name+'</b><strong></strong><small class="dragDiff"></small><small class="dragCounts"></small>';
+  $('dragCards').append(card);
+  return card;
+});
+function showDrag(){
+  const f=$('dragFrame').selectedIndex, wanted=Math.min(f,3);
+  const scale=$('dragWhat').value==='scale',late=$('delivery').value==='late',level=$('dragSteps').selectedIndex;
+  const sequence=late?[3,1,2]:[1,2,3];
+  const target=scale?['小图','大图']:['桃色','蓝色'];
+  const message=['初始图编号为 0。','发出第 1 个请求，先保留初始图。','画面碰巧匹配，显示的仍是初始图。','最新请求是 3，结果还没交给画笔。',
+    late?'第 3 张先到。合并组还在等第 1 张。':'第 1 张和目标看起来一样，编号已经过时。',
+    late?'第 1 张覆盖了第 3 张。颜色或大小相同，像素差看不出这次回退。':'第 2 张仍然过时。合并组没有生成它。',
+    late?'第 2 张最后到，直接替换退回旧画面。合并组此时才用上第 3 张。':'第 3 张最后到，三组最终一致。回看 H1 检查中途是否正确。'];
+  dragCards.forEach((card,i)=>{
+    const row=(((level*2+Number(scale))*2+Number(!late))*3+i);
+    const id=f<4?0:i===0?sequence[f-4]:i===1&&late?3:f===6?3:0;
+    const diff=id%2===wanted%2?0:scale?[1022,1021,1024,1016][level]:1024;
+    const start=i!==2?wanted:f===0?0:f<(late?5:4)?1:2;
+    const freed=i!==2?Math.max(0,f-3):f===6?2:f>=(late?5:4)?1:0;
+    card.style.setProperty('--fx',-100*f/7+'%');
+    card.style.setProperty('--fy',-100*row/48+'%');
+    card.dataset.status=id===wanted?'ok':id===0?'wait':'old';
+    card.querySelector('strong').textContent='显示 #'+id+' · '+target[id%2];
+    card.querySelector('.dragDiff').textContent=diff+' 个像素不同';
+    card.querySelector('.dragCounts').textContent='开工 '+start+' 张 · 释放 '+freed+' 张';
+  });
+  $('dragResult').textContent='目标 #'+wanted+' · '+target[wanted%2]+'。'+message[f];
+}
+for(const key of ['dragWhat','dragFrame','dragSteps','delivery'])$(key).onchange=showDrag;
+showDrag();
+// EXPORT_PREVIEW 日志。每档依次为改色、缩放，各三种策略。
+// 每行分别取 B、A、目标为 B 但仍显示 A 的 [目标差异像素数, 同内容差异像素数, 目标 RGB 平均绝对误差]。
+const previewMetrics=[
+  [[0,0,0.0],[0,0,0.0],[1024,0,65.01]],
+  [[976,976,2.68],[976,976,2.68],[1024,976,66.61]],
+  [[0,0,0.0],[0,0,0.0],[1024,0,65.01]],
+  [[0,0,0.0],[0,0,0.0],[1022,0,35.23]],
+  [[976,976,2.68],[250,250,1.34],[1020,250,35.22]],
+  [[0,0,0.0],[0,0,0.0],[1022,0,35.23]],
+  [[0,0,0.0],[0,0,0.0],[1024,0,68.78]],
+  [[977,977,2.67],[977,977,2.67],[1024,977,70.37]],
+  [[1018,1018,16.14],[1018,1018,16.14],[1024,1018,76.48]],
+  [[0,0,0.0],[0,0,0.0],[1021,0,31.13]],
+  [[977,977,2.67],[250,250,1.33],[1021,250,31.13]],
+  [[1018,1018,16.14],[254,254,4.04],[1023,254,32.06]],
+  [[0,0,0.0],[0,0,0.0],[1024,0,67.95]],
+  [[980,980,2.64],[980,980,2.64],[1024,980,69.52]],
+  [[1023,1023,26.34],[1023,1023,26.34],[1024,1023,84.01]],
+  [[0,0,0.0],[0,0,0.0],[1024,0,31.55]],
+  [[980,980,2.64],[248,248,1.29],[1022,248,31.59]],
+  [[1023,1023,26.34],[255,255,6.58],[1020,255,32.25]],
+  [[0,0,0.0],[0,0,0.0],[1024,0,67.52]],
+  [[982,982,2.69],[982,982,2.69],[1024,982,69.12]],
+  [[1021,1021,16.95],[1021,1021,16.95],[1024,1021,77.81]],
+  [[0,0,0.0],[0,0,0.0],[1016,0,32.67]],
+  [[982,982,2.69],[248,248,1.33],[1017,248,32.63]],
+  [[1021,1021,16.95],[255,255,4.24],[1022,255,32.69]]
+];
+const previewCards=['始终高清','宽高各减半','减少计算轮数'].map(name=>{
+  const card=document.createElement('div');
+  card.className='previewCard';
+  const img='<img src="../assets/compositing/preview-frames.png" alt="">';
+  card.innerHTML='<span class="previewShot">'+img+'</span><b>'+name+'</b><strong></strong>'+
+    '<small class="previewDiff"></small><small class="previewCounts"></small><span class="previewCrop">'+img+'</span>';
+  $('previewCards').append(card);
+  return card;
+});
+function showPreview(){
+  const f=$('previewFrame').selectedIndex,level=$('previewSteps').selectedIndex;
+  const scale=$('previewWhat').value==='scale',late=$('previewOrder').value==='late';
+  const waiting=late&&(f===3||f===4),group=level*2+Number(scale),n=+$('previewSteps').value;
+  previewCards.forEach((card,i)=>{
+    const reduced=i===1||i===2&&n>1;
+    const id=f>=5&&reduced?4:waiting?2:Math.min(f,3);
+    const low=reduced&&id>0&&id<4;
+    const width=(scale&&(id===0||id===2)?64:128)/(low&&i===1?2:1);
+    const steps=low&&i===2?n/4:n;
+    const [diff,own,mae]=f===0||f>=5?[0,0,0]:previewMetrics[group*3+i][waiting?2:f===2?1:0];
+    const started=f>=4&&reduced?4:Math.min(f,3);
+    const freed=waiting?2:f===5&&late?3:Math.min(id,started);
+    card.style.setProperty('--fx',-100*f/7+'%');
+    card.style.setProperty('--fy',-100*((group*2+Number(late))*3+i)/48+'%');
+    card.dataset.late=waiting;
+    card.querySelector('strong').textContent='#'+id+' · '+width+'×'+width/16+' · '+steps+' 轮';
+    card.querySelector('.previewDiff').textContent='差 '+diff+' 像素 · 误差 '+mae.toFixed(2);
+    card.querySelector('.previewCounts').textContent='开工 '+started+' 张 · 释放 '+freed+' 张';
+    card.dataset.own=own;
+  });
+  const msg=['起点是高清原图。','第一张到达。','回到起点的参数，预览仍可能有损失。',
+    '拖动到最后一个目标。','停手。只有降过画质的组才发出高清请求 #4。',
+    '放行最新高清图。三组都和目标一致。',
+    late?'降过画质的组已释放迟到的预览 #3，保留高清图 #4。未降质的组仍使用高清图 #3。':'没有新请求，画面不变。'];
+  $('previewResult').textContent=(waiting?(f===4?'已停手。':'')+'目标是'+(scale?'大图':'蓝色')+'，仍显示'+(scale?'小图':'桃色')+'。若对照旧内容的高清图，三组各差 '+previewCards.map(c=>c.dataset.own).join('、')+' 个像素。':msg[f])+
+    (n===1?' 1 轮已到下限，减轮组与始终高清相同。':'');
+}
+for(const key of ['previewFrame','previewSteps','previewOrder','previewWhat'])$(key).onchange=showPreview;
+showPreview();
+const vert=`#version 300 es
+out vec2 uv;
+void main(){
+  uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const frag=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 pixel;
+uniform float offset,opacity;
+uniform bool mint,solid,flatten;
+uniform sampler2D layer;
+float blob(vec2 p, vec2 center, vec2 size){
+  float d=length((p-center)/size);
+  return 1.-smoothstep(.74,1.,d);
+}
+void main(){
+  if(flatten){
+    // 纹理已预乘。整组淡出时 RGB 和 alpha 同时缩小。
+    pixel=texture(layer,uv)*opacity;
+    return;
+  }
+  vec2 p=(uv-.5)*vec2(2.,1.);
+  p.x-=offset;
+  p/=vec2(.425,.36);
+  p.x*=1.+.11*p.y;
+  vec2 q=abs(p);
+  float d=pow(pow(q.x,2.7)+pow(q.y,2.7),1./2.7);
+  float aa=fwidth(d)*.55;
+  float a=opacity*(1.-smoothstep(1.-aa,1.+aa,d));
+  vec3 base=(mint?vec3(9,181,150):vec3(255,96,73))/255.;
+  vec3 rgb=base;
+  if(!solid){
+    float top=length((p-vec2(0,.43))*vec2(1.06,1.91));
+    rgb*=.89+.14*p.y+.17*cos(2.9*p.x);
+    rgb=mix(rgb,base*1.09+.09, .72*(1.-smoothstep(.86,.91,top)));
+    rgb+=vec3(.28,.22,.12)*exp(-150.*pow(abs(d-.89),2.));
+    rgb+=vec3(.55)*blob(p,vec2(-.48,.66),vec2(.25,.085));
+    rgb+=vec3(.46)*blob(p,vec2(-.18,.68),vec2(.06,.05));
+    rgb+=vec3(.30)*blob(p,vec2(.77,-.1),vec2(.055,.30));
+    for(int i=0;i<6;i++){
+      float t=float(i)*2.399;
+      vec2 c=vec2(sin(t)*.61,cos(t)*.31-.28);
+      float r=.044+.015*sin(t);
+      rgb+=.22*blob(p,c,vec2(r))+.27*blob(p,c+vec2(-.01,.01),vec2(.015));
+    }
+  }
+  pixel=vec4(clamp(rgb,0.,1.)*a,a);
+}`;
+function renderer(canvas,group){
+  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});
+  if(!gl) throw Error('请使用支持 WebGL 2 的浏览器并开启图形加速。');
+  const {width:w,height:h}=canvas;
+  const program=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+  }
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const location=name=>gl.getUniformLocation(program,name);
+  const u=Object.fromEntries(['offset','opacity','mint','solid','flatten'].map(k=>[k,location(k)]));
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  let target=null,texture=null;
+  if(group){
+    texture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    target=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法创建中间画面。');
+  }
+  return function paint({step,alpha,gap,swap,flat,x,y}){
+    let draws=0;
+    function draw(amount){
+      gl.uniform1f(u.opacity,amount);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      draws++;
+    }
+    gl.bindTexture(gl.TEXTURE_2D,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1i(u.flatten,false);
+    gl.uniform1i(u.solid,flat);
+    for(const mint of (swap?[true,false]:[false,true]).slice(0,step)){
+      gl.uniform1i(u.mint,mint);
+      gl.uniform1f(u.offset,(mint?1:-1)*gap*.5);
+      draw(group?1:alpha);
+    }
+    if(group && step===3){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.uniform1i(u.flatten,true);
+      draw(alpha);
+    }else if(group){
+      // 预览子画面，复制到默认帧缓冲，不应用组透明度。
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    }
+    const rgba=new Uint8Array(4);
+    gl.readPixels(x,h-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+    return {rgba,draws};
+  };
+}
+const state={step:3,swap:false,x:480,y:240};
+let direct,group;
+function update(){
+  if(!direct || !group)return;
+  const {x,y,step,swap}=state;
+  const percent=$('alpha').value+'%';
+  $('amount').value=percent;
+  $('distance').value=$('gap').value+'%';
+  document.body.classList.toggle('dark',$('dark').checked);
+  for(const pin of document.querySelectorAll('.pin')){
+    pin.style.left=(x+.5)/9.6+'%';
+    pin.style.top=(y+.5)/4.8+'%';
+  }
+  for(const el of document.querySelectorAll('[data-step]'))el.setAttribute('aria-pressed',+el.dataset.step===step);
+  const names=swap?['薄荷','桃子']:['桃子','薄荷'];
+  const order=names.slice(0,step).join(' → ');
+  $('pathA').textContent=order+'　·　每块 '+percent;
+  $('pathB').textContent=order+(step===3?'　·　整组 '+percent:'　·　组内 100%');
+  const config={...state,alpha:+$('alpha').value/100,gap:+$('gap').value/100,flat:$('flat').checked};
+  const results=[direct(config),group(config)];
+  results.forEach(({rgba,draws},i)=>{
+    const key=i?'B':'A';
+    $(key.toLowerCase()).textContent=Math.round(rgba[3]/255*100)+'%';
+    $('bytes'+key).textContent='α '+rgba[3]+' / 255';
+    $('draw'+key).textContent=draws+' 次绘制'+(i&&step<3?' · 中间画面':'');
+  });
+  const delta=results[0].rgba[3]-results[1].rgba[3];
+  $('guide').textContent=step===1?'先画'+names[0]+'。A 直接使用 '+percent+' 不透明度，B 先用原色画进透明纹理。':
+    step===2?'再画'+names[1]+'。A 每块各用 '+percent+' 不透明度，B 仍用原色。点「看结果」才会调整整组的不透明度。':
+    Math.abs(delta)>1?'白圈里，A 叠了两次半透明颜色，B 只把合好的画面淡化一次。点「分开」看差异怎样消失。':
+    '白圈里，两种画法的不透明度相同或接近。让两块相交，设为 50%，再点「取样回中心」。';
+}
+function showError(message){
+  direct=group=null;
+  $('error').textContent=message;
+  document.querySelector('.grid').hidden=true;
+  for(const el of document.querySelectorAll('button,input:not(#expand)'))el.disabled=true;
+  $('guide').textContent='可以先打开下方讲义查看分步截图。';
+}
+function init(){
+  try{
+    direct=renderer($('direct'),false);
+    group=renderer($('group'),true);
+    $('error').textContent='';
+    update();
+  }catch(e){showError(e.message);}
+}
+for(const el of document.querySelectorAll('input:not(#expand)'))el.oninput=update;
+for(const el of document.querySelectorAll('[data-step]'))el.onclick=()=>{state.step=+el.dataset.step;update()};
+$('swap').onclick=()=>{state.swap=!state.swap;update()};
+$('apart').onclick=()=>{$('gap').value=100;update()};
+$('center').onclick=()=>{state.x=480;state.y=240;update()};
+$('reset').onclick=()=>{
+  $('alpha').value=50;$('gap').value=48;
+  $('flat').checked=$('dark').checked=false;
+  state.step=3;state.swap=false;$('center').click();
+};
+for(const el of document.querySelectorAll('canvas')){
+  const clamp=(n,max)=>Math.max(0,Math.min(max-1,Math.floor(n)));
+  el.onclick=e=>{
+    state.x=clamp(e.offsetX*el.width/el.clientWidth,el.width);
+    state.y=clamp(e.offsetY*el.height/el.clientHeight,el.height);
+    update();
+  };
+  el.onkeydown=e=>{
+    const move={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!move)return;
+    e.preventDefault();
+    state.x=clamp(state.x+move[0]*6,el.width);
+    state.y=clamp(state.y+move[1]*6,el.height);
+    update();
+  };
+  el.addEventListener('webglcontextlost',e=>{e.preventDefault();showError('图形上下文中断，请刷新页面。')});
+}
+init();
+</script>
+</html>

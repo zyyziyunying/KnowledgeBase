@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.weather.snowfield",
+  "topic_document": "../../../../knowledge/game/weather/accumulation/雪地本身的造型.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "仅对照原始工具控制项、游戏工作流和粉雪扩散原理。本地高度公式、尺度和画面判断由独立实验验证。",
+  "claims": [
+    {
+      "id": "shape",
+      "section": "1 从哪些方法取舍",
+      "statement": "地形遮罩、基础雪深、空间起伏和沉降的独立控制入口。",
+      "source_ids": [
+        "mask",
+        "plough",
+        "gaea"
+      ]
+    },
+    {
+      "id": "redistribute",
+      "section": "2 如何控制变量",
+      "statement": "四邻域粉雪交换的坡度阈值与外流限制依据。",
+      "source_ids": [
+        "diffusion"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原作者，仅引用链接和元数据",
+      "id": "gaea",
+      "title": "Snowfield",
+      "publisher": "QuadSpinner",
+      "source_class": "official_document",
+      "url": "https://docs.gaea.app/reference/nodes/simulate/snowfield.html",
+      "last_updated": "2026-09-25",
+      "applies_to": "Gaea Snowfield 在线节点文档，日期取 HTTP Last-Modified。"
+    },
+    {
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原作者，仅引用链接和元数据",
+      "id": "mask",
+      "title": "Heightfields and terrains / Masking",
+      "publisher": "SideFX",
+      "source_class": "official_document",
+      "url": "https://www.sidefx.com/docs/houdini/heightfields/masking.html",
+      "last_updated": "2026-12-19",
+      "applies_to": "Houdini 22.0 高度场遮罩，日期取 HTTP Last-Modified。"
+    },
+    {
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原作者，仅引用链接和元数据",
+      "id": "diffusion",
+      "title": "Interactive Generation of Time-evolving, Snow-Covered Landscapes with Avalanches",
+      "publisher": "Computer Graphics Forum / Eurographics",
+      "author": "G. Cordonnier, P. Ecormier, E. Galin, J. Gain, B. Benes, M.-P. Cani",
+      "source_class": "authoritative_blog",
+      "url": "https://pubs.cs.uct.ac.za/id/eprint/1288/",
+      "published_at": "2018-05-22",
+      "applies_to": "Computer Graphics Forum 37(2)，DOI 10.1111/cgf.13379，§5.3。",
+      "credibility_note": "作者论文的粉雪扩散方程提供邻域交换依据。联网检查高校存档入口，正文第 5.3 节另由文档链接复看。山地尺度及参数没有直接移植。"
+    },
+    {
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原作者，仅引用链接和元数据",
+      "id": "plough",
+      "title": "Pick how deep the snow is",
+      "publisher": "Plough devlog",
+      "author": "Sascha Heyer",
+      "source_class": "authoritative_blog",
+      "url": "https://www.ploughgame.com/devlog/free-plough-snow-depth/",
+      "published_at": "2026-11-09",
+      "applies_to": "Plough 开发日志 Pass 166。",
+      "credibility_note": "开发者说明基础厚度、路外起伏与清扫区之间的关系，附引擎实录。"
+    }
+  ]
+}

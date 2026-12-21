@@ -1,10 +1,10 @@
-"""Local preview. Expose just one optional GLB outside the shader directory."""
+"""Local preview. Expose just one optional GLB outside the weather directory."""
 import argparse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[1] / "knowledge/game/shaders"
+ROOT = Path(__file__).resolve().parents[1] / "knowledge/game/weather"
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
             super().__init__(*values, directory=str(ROOT))
 
         def send_head(self):
-            if urlsplit(self.path).path == "/reference.glb" and model:
+            if urlsplit(self.path).path == "/accumulation/reference.glb" and model:
                 f = model.open("rb")
                 self.send_response(200)
                 self.send_header("Content-Type", "model/gltf-binary")
@@ -35,7 +35,7 @@ def main():
     host = "127.0.0.1"
     with ThreadingHTTPServer((host, args.port), Preview) as httpd:
         suffix = "?model=local" if model else ""
-        print(f"http://{host}:{args.port}/冬屋积雪实验.html{suffix}", flush=True)
+        print(f"http://{host}:{args.port}/accumulation/冬屋积雪实验.html{suffix}", flush=True)
         httpd.serve_forever()
 
 

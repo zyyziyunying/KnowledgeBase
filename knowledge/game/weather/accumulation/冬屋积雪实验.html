@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪停之后 · 冬屋积雪实验</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eaf5ff;background:#16283e;font:14px/1.5 system-ui,"PingFang SC",sans-serif;overflow:hidden}
+main{height:100dvh;display:flex;flex-direction:column}
+#view{position:relative;min-height:0;flex:1}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,.bar,.row,.group,.choices{display:flex;align-items:center;gap:10px}
+header{position:absolute;inset:0 0 auto;justify-content:space-between;padding:22px 3%;background:linear-gradient(#0b1c33aa,transparent);pointer-events:none}
+h1{font:600 26px "Songti SC",serif;letter-spacing:3px;margin:0}
+header small{font-size:11px;letter-spacing:2px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;border-radius:9px;background:#ffffff0c;padding:7px 12px;white-space:nowrap;pointer-events:auto}
+button:hover,select:hover{border-color:#ffda93}
+select,header button,#restore{background:#152a40cf;border-color:#ffffff36}
+option{background:#14283e}
+button[aria-pressed=true]{background:#f5ddae;color:#33261b;font-weight:600}
+#restore{position:absolute;right:14px;top:12px;opacity:.3}
+#restore:hover{opacity:1}
+#info{position:absolute;bottom:14px;left:3%;padding:6px 12px;background:#10253cbf;border-radius:8px;font-size:13px;color:#fff}
+#panel{background:#102236;padding:14px 3% 16px;border-top:1px solid #ffffff26}
+.bar{justify-content:space-between;flex-wrap:wrap}
+.row{flex-wrap:wrap;gap:12px 24px;margin-top:12px}
+.choices{gap:4px}
+label,.row span{color:#bccee0;font-size:13px}
+label{display:flex;align-items:center;gap:6px}
+button:disabled,label:has(input:disabled){opacity:.46;cursor:default}
+#yardOptions{display:flex;gap:inherit}
+input{accent-color:#f8d38e;margin:0;cursor:pointer}
+input[type=range]{width:clamp(100px,14vw,230px)}
+output{min-width:46px;color:white;font-variant-numeric:tabular-nums}
+a{color:#c6def4;font-size:13px;text-underline-offset:3px}
+[hidden]{display:none!important}
+#err{position:absolute;top:40%;left:10%;width:80%;text-align:center;background:#11263eeb;border-radius:8px;padding:16px}
+@media(max-width:940px){
+  header{padding:11px 3%;align-items:flex-start}h1{font-size:20px}header small{font-size:9px}
+  .group{gap:4px}button,select{padding:6px 8px;font-size:13px}
+  #panel{padding:10px 3% max(12px,env(safe-area-inset-bottom));max-height:48dvh;overflow:auto}
+  .row{gap:10px 14px;margin-top:10px}.choices{flex:1 0 100%}.choices button{flex:1}
+  #info{font-size:11px;bottom:7px;right:3%}#hint{display:none}
+}
+@media(max-width:460px){.row{gap:8px 10px}label,.row span,a{font-size:12px}input[type=range]{width:90px}button,select{font-size:12px;padding:6px}header small{display:none}}
+@media(max-width:360px){#modes button{font-size:11px;padding:7px 2px}#modes{gap:2px}}
+</style>
+<script type="importmap">{"imports":{
+  "three":"../vendor/three-r180/three.module.min.js",
+  "./cabin-view.mjs":"./cabin-view.mjs?yard=5",
+  "./cabin-snow.mjs":"./cabin-snow.mjs?yard=4"
+}}</script>
+</head>
+<body>
+<main>
+<div id="view">
+<canvas aria-label="三维积雪对照，可拖动旋转和滚轮缩放"></canvas>
+<header inert><div><h1>雪停之后</h1><small>W11　/　冬屋积雪实验</small></div>
+<div class="group">
+<select hidden id="house" aria-label="房屋"><option value="wood">木屋</option><option value="local" hidden>蘑菇屋</option></select>
+<button id="time">看白天</button><button id="clean">纯画面</button>
+</div></header>
+<button id="restore" hidden>显示控制</button>
+<div id="info" aria-live="polite">正在铺设雪面…</div>
+<div id="err" hidden></div>
+</div>
+<section id="panel" inert>
+<div class="bar">
+<div class="choices" id="modes" aria-label="地面形状">
+<button data-mode="flat">A 自然起伏</button><button data-mode="rim">B 均匀堆边</button><button data-mode="drift">C 顺风堆边</button><button data-mode="yard">D 庭院雪面</button>
+</div>
+<div class="choices" id="shots" aria-label="观察位置">
+<button data-shot="all">全景</button><button data-shot="rock">草与石</button><button data-shot="door">门阶</button><button data-shot="wall">屋基</button><button data-shot="post">柱脚</button>
+</div>
+</div>
+<div class="row">
+<label>雪深<input type="range" id="depth" min="4" max="38" value="20"><output id="readout"></output></label>
+<button id="wind">风向　→</button>
+<div id="yardOptions">
+<label><input id="terrain" type="checkbox" checked>缓坡地形</label>
+<label><input id="banks" type="checkbox" checked>交界堆雪</label>
+</div>
+<label><input id="link" type="checkbox" checked>邻草增厚</label>
+<label><input id="cap" type="checkbox" checked>石顶厚雪</label>
+<label><input id="dust" type="checkbox" checked>石面薄粉</label>
+<span id="fallback" role="status" hidden>外部模型不可用，已切换到木屋</span>
+<span id="hint">拖动旋转 · 滚轮缩放</span>
+<a href="https://katarinapersson.artstation.com/projects/aYVDEq?album_id=3121355" target="_blank" rel="noopener">原作与短片 ↗</a>
+</div>
+</section>
+</main>
+<script type="module">
+import('./cabin-view.mjs').catch(e=>{
+  const el=document.querySelector('#err');
+  el.hidden=false;
+  el.textContent='需要本地 HTTP 服务和 WebGL 2。'+e.message;
+});
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
-const html = readFileSync(join(__dirname,'../knowledge/game/shaders/积雪遮挡实验.html'),'utf8');
+const html = readFileSync(join(__dirname,'../knowledge/game/weather/accumulation/积雪遮挡实验.html'),'utf8');
 const measure = runInNewContext(html.match(/<script id="model">([\s\S]*?)<\/script>/)[1]+'\nmeasure');
 const values=(...args)=>JSON.parse(JSON.stringify(measure(...args).depths));
 test('搬动前后只有当前遮挡算法产生跳变',()=>{

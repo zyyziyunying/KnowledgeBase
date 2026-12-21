@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import * as T from '../knowledge/game/shaders/vendor/three-r180/three.module.min.js';
-import {groundCuts,contactField,deform,windProfile} from '../knowledge/game/shaders/snow-contact.mjs';
+import * as T from '../knowledge/game/weather/vendor/three-r180/three.module.min.js';
+import {groundCuts,contactField,deform,windProfile} from '../knowledge/game/weather/accumulation/snow-contact.mjs';
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5, a+' vs '+b);
 const makeGrid=()=>new T.PlaneGeometry(140,100,140,100).rotateX(-Math.PI/2);
@@ -15,11 +15,11 @@ function box(y=4) {
 }
 
 test('本地运行的 Three.js 两个模块与证据包的固定源码一致',()=>{
-  const manifest=JSON.parse(readFileSync(new URL('../evidence/game/shaders/snow-contact/manifest.json',import.meta.url)));
+  const manifest=JSON.parse(readFileSync(new URL('../evidence/game/weather/snow-contact/manifest.json',import.meta.url)));
   assert.equal(T.REVISION,'180');
   for(const id of ['module','core']){
     const source=manifest.sources.find(s=>s.id===id);
-    const data=readFileSync(new URL('../knowledge/game/shaders/vendor/three-r180/'+source.path.split('/').pop(),import.meta.url));
+    const data=readFileSync(new URL('../knowledge/game/weather/vendor/three-r180/'+source.path.split('/').pop(),import.meta.url));
     assert.equal(createHash('sha256').update(data).digest('hex'),source.sha256);
   }
 });

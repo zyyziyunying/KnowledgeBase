@@ -1,0 +1,162 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.weather.daylight",
+  "topic_document": "../../../../knowledge/game/weather/atmosphere/晴阴与昼夜怎样区分.md",
+  "verified_at": "2026-12-20",
+  "baseline_note": "制作资料按发表时的游戏或演示版本使用。会议分享按演讲日登记。固定源码为 2026-11-07 的 Dagor Engine，W03 单独定义时刻和颜色参数。",
+  "claims": [
+    {
+      "id": "sky-weather",
+      "section": "1 游戏里的四种变化",
+      "statement": "天气和时刻独立控制，以及间接光的两种处理。",
+      "source_ids": [
+        "dying",
+        "far"
+      ]
+    },
+    {
+      "id": "sky-changes",
+      "section": "1 游戏里的四种变化",
+      "statement": "移动云影、天空随时间变化和夜间可读性的案例。",
+      "source_ids": [
+        "thunder",
+        "horizon",
+        "drive",
+        "patry"
+      ]
+    },
+    {
+      "id": "sky-sampling",
+      "section": "2 云影怎样落在接收面上",
+      "statement": "投影沿光线累计云密度、按接收面位置查询的依据。",
+      "source_ids": [
+        "bake",
+        "receiver"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "bake",
+      "source_class": "official_source",
+      "title": "Dagor Engine / clouds2/clouds_bsm_gen.dshl",
+      "publisher": "Gaijin Entertainment",
+      "retrieved_at": "2026-12-20",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/GaijinEntertainment/DagorEngine",
+      "revision": "9639942de5a8e5b01d91977f60ed82cda22d5f41",
+      "path": "prog/gameLibs/daSkies2/shaders/clouds2/clouds_bsm_gen.dshl",
+      "web_url": "https://github.com/GaijinEntertainment/DagorEngine/blob/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/daSkies2/shaders/clouds2/clouds_bsm_gen.dshl",
+      "raw_url": "https://raw.githubusercontent.com/GaijinEntertainment/DagorEngine/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/daSkies2/shaders/clouds2/clouds_bsm_gen.dshl",
+      "raw_encoding": "identity",
+      "sha256": "4200090f79710b3e46c22e0d0d8de41700125b1bcdf9ebbb236654a10ab31baa",
+      "assertions": [
+        "float pathLen = bsm_gen_consts.y*bsm_light.w;",
+        "worldXZ.x + clouds_origin_offset_bsm.x",
+        "float dens = sampleCloudDensity(p, 1., 0, heightFraction);",
+        "totalOd += dens;",
+        "return float3(frontDepth*(1./CLOUDS_BSM_DEPTH_RANGE), meanExt, totalOd);"
+      ]
+    },
+    {
+      "id": "receiver",
+      "source_class": "official_source",
+      "title": "Dagor Engine / clouds_shadow.dshl",
+      "publisher": "Gaijin Entertainment",
+      "retrieved_at": "2026-12-20",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/GaijinEntertainment/DagorEngine",
+      "revision": "9639942de5a8e5b01d91977f60ed82cda22d5f41",
+      "path": "prog/gameLibs/daSkies2/shaders/clouds_shadow.dshl",
+      "web_url": "https://github.com/GaijinEntertainment/DagorEngine/blob/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/daSkies2/shaders/clouds_shadow.dshl",
+      "raw_url": "https://raw.githubusercontent.com/GaijinEntertainment/DagorEngine/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/daSkies2/shaders/clouds_shadow.dshl",
+      "raw_encoding": "identity",
+      "sha256": "272ecb6bf051f6afadcdc2891ed9a1e542283b49671dd0fa649382a4ff78ce5f",
+      "assertions": [
+        "half base_clouds_transmittance(float3 worldPos)",
+        "return clouds_bsm_transmittance_soft(worldPos);",
+        "return base_clouds_transmittance_vol(worldPos);",
+        "return clouds_shadow_from_extinction(base_clouds_transmittance(worldPos));"
+      ]
+    },
+    {
+      "id": "dying",
+      "title": "How Light Comes Alive in Dying Light on PS4",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Maciej Jamrozik (Techland)",
+      "published_at": "2013-11-21",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/?p=121419",
+      "applies_to": "Dying Light，PS4 开发期说明",
+      "credibility_note": "技术美术负责人说明天气和时刻如何影响间接光数据。"
+    },
+    {
+      "id": "far",
+      "title": "Simulating Tropical Weather in Far Cry 6",
+      "source_class": "authoritative_blog",
+      "publisher": "Ubisoft",
+      "author": "Colin Weick, Emily Zhou",
+      "published_at": "2022-03-24",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.ubisoft.com/en-us/company/how-we-make-games/technologies/articles/simulating-tropical-weather-in-far-cry-6",
+      "applies_to": "Far Cry 6，Rendering Features。日期取 Ubisoft 公布的 GDC 2022 演讲日，网页未单独标注日期。",
+      "credibility_note": "参与制作的程序和美术人员说明探针数据的限制与阴天调校。"
+    },
+    {
+      "id": "thunder",
+      "title": "Answers from developers",
+      "source_class": "authoritative_blog",
+      "publisher": "War Thunder",
+      "author": "Gaijin Entertainment",
+      "published_at": "2017-08-17",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://warthunder.com/en/news/4898-development-answers-from-developers-en",
+      "applies_to": "War Thunder，2017 年 8 月开发者问答",
+      "credibility_note": "只采用开发者确认的移动云影现象。"
+    },
+    {
+      "id": "horizon",
+      "title": "Pushing the envelope: Achieving next-level clouds in Horizon Forbidden West: Burning Shores",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Narae Lee (Guerrilla)",
+      "published_at": "2023-03-29",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/2023/03/29/pushing-the-envelope-achieving-next-level-clouds-in-horizon-forbidden-west-burning-shores/",
+      "applies_to": "Horizon Zero Dawn 与 Burning Shores 云层技术回顾",
+      "credibility_note": "团队采访说明天空随时刻变化及云间投影的研究边界。"
+    },
+    {
+      "id": "drive",
+      "title": "New DRIVECLUB video shows day/night transition",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Jamie Brayshaw (Evolution Studios)",
+      "published_at": "2013-09-13",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/archive/2013/09/13/new-driveclub-video-shows-daynight-transition/",
+      "applies_to": "DRIVECLUB，开发期实录",
+      "credibility_note": "制作团队给出时间加速、晴空选择和阳光消失的时间点。"
+    },
+    {
+      "id": "patry",
+      "title": "Real-Time Samurai Cinema: Lighting, Atmosphere, and Tone Mapping in Ghost of Tsushima",
+      "source_class": "authoritative_blog",
+      "publisher": "Advances in Real-Time Rendering in Games, SIGGRAPH 2021",
+      "author": "Jasmin Patry (Sucker Punch)",
+      "published_at": "2021-08-11",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.advances.realtimerendering.com/s2021/jpatry_advances2021/index.html",
+      "applies_to": "Ghost of Tsushima，Adding Sun/Moon Bounce 和 Purkinje Shift，日期取课程第二场。",
+      "credibility_note": "演讲给出云影调制及暗视觉颜色处理的代码和同机位对照。"
+    }
+  ]
+}

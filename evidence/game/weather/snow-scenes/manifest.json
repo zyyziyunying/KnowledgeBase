@@ -1,0 +1,418 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.weather.snow-scenes",
+  "topic_document": "../../../../knowledge/game/weather/accumulation/小型雪景观摩.html",
+  "verified_at": "2026-12-21",
+  "baseline_note": "只核查项目声明和仓库许可。作者在线演示可能独立更新，不能据此断言与给定提交完全一致。观摩记录来自浏览器画面，不推断积雪算法或授权第三方素材。",
+  "claims": [
+    {
+      "id": "scene-winter-cabin",
+      "section": "冬日小屋",
+      "statement": "冬日小屋 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "winter-cabin"
+      ]
+    },
+    {
+      "id": "scene-isle-of-seasons",
+      "section": "四季浮岛",
+      "statement": "四季浮岛 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "isle-of-seasons",
+        "isle-of-seasons-license"
+      ]
+    },
+    {
+      "id": "scene-elemental-serenity",
+      "section": "Elemental Serenity",
+      "statement": "Elemental Serenity 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "elemental-serenity",
+        "elemental-serenity-license"
+      ]
+    },
+    {
+      "id": "scene-boreal-drift",
+      "section": "Boreal Drift",
+      "statement": "Boreal Drift 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "boreal-drift"
+      ]
+    },
+    {
+      "id": "scene-boo-christmas",
+      "section": "Boo-christmas",
+      "statement": "Boo-christmas 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "boo-christmas",
+        "boo-christmas-license"
+      ]
+    },
+    {
+      "id": "scene-snow-globe-atelier",
+      "section": "Snow Globe Atelier",
+      "statement": "Snow Globe Atelier 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "snow-globe-atelier",
+        "snow-globe-atelier-license"
+      ]
+    },
+    {
+      "id": "scene-santa-is-coming",
+      "section": "Santa Is Coming",
+      "statement": "Santa Is Coming 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "santa-is-coming",
+        "santa-is-coming-license"
+      ]
+    },
+    {
+      "id": "scene-paper-world",
+      "section": "The Christmas Paper World",
+      "statement": "The Christmas Paper World 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "paper-world",
+        "paper-world-license"
+      ]
+    },
+    {
+      "id": "scene-seasons-in-glass",
+      "section": "四季之屿",
+      "statement": "四季之屿 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "seasons-in-glass",
+        "seasons-in-glass-license"
+      ]
+    },
+    {
+      "id": "scene-christmas-scene",
+      "section": "A Cozy Little Christmas",
+      "statement": "A Cozy Little Christmas 的项目入口、技术栈或许可标注，画面观察另行记录。",
+      "source_ids": [
+        "christmas-scene",
+        "christmas-scene-license"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "winter-cabin",
+      "title": "caronyang/winter-cabin / index.html",
+      "source_class": "official_source",
+      "publisher": "caronyang",
+      "retrieved_at": "2026-12-21",
+      "license": "源码公开，未确认独立开源许可，仅观察和链接",
+      "repository_url": "https://github.com/caronyang/winter-cabin",
+      "revision": "e0ced0db81ebb67c23da181d2511d4ec1cf99501",
+      "path": "index.html",
+      "web_url": "https://github.com/caronyang/winter-cabin/blob/e0ced0db81ebb67c23da181d2511d4ec1cf99501/index.html",
+      "raw_url": "https://raw.githubusercontent.com/caronyang/winter-cabin/e0ced0db81ebb67c23da181d2511d4ec1cf99501/index.html",
+      "raw_encoding": "identity",
+      "sha256": "d20a108db1c6aa60ae38169a24dc80cf78eda4840870b871a39eda400ea6619f",
+      "assertions": [
+        "import * as THREE from 'three';"
+      ]
+    },
+    {
+      "id": "isle-of-seasons",
+      "title": "kang340/isle-of-seasons / package.json",
+      "source_class": "official_source",
+      "publisher": "kang340",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/kang340/isle-of-seasons",
+      "revision": "ee87ff0c9b3a3c297b0d543aeed770b1071dad04",
+      "path": "package.json",
+      "web_url": "https://github.com/kang340/isle-of-seasons/blob/ee87ff0c9b3a3c297b0d543aeed770b1071dad04/package.json",
+      "raw_url": "https://raw.githubusercontent.com/kang340/isle-of-seasons/ee87ff0c9b3a3c297b0d543aeed770b1071dad04/package.json",
+      "raw_encoding": "identity",
+      "sha256": "9445bd55ec909e94e5c01f8b57c57604236b34ae31045b68dc6487c6e217b5ed",
+      "assertions": [
+        "\"three\": \"^0.180.0\""
+      ]
+    },
+    {
+      "id": "isle-of-seasons-license",
+      "title": "kang340/isle-of-seasons / LICENSE",
+      "source_class": "official_source",
+      "publisher": "kang340",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/kang340/isle-of-seasons",
+      "revision": "ee87ff0c9b3a3c297b0d543aeed770b1071dad04",
+      "path": "LICENSE",
+      "web_url": "https://github.com/kang340/isle-of-seasons/blob/ee87ff0c9b3a3c297b0d543aeed770b1071dad04/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/kang340/isle-of-seasons/ee87ff0c9b3a3c297b0d543aeed770b1071dad04/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "ea79a0122e6d33512001e5a08fa526380b9310fbe900e828e412090bcb1dc44a",
+      "assertions": [
+        "MIT License"
+      ]
+    },
+    {
+      "id": "elemental-serenity",
+      "title": "SahilK-027/Elemental-Serenity / package.json",
+      "source_class": "official_source",
+      "publisher": "SahilK-027",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/SahilK-027/Elemental-Serenity",
+      "revision": "6b8cebefa0ee10e1bdd081dd342a01b3fe753e09",
+      "path": "package.json",
+      "web_url": "https://github.com/SahilK-027/Elemental-Serenity/blob/6b8cebefa0ee10e1bdd081dd342a01b3fe753e09/package.json",
+      "raw_url": "https://raw.githubusercontent.com/SahilK-027/Elemental-Serenity/6b8cebefa0ee10e1bdd081dd342a01b3fe753e09/package.json",
+      "raw_encoding": "identity",
+      "sha256": "de269a8a3a9bba732e730ab5d0fa61c4bf2bc684b64a1da4d686aa5cc2ee7774",
+      "assertions": [
+        "\"three\": \"^0.182.0\""
+      ]
+    },
+    {
+      "id": "elemental-serenity-license",
+      "title": "SahilK-027/Elemental-Serenity / LICENSE",
+      "source_class": "official_source",
+      "publisher": "SahilK-027",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/SahilK-027/Elemental-Serenity",
+      "revision": "6b8cebefa0ee10e1bdd081dd342a01b3fe753e09",
+      "path": "LICENSE",
+      "web_url": "https://github.com/SahilK-027/Elemental-Serenity/blob/6b8cebefa0ee10e1bdd081dd342a01b3fe753e09/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/SahilK-027/Elemental-Serenity/6b8cebefa0ee10e1bdd081dd342a01b3fe753e09/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "1f84f66430f546698ed98a2540dd73491e37dcffe2aa54f7bf166907754e0274",
+      "assertions": [
+        "MIT License"
+      ]
+    },
+    {
+      "id": "boreal-drift",
+      "title": "komed3/boreal-drift / package.json",
+      "publisher": "komed3",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "source_class": "official_document",
+      "url": "https://github.com/komed3/boreal-drift/blob/7e58543648ba18eb083956c54266867d9bfa7871eadd4e62d433b874daa8f285/package.json",
+      "last_updated": "2026-12-14",
+      "applies_to": "仓库使用 64 位十六进制提交号，按作者项目文件链接记录，不参与 40 位 revision 自动校验。日期取核对提交日期。"
+    },
+    {
+      "id": "boo-christmas",
+      "title": "opZywl/boo-christmas / package.json",
+      "source_class": "official_source",
+      "publisher": "opZywl",
+      "retrieved_at": "2026-12-21",
+      "license": "GPL-3.0-or-later",
+      "repository_url": "https://github.com/opZywl/boo-christmas",
+      "revision": "817168428bdbd19358cbf61b2609f2e40282d861",
+      "path": "package.json",
+      "web_url": "https://github.com/opZywl/boo-christmas/blob/817168428bdbd19358cbf61b2609f2e40282d861/package.json",
+      "raw_url": "https://raw.githubusercontent.com/opZywl/boo-christmas/817168428bdbd19358cbf61b2609f2e40282d861/package.json",
+      "raw_encoding": "identity",
+      "sha256": "087a6c769e583378a8b4c2aabd0201b27d9151113ef99a232491e03d97783191",
+      "assertions": [
+        "\"license\": \"GPL-3.0-or-later\"",
+        "A tiny three.js game"
+      ]
+    },
+    {
+      "id": "boo-christmas-license",
+      "title": "opZywl/boo-christmas / LICENSE",
+      "source_class": "official_source",
+      "publisher": "opZywl",
+      "retrieved_at": "2026-12-21",
+      "license": "GPL-3.0-or-later",
+      "repository_url": "https://github.com/opZywl/boo-christmas",
+      "revision": "817168428bdbd19358cbf61b2609f2e40282d861",
+      "path": "LICENSE",
+      "web_url": "https://github.com/opZywl/boo-christmas/blob/817168428bdbd19358cbf61b2609f2e40282d861/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/opZywl/boo-christmas/817168428bdbd19358cbf61b2609f2e40282d861/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "assertions": [
+        "GNU GENERAL PUBLIC LICENSE"
+      ]
+    },
+    {
+      "id": "snow-globe-atelier",
+      "title": "tanuu5/snow-globe-atelier / index.html",
+      "source_class": "official_source",
+      "publisher": "tanuu5",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/tanuu5/snow-globe-atelier",
+      "revision": "a633ebc95816a3a83fb5e5459c471e5b4b243163",
+      "path": "index.html",
+      "web_url": "https://github.com/tanuu5/snow-globe-atelier/blob/a633ebc95816a3a83fb5e5459c471e5b4b243163/index.html",
+      "raw_url": "https://raw.githubusercontent.com/tanuu5/snow-globe-atelier/a633ebc95816a3a83fb5e5459c471e5b4b243163/index.html",
+      "raw_encoding": "identity",
+      "sha256": "e8f6cf8ada5628cc75b498c77f2124a261445f888c75259fc6e9f6fd8190bf2d",
+      "assertions": [
+        "three@0.170.0/build/three.module.js"
+      ]
+    },
+    {
+      "id": "snow-globe-atelier-license",
+      "title": "tanuu5/snow-globe-atelier / LICENSE",
+      "source_class": "official_source",
+      "publisher": "tanuu5",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/tanuu5/snow-globe-atelier",
+      "revision": "a633ebc95816a3a83fb5e5459c471e5b4b243163",
+      "path": "LICENSE",
+      "web_url": "https://github.com/tanuu5/snow-globe-atelier/blob/a633ebc95816a3a83fb5e5459c471e5b4b243163/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/tanuu5/snow-globe-atelier/a633ebc95816a3a83fb5e5459c471e5b4b243163/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "07f4f160db3b244e123266196ee1837295e98e0f60d35e7fc121d1ae32ebd9a2",
+      "assertions": [
+        "MIT License"
+      ]
+    },
+    {
+      "id": "santa-is-coming",
+      "title": "Puppo/santa-is-coming / package.json",
+      "source_class": "official_source",
+      "publisher": "Puppo",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/Puppo/santa-is-coming",
+      "revision": "905c6fc43456d01bcc376d7aeaf875dda7703b68",
+      "path": "package.json",
+      "web_url": "https://github.com/Puppo/santa-is-coming/blob/905c6fc43456d01bcc376d7aeaf875dda7703b68/package.json",
+      "raw_url": "https://raw.githubusercontent.com/Puppo/santa-is-coming/905c6fc43456d01bcc376d7aeaf875dda7703b68/package.json",
+      "raw_encoding": "identity",
+      "sha256": "563308649e7d2632f965061011881e1c29c46ee07518afe3de87888a08ff6e17",
+      "assertions": [
+        "\"three\": \"^0.187.0\""
+      ]
+    },
+    {
+      "id": "santa-is-coming-license",
+      "title": "Puppo/santa-is-coming / LICENSE",
+      "source_class": "official_source",
+      "publisher": "Puppo",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/Puppo/santa-is-coming",
+      "revision": "905c6fc43456d01bcc376d7aeaf875dda7703b68",
+      "path": "LICENSE",
+      "web_url": "https://github.com/Puppo/santa-is-coming/blob/905c6fc43456d01bcc376d7aeaf875dda7703b68/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/Puppo/santa-is-coming/905c6fc43456d01bcc376d7aeaf875dda7703b68/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "6423459cd412a7c518e82b82545534d16e0a19236b1d48c674213b09a16e16ce",
+      "assertions": [
+        "MIT License"
+      ]
+    },
+    {
+      "id": "paper-world",
+      "title": "souranyp-stack/paper-world / README.md",
+      "source_class": "official_source",
+      "publisher": "souranyp-stack",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/souranyp-stack/paper-world",
+      "revision": "bb7f50af060fecca195221b8828d9305966d6ae8",
+      "path": "README.md",
+      "web_url": "https://github.com/souranyp-stack/paper-world/blob/bb7f50af060fecca195221b8828d9305966d6ae8/README.md",
+      "raw_url": "https://raw.githubusercontent.com/souranyp-stack/paper-world/bb7f50af060fecca195221b8828d9305966d6ae8/README.md",
+      "raw_encoding": "identity",
+      "sha256": "4152d2eba17c420876c57b04201aa5e651316abc609c6fdfef3847ea058b9507",
+      "assertions": [
+        "Three.js 0.170 and GSAP"
+      ]
+    },
+    {
+      "id": "paper-world-license",
+      "title": "souranyp-stack/paper-world / LICENSE",
+      "source_class": "official_source",
+      "publisher": "souranyp-stack",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/souranyp-stack/paper-world",
+      "revision": "bb7f50af060fecca195221b8828d9305966d6ae8",
+      "path": "LICENSE",
+      "web_url": "https://github.com/souranyp-stack/paper-world/blob/bb7f50af060fecca195221b8828d9305966d6ae8/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/souranyp-stack/paper-world/bb7f50af060fecca195221b8828d9305966d6ae8/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "442946ea51dac60327bc8c6aa0d6dcd1ea0e57aa79cf36b0c2c60008a68345d0",
+      "assertions": [
+        "MIT License"
+      ]
+    },
+    {
+      "id": "seasons-in-glass",
+      "title": "helo060228/seasons-in-glass / package.json",
+      "source_class": "official_source",
+      "publisher": "helo060228",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/helo060228/seasons-in-glass",
+      "revision": "02e7c1505298b706d962b91ba6e99d9ef5826248",
+      "path": "package.json",
+      "web_url": "https://github.com/helo060228/seasons-in-glass/blob/02e7c1505298b706d962b91ba6e99d9ef5826248/package.json",
+      "raw_url": "https://raw.githubusercontent.com/helo060228/seasons-in-glass/02e7c1505298b706d962b91ba6e99d9ef5826248/package.json",
+      "raw_encoding": "identity",
+      "sha256": "1d88660a2db7465a6779cc49cf45af05f92397874a36dd66a9f61feab997ddbc",
+      "assertions": [
+        "\"three\":\"0.180.0\""
+      ]
+    },
+    {
+      "id": "seasons-in-glass-license",
+      "title": "helo060228/seasons-in-glass / LICENSE",
+      "source_class": "official_source",
+      "publisher": "helo060228",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/helo060228/seasons-in-glass",
+      "revision": "02e7c1505298b706d962b91ba6e99d9ef5826248",
+      "path": "LICENSE",
+      "web_url": "https://github.com/helo060228/seasons-in-glass/blob/02e7c1505298b706d962b91ba6e99d9ef5826248/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/helo060228/seasons-in-glass/02e7c1505298b706d962b91ba6e99d9ef5826248/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "3dab28260fd8bdb7de68c08e577650d3b7bfbfaaf400a666abe0ddde3c70c720",
+      "assertions": [
+        "MIT License"
+      ]
+    },
+    {
+      "id": "christmas-scene",
+      "title": "cconsta1/christmas-scene / package.json",
+      "source_class": "official_source",
+      "publisher": "cconsta1",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/cconsta1/christmas-scene",
+      "revision": "58530f3a005478d29afa0ee6ace243f5dbcdbc30",
+      "path": "package.json",
+      "web_url": "https://github.com/cconsta1/christmas-scene/blob/58530f3a005478d29afa0ee6ace243f5dbcdbc30/package.json",
+      "raw_url": "https://raw.githubusercontent.com/cconsta1/christmas-scene/58530f3a005478d29afa0ee6ace243f5dbcdbc30/package.json",
+      "raw_encoding": "identity",
+      "sha256": "4fd3d1698d5acccd046acc771bc1a14cedd7ecfcc224f86d693d76fb00267944",
+      "assertions": [
+        "\"three\": \"^0.166.1\""
+      ]
+    },
+    {
+      "id": "christmas-scene-license",
+      "title": "cconsta1/christmas-scene / LICENSE",
+      "source_class": "official_source",
+      "publisher": "cconsta1",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/cconsta1/christmas-scene",
+      "revision": "58530f3a005478d29afa0ee6ace243f5dbcdbc30",
+      "path": "LICENSE",
+      "web_url": "https://github.com/cconsta1/christmas-scene/blob/58530f3a005478d29afa0ee6ace243f5dbcdbc30/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/cconsta1/christmas-scene/58530f3a005478d29afa0ee6ace243f5dbcdbc30/LICENSE",
+      "raw_encoding": "identity",
+      "sha256": "6c76b0b38c5e746cf1581742468f1ef0cb4e6c6464735c1d23a665c67ecd3f9a",
+      "assertions": [
+        "MIT License"
+      ]
+    }
+  ]
+}

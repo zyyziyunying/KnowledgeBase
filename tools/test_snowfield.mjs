@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SIZE,N,STEP,REST,RATE,stats,makePatterns,buildField,surfaceHeight,settle,maxChange} from '../knowledge/game/shaders/snowfield.mjs';
+import {SIZE,N,STEP,REST,RATE,stats,makePatterns,buildField,surfaceHeight,settle,maxChange} from '../knowledge/game/weather/accumulation/snowfield.mjs';
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' vs '+b);
 const p=makePatterns(127);

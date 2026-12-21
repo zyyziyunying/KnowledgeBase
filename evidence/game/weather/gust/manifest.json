@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.weather.gust",
+  "topic_document": "../../../../knowledge/game/weather/atmosphere/阵风怎样经过草地.md",
+  "verified_at": "2026-12-20",
+  "baseline_note": "采用 2026-11-07 的 Dagor Engine 公开提交核对环境风采样与 fast_grass 的一个分支。不能据此还原 2022 年的游戏构建。W02 的孤立脉冲及其参数均为实验定义。",
+  "claims": [
+    {
+      "id": "gust-cues",
+      "section": "1 游戏怎样表现一阵风",
+      "statement": "持续倾斜、局部阵风、草地细节和其他扰动的取舍。",
+      "source_ids": [
+        "wind",
+        "thunder",
+        "rust",
+        "wheat"
+      ]
+    },
+    {
+      "id": "gust-sampling",
+      "section": "2 从移动图案到五次采样",
+      "statement": "空间位置与时间共同决定风的局部采样。",
+      "source_ids": [
+        "ambient",
+        "gpuopen"
+      ]
+    },
+    {
+      "id": "gust-grass",
+      "section": "2 从移动图案到五次采样",
+      "statement": "从风采样到按高度加权、修正草地切片纹理坐标的一个分支。",
+      "source_ids": [
+        "grass",
+        "slice"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ambient",
+      "source_class": "official_source",
+      "title": "Dagor Engine / wind/wind_simulation_inc.dshl",
+      "publisher": "Gaijin Entertainment",
+      "retrieved_at": "2026-12-20",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/GaijinEntertainment/DagorEngine",
+      "revision": "9639942de5a8e5b01d91977f60ed82cda22d5f41",
+      "path": "prog/gameLibs/render/shaders/wind/wind_simulation_inc.dshl",
+      "web_url": "https://github.com/GaijinEntertainment/DagorEngine/blob/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/render/shaders/wind/wind_simulation_inc.dshl",
+      "raw_url": "https://raw.githubusercontent.com/GaijinEntertainment/DagorEngine/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/render/shaders/wind/wind_simulation_inc.dshl",
+      "raw_encoding": "identity",
+      "sha256": "dbfd3de9bb8b8377d1691319ee4b43dee613902a55e0ab7c33e2f2417899697f",
+      "assertions": [
+        "float2 noise_speed = ambient_dir * noise_params.x;",
+        "noisePos.xz = (world_pos.xz + noise_speed * current_time) * noise_scale;",
+        "res.xz = ambient_wind * (1 + noise_params.w * noise.x);",
+        "res.xz += ambient_windT * noise_perpendicular * noise.y;",
+        "noise_params.x *= noise_speed_mult;"
+      ]
+    },
+    {
+      "id": "grass",
+      "source_class": "official_source",
+      "title": "Dagor Engine / fast_grass.dshl",
+      "publisher": "Gaijin Entertainment",
+      "retrieved_at": "2026-12-20",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/GaijinEntertainment/DagorEngine",
+      "revision": "9639942de5a8e5b01d91977f60ed82cda22d5f41",
+      "path": "prog/gameLibs/render/shaders/fast_grass.dshl",
+      "web_url": "https://github.com/GaijinEntertainment/DagorEngine/blob/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/render/shaders/fast_grass.dshl",
+      "raw_url": "https://raw.githubusercontent.com/GaijinEntertainment/DagorEngine/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/render/shaders/fast_grass.dshl",
+      "raw_encoding": "identity",
+      "sha256": "1875b855a5315fe3602081e5cf62ec301684bc19c86417ad4830f1238364b04a",
+      "assertions": [
+        "float3 wind = sampleWindCurrentTime(pos, 2 - stiffness, 0);",
+        "TriangleWave(pos.x + t), TriangleWave(pos.z + t)",
+        "float heightFactor = 1 - saturate(v);",
+        "return wind * heightFactor;"
+      ]
+    },
+    {
+      "id": "slice",
+      "source_class": "official_source",
+      "title": "Dagor Engine / fast_grass_inc.dshl",
+      "publisher": "Gaijin Entertainment",
+      "retrieved_at": "2026-12-20",
+      "license": "BSD-3-Clause",
+      "repository_url": "https://github.com/GaijinEntertainment/DagorEngine",
+      "revision": "9639942de5a8e5b01d91977f60ed82cda22d5f41",
+      "path": "prog/gameLibs/render/shaders/fast_grass_inc.dshl",
+      "web_url": "https://github.com/GaijinEntertainment/DagorEngine/blob/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/render/shaders/fast_grass_inc.dshl",
+      "raw_url": "https://raw.githubusercontent.com/GaijinEntertainment/DagorEngine/9639942de5a8e5b01d91977f60ed82cda22d5f41/prog/gameLibs/render/shaders/fast_grass_inc.dshl",
+      "raw_encoding": "identity",
+      "sha256": "759a7e11e38fc07cf2c206db8f383d1002f097467faa774de4866947c861c04c",
+      "assertions": [
+        "float v0 = (surfaceY - hitPos.y) * grassHeightRcp0 + 1;",
+        "float3 wind0 = getFastGrassWind(u0, v0, hitPos, grassHeight0, stiffness0);",
+        "u0 -= dot(wind0.xz, sliceTang) * sliceTileRcp0;",
+        "v0 -= wind0.y * grassHeightRcp0;"
+      ]
+    },
+    {
+      "id": "wind",
+      "title": "How stunning visual effects bring Ghost of Tsushima to life",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Matt Vainio",
+      "published_at": "2021-01-12",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/",
+      "applies_to": "《对马岛之魂》制作分享，Wind 一节",
+      "credibility_note": "特效负责人说明全局风向与阵风如何应用于不同对象。"
+    },
+    {
+      "id": "wheat",
+      "title": "Graveyard Keeper: How the graphics effects are made",
+      "source_class": "authoritative_blog",
+      "publisher": "Game Developer",
+      "author": "Svyatoslav Cherkasov",
+      "published_at": "2018-10-23",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://www.gamedeveloper.com/programming/graveyard-keeper-how-the-graphics-effects-are-made",
+      "applies_to": "Graveyard Keeper，The wind",
+      "credibility_note": "开发者用棋盘格、树叶和麦田说明像素画形变的范围与约束。"
+    },
+    {
+      "id": "thunder",
+      "title": "Dagor Engine 6.5: new graphic features",
+      "source_class": "authoritative_blog",
+      "publisher": "War Thunder",
+      "author": "Gaijin Entertainment",
+      "published_at": "2022-03-21",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://warthunder.com/en/news/7612-development-dagor-engine-6-5-new-graphic-features-en",
+      "applies_to": "War Thunder，Wind of Change 更新预告，Dynamic wind、Shock wave 和 GPU grass",
+      "credibility_note": "开发团队直接区分持续风、变化区域与冲击波，未公开这一版的场函数。"
+    },
+    {
+      "id": "rust",
+      "title": "Vehicle Update · Foliage Wind Animation",
+      "source_class": "authoritative_blog",
+      "publisher": "Facepunch Studios",
+      "author": "Diogo Teixeira",
+      "published_at": "2018-04-05",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://rust.facepunch.com/news/vehicle-update",
+      "applies_to": "Rust 2018 年 4 月更新的植被动画段落",
+      "credibility_note": "负责着色器的开发者说明同时支持定向和局部风源的需求。"
+    },
+    {
+      "id": "gpuopen",
+      "title": "Procedural grass rendering",
+      "source_class": "authoritative_blog",
+      "publisher": "AMD GPUOpen",
+      "author": "Carsten Faber, Bastian Kuth, Quirin Meyer, Max Oberberger",
+      "published_at": "2024-03-20",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://gpuopen.com/learn/mesh_shaders/mesh_shaders-procedural_grass_rendering/",
+      "applies_to": "Mesh shaders 系列，Wind animation 一节",
+      "credibility_note": "公开位置投影、时间和噪声的代码及单簇和草甸视频，限于技术样例。"
+    }
+  ]
+}

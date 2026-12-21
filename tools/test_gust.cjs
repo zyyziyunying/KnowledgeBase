@@ -4,7 +4,7 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
 
-const html = readFileSync(join(__dirname,'../knowledge/game/shaders/阵风经过草地实验.html'),'utf8');
+const html = readFileSync(join(__dirname,'../knowledge/game/weather/atmosphere/阵风经过草地实验.html'),'utf8');
 const model = html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
 const {row,offset,measure,blade,duration} = runInNewContext(model+'\n({row,offset,measure,blade,duration})');
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);

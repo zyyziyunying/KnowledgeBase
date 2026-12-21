@@ -2,10 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import * as T from '../knowledge/game/shaders/vendor/three-r180/three.module.min.js';
-import {contactMaps,shape,snowHeight,updateSurface,rockLayers,courtyard,heightAt} from '../knowledge/game/shaders/cabin-snow.mjs';
-import {N,makePatterns,buildField,surfaceHeight} from '../knowledge/game/shaders/snowfield.mjs';
-import {windProfile} from '../knowledge/game/shaders/snow-contact.mjs';
+import * as T from '../knowledge/game/weather/vendor/three-r180/three.module.min.js';
+import {contactMaps,shape,snowHeight,updateSurface,rockLayers,courtyard,heightAt} from '../knowledge/game/weather/accumulation/cabin-snow.mjs';
+import {N,makePatterns,buildField,surfaceHeight} from '../knowledge/game/weather/accumulation/snowfield.mjs';
+import {windProfile} from '../knowledge/game/weather/accumulation/snow-contact.mjs';
 
 function setup(grassX=46){
   const grid=new T.PlaneGeometry(364,250,182,125).rotateX(-Math.PI/2);
@@ -15,12 +15,12 @@ function setup(grassX=46){
   return contactMaps(grid,[post],grassX===null?[]:[tuft]);
 }
 test('冬屋 · 新增本地模块与 r180 固定证据一致',()=>{
-  const file=new URL('../evidence/game/shaders/snow-contact/manifest.json',import.meta.url);
+  const file=new URL('../evidence/game/weather/snow-contact/manifest.json',import.meta.url);
   const {sources}=JSON.parse(readFileSync(file));
   for(const name of ['gltf','utils']){
     const src=sources.find(s=>s.id===name);
     const path=src.path.replace('examples/jsm/','');
-    const local=readFileSync(new URL('../knowledge/game/shaders/vendor/three-r180/'+path,import.meta.url));
+    const local=readFileSync(new URL('../knowledge/game/weather/vendor/three-r180/'+path,import.meta.url));
     assert.equal(createHash('sha256').update(local).digest('hex'),src.sha256);
   }
 });

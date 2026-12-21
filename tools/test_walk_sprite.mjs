@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Walker,Tracks,routeStart,routeInput,routeTicks} from '../knowledge/game/shaders/walk-model.mjs';
-import * as T from '../knowledge/game/shaders/vendor/three-r180/three.module.min.js';
-import {footAnchor,frameOf,snowDrop,sprite} from '../knowledge/game/shaders/walk-sprite.mjs';
-import {bootOutline} from '../knowledge/game/shaders/walk-sprite-art.mjs';
-import {soleDistance} from '../knowledge/game/shaders/footstep.mjs';
+import {Walker,Tracks,routeStart,routeInput,routeTicks} from '../knowledge/game/weather/interaction/walk-model.mjs';
+import * as T from '../knowledge/game/weather/vendor/three-r180/three.module.min.js';
+import {footAnchor,frameOf,snowDrop,sprite} from '../knowledge/game/weather/interaction/walk-sprite.mjs';
+import {bootOutline} from '../knowledge/game/weather/interaction/walk-sprite-art.mjs';
+import {soleDistance} from '../knowledge/game/weather/interaction/footstep.mjs';
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`);
 

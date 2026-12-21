@@ -6,7 +6,7 @@ const { mkdirSync, readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const root = join(__dirname, '../knowledge/game/shaders');
 const path = name => join(root, 'assets/compositing', name+'.png');
-const url = name => pathToFileURL(join(root, name+'.html')).href;
+const url = name => pathToFileURL(join(root, name === '果冻按压实验' ? 'deformation' : 'basics', name+'.html')).href;
 const figures = process.argv.includes('--figures');
 const errors = [];
 
@@ -133,7 +133,7 @@ async function compare(page) {
     await page.selectOption('#frame',frame);
     await page.locator('#edge').evaluate(img=>img.decode());
     assert.equal(await page.textContent('#colors'),colors);
-    assert.equal(await page.getAttribute('#edge','src'),'assets/compositing/raster.svg#'+frame);
+    assert.equal(await page.getAttribute('#edge','src'),'../assets/compositing/raster.svg#'+frame);
   }
   await checkRepair(page);
   await checkRecording(page);
@@ -354,7 +354,7 @@ async function checkPreview(page){
 async function checkRepair(page){
   const result=async(view,expected)=>{
     await page.locator('#repair').evaluate(img=>img.decode());
-    assert.equal(await page.getAttribute('#repair','src'),'assets/compositing/damage.svg#'+view);
+    assert.equal(await page.getAttribute('#repair','src'),'../assets/compositing/damage.svg#'+view);
     assert.match(await page.textContent('#repairResult'),expected);
   };
   await result('recent',/完全相同/);

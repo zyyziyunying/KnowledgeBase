@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {step,pressure,width,soleDistance,LAND,LIFT,END} from '../knowledge/game/shaders/footstep.mjs';
-import {footprint,depression} from '../knowledge/game/shaders/step-print.mjs';
-import {grass} from '../knowledge/game/shaders/step-grass.mjs';
-import {snow} from '../knowledge/game/shaders/step-snow.mjs';
+import {step,pressure,width,soleDistance,LAND,LIFT,END} from '../knowledge/game/weather/interaction/footstep.mjs';
+import {footprint,depression} from '../knowledge/game/weather/interaction/step-print.mjs';
+import {grass} from '../knowledge/game/weather/interaction/step-grass.mjs';
+import {snow} from '../knowledge/game/weather/interaction/step-snow.mjs';
 
 test('正常落脚与高跨同路线，高跨无响应，丢弃高度可重现误触',()=>{
   for(let i=0;i<=END*100;i++){

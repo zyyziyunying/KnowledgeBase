@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
-const html=readFileSync(join(__dirname,'../knowledge/game/shaders/雾与远近实验.html'),'utf8');
+const html=readFileSync(join(__dirname,'../knowledge/game/weather/atmosphere/雾与远近实验.html'),'utf8');
 const model=html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
 const {tree,band,transmittance,linear,encode,blend,pine,air}=runInNewContext(
   model+'\n({tree,band,transmittance,linear,encode,blend,pine,air})');

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Walker,Tracks,HZ,REST,routeStart,routeInput,routeTicks,RES,SIZE}
-  from '../knowledge/game/shaders/walk-model.mjs';
+  from '../knowledge/game/weather/interaction/walk-model.mjs';
 
 function start(w,mode){
   const tracks=new Tracks(mode);

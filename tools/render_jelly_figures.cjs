@@ -192,7 +192,7 @@ async function main(){
   const context=await browser.newContext({viewport:{width:1200,height:900}});
   try{
     const page=await context.newPage();
-    await page.goto(pathToFileURL(join(topic,'果冻按压实验.html')).href);
+    await page.goto(pathToFileURL(join(topic,'deformation/果冻按压实验.html')).href);
     await page.waitForFunction(()=>document.querySelector('#depth').value,{},{timeout:8000});
     await page.evaluate(illustrate);
     mkdirSync(out,{recursive:true});
