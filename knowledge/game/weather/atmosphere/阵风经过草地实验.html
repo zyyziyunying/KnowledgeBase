@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阵风怎样经过草地 · W02</title>
+<style>
+:root{--ink:#193e35;--muted:#526b62;--line:#d5dfd8;--teal:#126853;--paper:#fffefa;--gold:#af611a}
+*{box-sizing:border-box}
+body{background:#f5f6f0;margin:0;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;padding:32px 24px;margin:auto}
+header,.brand,.controls,.modes,.heading,.row,.times,.segment{display:flex;align-items:center;gap:10px}
+header,.modes,.row{justify-content:space-between}
+.brand{font-size:13px;color:var(--teal);font-weight:660;letter-spacing:.1em}
+h1{margin:5px 0 0;font-size:clamp(24px,4vw,36px);letter-spacing:.025em}
+h2{font-size:16px;margin:0}
+p{margin:6px 0 18px;color:var(--muted)}
+button{cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;padding:9px 14px;white-space:nowrap}
+button:hover{background:#e4efe8}
+:focus-visible{outline:3px solid #c17a20;outline-offset:2px}
+#blind{align-self:end;margin-bottom:7px}
+#stage,#charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article,.controls,.box{border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.heading{padding:13px 16px;font-weight:650}
+.letter{display:inline-grid;place-items:center;font-size:13px;background:#e1eee5;color:var(--teal);border-radius:50%;width:26px;height:26px}
+.scene,.chart{display:block;width:100%}
+.scene{background:#e9efeb}
+.meaning{font-size:13px;color:var(--muted);padding:10px 15px;text-align:center}
+.controls{margin:12px 0;padding:13px 16px}
+#play{background:var(--teal);border-color:var(--teal);color:white;width:96px}
+#play:hover{background:#074d3f}
+#slow[aria-pressed=true]{background:#e1eee5;border-color:#80a692}
+input{min-width:70px;flex:1;height:26px;cursor:pointer;accent-color:var(--teal)}
+output,.times button,.metrics{font:500 14px/1.5 ui-monospace,Menlo,monospace}
+output{white-space:nowrap}
+.times{gap:4px}
+.times button{padding:7px 10px;font-size:13px}
+.times [aria-current=true]{border-color:var(--teal);background:#e1eee5}
+.modes{margin:22px 0 14px;flex-wrap:wrap}
+.segment{background:#e3e9e2;padding:4px;border-radius:12px;gap:1px}
+.segment button{border:0;background:none;padding:7px 14px;color:var(--muted)}
+.segment button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #17372d1a;font-weight:650}
+.metrics{font-size:13px;color:var(--teal)}
+.box{padding:16px 19px}
+.row span,footer{font-size:13px;color:var(--muted)}
+.chart{height:112px;overflow:visible}
+.points{position:relative}
+.point{position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;background:var(--teal);border-radius:50%}
+.point small{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:12px ui-monospace,Menlo,monospace;color:var(--ink)}
+.point[aria-current=true]{background:var(--gold);outline:4px solid #d099512f}
+@media(max-width:680px){.point{width:6px;height:6px}.point small{font-size:9px;bottom:8px}}
+#charts{margin-top:14px;gap:22px}
+.graph{text-align:center;font-size:13px;color:var(--muted)}
+.graph strong{color:var(--ink);display:block;margin-bottom:4px}
+#insight{margin:13px 0 0;padding-top:13px;border-top:1px solid var(--line);font-size:14px}
+footer{margin-top:15px}
+[hidden]{display:none!important}
+@media(max-width:920px){
+  .controls{flex-wrap:wrap}
+  .times{width:100%;justify-content:center}
+  .modes{justify-content:center}
+}
+@media(max-width:680px){
+  main{padding:16px 12px}
+  header{align-items:start}
+  #blind{padding:7px 10px;margin:0;align-self:center}
+  #stage,#charts{gap:5px}
+  article{border-radius:10px}
+  .heading{flex-direction:column;gap:4px;padding:7px 1px;font-size:13px}
+  .letter{height:21px;width:21px}
+  .meaning{font-size:11px;padding:6px 1px}
+  .scene{aspect-ratio:1.4;object-fit:contain}
+  p{font-size:14px;margin:8px 0 12px}
+  .controls{padding:10px;gap:8px;margin:9px 0}
+  button,.times button{font-size:13px;padding:7px 9px}
+  #play{width:72px}
+  input{order:1;flex-basis:100%;margin:0}
+  .times{order:2;gap:6px}
+  output{margin-left:auto;font-size:12px}
+  .modes{margin:12px 0;gap:6px}
+  .segment{width:100%;justify-content:space-between}
+  .segment button{padding:7px 3px;font-size:12px;flex:auto}
+  .metrics{font-size:12px}
+  .box{padding:12px}
+  .row{display:block}
+  .row span,footer{font-size:12px}
+  .graph{font-size:12px}
+  #charts{gap:10px}
+  #insight{font-size:13px}
+}
+</style>
+<main>
+<header>
+  <div>
+    <div class="brand"><svg width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8H15a3 3 0 1 0-3-3M5 12H26a4 4 0 1 0-4-4M2 16H17a3 3 0 1 1-3 3"/></svg>W02　阵风实验</div>
+    <h1>草浪往哪边走？</h1>
+  </div>
+  <button id="blind">打乱盲看</button>
+</header>
+<p id="prompt"></p>
+<div id="stage"></div>
+<div class="controls">
+  <button id="play">▶　播放</button>
+  <button id="restart">从头看</button>
+  <button id="slow" aria-pressed="true">半速</button>
+  <input type="range" min="0" max="1800" step="1" value="600" aria-label="回放时间（毫秒）">
+  <output></output>
+  <div class="times" aria-label="停帧对照">
+    <button data-ms="600">0.600 s</button>
+    <button data-ms="900">0.900 s</button>
+    <button data-ms="1200">1.200 s</button>
+  </div>
+</div>
+<section id="analysis">
+  <div class="modes">
+    <div class="segment" role="group" aria-label="草根间距与延迟">
+      <button aria-pressed="true">标准间距</button>
+      <button aria-pressed="false">半距 · 延迟不变</button>
+      <button aria-pressed="false">半距 · 速度不变</button>
+    </div>
+    <div class="metrics"></div>
+  </div>
+  <div class="box">
+    <div class="row"><h2>每根草何时弯得最深？</h2><span>从左到右依次为第 1 至 5 株，点越高，峰值越晚。单位为毫秒。</span></div>
+    <div id="charts"></div>
+    <p id="insight"></p>
+  </div>
+  <footer>五根草都只向右弯。每根草弯下和回正各用 450 毫秒。距离用设计像素计，回放速度只影响观看时长。</footer>
+</section>
+</main>
+<script id="model">
+const duration = 1800;
+const layouts = [
+  {spacing:48, delay:150},
+  {spacing:24, delay:150},
+  {spacing:24, delay:75}
+];
+function row(group,layout) {
+  const {spacing,delay} = layouts[layout];
+  const direction = {A:0,B:1,C:-1}[group];
+  return [-2,-1,0,1,2].map(i=>({x:135+i*spacing,peak:900+direction*i*delay}));
+}
+function offset(ms,peak) {
+  const age = Math.abs(ms-peak);
+  return age>=450 ? 0 : 10*(1+Math.cos(Math.PI*age/450));
+}
+function blade(x,d) {
+  return 'M'+(x-4)+' 130 Q'+(x-5)+' 79 '+(x+d)+' 28 Q'+(x+5)+' 79 '+(x+4)+' 130Z';
+}
+function measure(plants) {
+  const span = Math.abs(plants[4].peak-plants[0].peak);
+  return {span, speed:span ? 1000*(plants[4].x-plants[0].x)/span : null};
+}
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const labels={A:'同时弯下',B:'从左到右',C:'从右到左'};
+let order='ABC', layout=0, blind=false, round=0;
+let ms=600, rate=.5, animation=0, origin;
+const cards=Array.from(order,()=>{
+  const el=document.createElement('article');
+  el.innerHTML=`<div class="heading"></div>
+    <svg class="scene" viewBox="0 0 270 152" aria-hidden="true">
+      <rect y="130" width="270" height="22" fill="#d9e3da"/>
+      <path d="M0 130H270" stroke="#91a99e" stroke-width="1"/>
+      ${'<g><path fill="#347653"/><path fill="none" stroke="#92b990" stroke-width="1"/></g>'.repeat(5)}
+    </svg><div class="meaning"></div>`;
+  $('#stage').append(el);
+  return {title:el.firstChild,stems:el.querySelectorAll('g'),summary:el.lastChild};
+});
+function chart(group,plants) {
+  // Fixed axes across panels keep different peak times comparable.
+  const pts=plants.map(({peak},i)=>[10+20*i,58-(peak-900)/10]);
+  const dots=pts.map(([x,y],i)=>`<span class="point" style="left:${x}%;top:${y}px"><small>${plants[i].peak}</small></span>`).join('');
+  const lines=pts.map(p=>p.join(',')).join(' ');
+  return `<div class="graph"><strong>${group} 组</strong><div class="points">
+    <svg class="chart" viewBox="0 0 100 112" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 28H100 M0 58H100 M0 88H100" stroke="#dbe3dc" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <polyline points="${lines}" stroke="#54967f" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+      <path class="now" d="M0 0H100" stroke="#b9742d" stroke-dasharray="4 4" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    </svg>${dots}</div></div>`;
+}
+function draw(){
+  $('input').value=ms;
+  $('input').setAttribute('aria-valuetext',ms+' 毫秒');
+  $('output').textContent=(ms/1000).toFixed(3)+' / 1.800 s';
+  document.querySelectorAll('[data-ms]').forEach(b=>b.setAttribute('aria-current',ms===+b.dataset.ms));
+  for(const card of cards){
+    card.plants.forEach(({x,peak},i)=>{
+      const d=offset(ms,peak);
+      card.stems[i].firstElementChild.setAttribute('d',blade(x,d));
+      card.stems[i].lastElementChild.setAttribute('d',`M${x} 130 Q${x} 79 ${x+d} 28`);
+      if(!blind) card.dots[i].setAttribute('aria-current',Math.abs(peak-ms)<25);
+    });
+  }
+  if(!blind) document.querySelectorAll('.now').forEach(line=>{
+    const y=58-(ms-900)/10;
+    line.setAttribute('visibility',y<0||y>112?'hidden':'visible');
+    line.setAttribute('transform','translate(0 '+y+')');
+  });
+}
+function setup(){
+  $('#blind').textContent=blind?'揭晓顺序':'打乱盲看';
+  $('#prompt').textContent=blind?'观察哪一侧先弯下。每一栏是一起动、向左传、向右传，还是看不出？':'从头看一遍，再停到 0.900 秒。为什么方向相反的两道草浪，看起来完全一样？';
+  $('#analysis').hidden=blind;
+  $('#charts').replaceChildren();
+  cards.forEach((card,i)=>{
+    const g=order[i];
+    card.plants=row(g,layout);
+    card.title.innerHTML=blind?'第 '+(i+1)+' 组':'<span class="letter">'+g+'</span>'+labels[g];
+    card.summary.hidden=blind;
+    if(blind) return;
+    const {span}=measure(card.plants);
+    card.summary.textContent=span?'首尾相差 '+span+' 毫秒':'五株同时达峰';
+    $('#charts').insertAdjacentHTML('beforeend',chart(g,card.plants));
+    card.dots=$('#charts').lastElementChild.querySelectorAll('.point');
+  });
+  const {spacing,delay}=layouts[layout];
+  const {speed}=measure(row('B',layout));
+  $('.metrics').textContent=`B / C　间距 ${spacing} px　时差 ${delay} ms　速度 ${speed} px/s`;
+  $('#insight').textContent=[
+    '试试减半间距。保持每株相差 150 毫秒，草浪从一端走到另一端，还需要多久？',
+    '首尾距离缩短一半，用时仍为 600 毫秒。草浪速度从 320 降到 160 像素每秒。',
+    '每株间隔也减半，首尾只差 300 毫秒。草浪恢复到原来的速度，更多草会同时弯下。'
+  ][layout];
+  draw();
+}
+function pause(){
+  cancelAnimationFrame(animation);
+  animation=0;
+  $('#play').textContent=ms===duration?'▶　重播':'▶　播放';
+}
+function seek(value){ms=value;pause();draw()}
+function tick(now){
+  ms=Math.min(duration,Math.max(0,Math.round((now-origin)*rate)));
+  draw();
+  if(ms===duration) pause();
+  else animation=requestAnimationFrame(tick);
+}
+function play(){
+  if(ms===duration) ms=0;
+  origin=performance.now()-ms/rate;
+  $('#play').textContent='Ⅱ　暂停';
+  animation=requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>animation?pause():play();
+$('#restart').onclick=()=>{seek(0);play()};
+$('#slow').onclick=()=>{
+  rate=rate===1 ? .5 : 1;
+  $('#slow').setAttribute('aria-pressed',rate===.5);
+  if(animation) origin=performance.now()-ms/rate;
+};
+$('input').oninput=e=>seek(+e.target.value);
+document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>seek(+b.dataset.ms));
+const modes=document.querySelectorAll('.segment button');
+modes.forEach((button,i)=>button.onclick=()=>{
+  layout=i;
+  modes.forEach(b=>b.setAttribute('aria-pressed',button===b));
+  setup();
+});
+$('#blind').onclick=()=>{
+  blind=!blind;
+  if(blind){
+    order=['CAB','BCA','CBA','BAC','ACB','ABC'][round++%6];
+    ms=0;
+  }
+  pause();
+  setup();
+};
+setup();
+</script>
+</html>

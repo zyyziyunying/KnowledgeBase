@@ -2,7 +2,7 @@
   "$schema": "../../../schema/evidence-manifest.schema.json",
   "schema_version": 1,
   "topic_id": "game.shaders.rendering",
-  "topic_document": "../../../../knowledge/game/shaders/游戏Shader从水面到护盾.md",
+  "topic_document": "../../../../knowledge/game/shaders/basics/游戏Shader从水面到护盾.md",
   "verified_at": "2026-12-17",
   "baseline_note": "GLSL ES 3.00、Three.js r180 WebGL 路径与 Mindustry v160.8。技术演讲仅作当时设计说明。离线实验、参数和排查步骤为独立教学设计。",
   "claims": [

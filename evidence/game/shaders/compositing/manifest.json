@@ -2,7 +2,7 @@
   "$schema": "../../../schema/evidence-manifest.schema.json",
   "schema_version": 1,
   "topic_id": "game.shaders.compositing",
-  "topic_document": "../../../../knowledge/game/shaders/渲染管线与图层合成.md",
+  "topic_document": "../../../../knowledge/game/shaders/basics/渲染管线与图层合成.md",
   "verified_at": "2026-12-18",
   "baseline_note": "沿用果冻篇的 Flutter 3.44.1。Framework、dart:ui、DisplayList 与 Impeller 均取自同一固定提交。此处核对绘制和合成路径，未测量设备上的渲染通道数、纹理分配次数或耗时。WebGL 2 实验用于比较合成语义。Flutter 层树、paint 计数和像素复查另用 3.47.8，不推断该版本的后端路径。",
   "claims": [

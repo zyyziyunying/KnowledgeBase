@@ -2,7 +2,7 @@
   "$schema": "../../../schema/evidence-manifest.schema.json",
   "schema_version": 1,
   "topic_id": "game.shaders.jelly",
-  "topic_document": "../../../../knowledge/game/shaders/果冻按压与回弹.md",
+  "topic_document": "../../../../knowledge/game/shaders/deformation/果冻按压与回弹.md",
   "verified_at": "2026-12-17",
   "baseline_note": "Three.js r180 的 Ammo 体积示例与物理材质片段，以及 Flutter 固定版本弹簧求解。Plop 仅作交互观察。页面的解析曲面、材质近似和定时回放均为独立教学设计。",
   "claims": [

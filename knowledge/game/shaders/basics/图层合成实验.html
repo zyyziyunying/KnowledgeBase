@@ -179,21 +179,21 @@ select{font:inherit;border-radius:6px;padding:5px;color:inherit;background:white
  </div>
 </section>
 <footer>间距从完全重合到分开。A 直接画到画布，B 先画进透明纹理，前两步展示这张中间画面。次数只统计果冻和整组的 draw 调用，预览复制与取样另计。<br>
-这是用 WebGL 2 绘制的简化果冻。<a href="渲染管线与图层合成.md">阅读讲义</a>　·　<a href="果冻按压实验.html">回到原版四格</a></footer>
+这是用 WebGL 2 绘制的简化果冻。<a href="渲染管线与图层合成.md">阅读讲义</a>　·　<a href="../deformation/果冻按压实验.html">回到原版四格</a></footer>
 <section id="repaint" class="box" aria-labelledby="question">
  <h2 id="question">只移动白圈，果冻也要重画吗？</h2>
  <p>看左上角的高光，它一直没动。猜猜只包主体和包住整组，哪种能让画高光的代码少跑几次？</p>
- <img src="assets/compositing/repaint.svg#frames" width="900" height="216" alt="移动前白圈在果冻左边，向右移动四步后，高光和轮廓都没变。">
+ <img src="../assets/compositing/repaint.svg#frames" width="900" height="216" alt="移动前白圈在果冻左边，向右移动四步后，高光和轮廓都没变。">
  <div class="steps">
   <label>重绘边界 <select id="boundary">
    <option value="none">不加</option><option value="body">只包主体</option><option value="group">包住整个 Stack</option>
   </select></label>
   <output id="counts" for="boundary"></output>
  </div>
- <p class="note">这里回放 Flutter 3.47.8 测试结果。统计移动四步的 paint 调用，首帧另计。上方 WebGL 控件不影响这组数据。<a href="../../../tools/compositing_test.dart">查看测试</a></p>
+ <p class="note">这里回放 Flutter 3.47.8 测试结果。统计移动四步的 paint 调用，首帧另计。上方 WebGL 控件不影响这组数据。<a href="../../../../tools/compositing_test.dart">查看测试</a></p>
 </section>
 <section class="box" id="pixels" aria-labelledby="old-edge">
- <img id="edge" src="assets/compositing/raster.svg#f3" width="450" height="250" alt="A 标记原白圈的左缘，B 标记下一帧白圈的右缘。">
+ <img id="edge" src="../assets/compositing/raster.svg#f3" width="450" height="250" alt="A 标记原白圈的左缘，B 标记下一帧白圈的右缘。">
  <div>
   <h2 id="old-edge">白圈移开，谁补上这点粉色？</h2>
   <p>从 F3 切到 F4，盯着 A 点。选「只包主体」时，主体的 paint 次数没有增加，那里的颜色却变了。</p>
@@ -205,7 +205,7 @@ select{font:inherit;border-radius:6px;padding:5px;color:inherit;background:white
  </div>
 </section>
 <section class="box" id="damage" aria-labelledby="history-title">
- <img id="repair" src="assets/compositing/damage.svg#recent" width="320" height="240" alt="F3 补上小框后与 F4 相同">
+ <img id="repair" src="../assets/compositing/damage.svg#recent" width="320" height="240" alt="F3 补上小框后与 F4 相同">
  <div>
   <h2 id="history-title">同一块 F4，贴到哪一帧上？</h2>
   <p>虚线框里贴入 F4 的像素。把底图从 F3 换成 F2，看看框左边。再试试补上历史。</p>
@@ -272,9 +272,9 @@ select{font:inherit;border-radius:6px;padding:5px;color:inherit;background:white
   <label>触点移动时 <select id="waveNotify"><option value="ring">只通知白圈</option><option value="both">也通知主体</option></select></label>
  </div>
  <div class="waveDemo">
-  <span id="still"><img src="assets/compositing/stripe-frames.png" alt="Flutter 测试 F4，右侧有白圈，花纹只在色带内变化"></span>
+  <span id="still"><img src="../assets/compositing/stripe-frames.png" alt="Flutter 测试 F4，右侧有白圈，花纹只在色带内变化"></span>
   <div>色带放大 · 每次重画只调用一次 drawRect
-   <span id="detail"><img src="assets/compositing/stripe-frames.png" alt=""></span>
+   <span id="detail"><img src="../assets/compositing/stripe-frames.png" alt=""></span>
    <span>取样 (80, 32) <i id="swatch"></i><b id="waveSample"></b></span>
   </div>
  </div>
@@ -296,9 +296,9 @@ select{font:inherit;border-radius:6px;padding:5px;color:inherit;background:white
   <span id="match" role="status"></span>
  </div>
  直接着色 · 64 轮
- <div class="crop"><img src="assets/compositing/texture-strips.png" alt="直接着色的色带"></div>
+ <div class="crop"><img src="../assets/compositing/texture-strips.png" alt="直接着色的色带"></div>
  预生成后画图 · 最近邻采样
- <div class="crop"><img id="bakedStrip" src="assets/compositing/texture-strips.png" alt="按选定分辨率预生成的色带"></div>
+ <div class="crop"><img id="bakedStrip" src="../assets/compositing/texture-strips.png" alt="按选定分辨率预生成的色带"></div>
  <p class="note">Flutter 3.47.8 测试 · F4 固定为 3 倍输出，只包主体，只通知白圈。这里放大色带，差异按原始整帧像素计算。</p>
  <div class="math">
   <b>画面相同后，试算要用几次才能省下工作</b>
@@ -366,7 +366,7 @@ $('boundary').onchange=showPaintCounts;
 showPaintCounts();
 function showFrame(){
   const frame=$('frame').value;
-  $('edge').src='assets/compositing/raster.svg#'+frame;
+  $('edge').src='../assets/compositing/raster.svg#'+frame;
   $('colors').value=frame==='f3'?'A 白色　B 粉色':'A 粉色　B 白色';
 }
 $('frame').onchange=showFrame;
@@ -378,7 +378,7 @@ function showRepair(){
   const expanded=$('expand').checked;
   const view=!old?'recent':expanded?'repaired':'older';
   const result=old&&!expanded?'漏掉 262 个像素，旧白圈还留了一截。':'与 F4 完全相同。';
-  $('repair').src='assets/compositing/damage.svg#'+view;
+  $('repair').src='../assets/compositing/damage.svg#'+view;
   $('repair').alt=$('previous').value+' 补 '+(expanded?64:44)+' × 24，'+result;
   $('repairResult').textContent=result;
 }
@@ -458,8 +458,8 @@ showCost();
 const editRows=['直接着色','照用旧图','变化时重做','旧图换通道'].map(name=>{
   const row=document.createElement('div');
   row.className='editRow';
-  row.innerHTML='<b>'+name+'</b><div class="editFrame"><img alt="" src="assets/compositing/stripe-changes.png"></div>'+
-    '<div class="editCrop"><img alt="" src="assets/compositing/stripe-changes.png"></div><div><strong></strong><small></small></div>';
+  row.innerHTML='<b>'+name+'</b><div class="editFrame"><img alt="" src="../assets/compositing/stripe-changes.png"></div>'+
+    '<div class="editCrop"><img alt="" src="../assets/compositing/stripe-changes.png"></div><div><strong></strong><small></small></div>';
   $('comparisons').append(row);
   return row;
 });
@@ -488,7 +488,7 @@ showChange();
 const dragCards=['直接替换','丢弃过时结果','合并请求'].map(name=>{
   const card=document.createElement('div');
   card.className='dragCard';
-  card.innerHTML='<span class="dragShot"><img alt="" src="assets/compositing/drag-frames.png"></span>'+
+  card.innerHTML='<span class="dragShot"><img alt="" src="../assets/compositing/drag-frames.png"></span>'+
     '<b>'+name+'</b><strong></strong><small class="dragDiff"></small><small class="dragCounts"></small>';
   $('dragCards').append(card);
   return card;
@@ -550,7 +550,7 @@ const previewMetrics=[
 const previewCards=['始终高清','宽高各减半','减少计算轮数'].map(name=>{
   const card=document.createElement('div');
   card.className='previewCard';
-  const img='<img src="assets/compositing/preview-frames.png" alt="">';
+  const img='<img src="../assets/compositing/preview-frames.png" alt="">';
   card.innerHTML='<span class="previewShot">'+img+'</span><b>'+name+'</b><strong></strong>'+
     '<small class="previewDiff"></small><small class="previewCounts"></small><span class="previewCrop">'+img+'</span>';
   $('previewCards').append(card);

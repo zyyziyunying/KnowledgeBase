@@ -5,7 +5,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
-const html = readFileSync(join(__dirname, '../knowledge/game/shaders/果冻按压实验.html'), 'utf8');
+const html = readFileSync(join(__dirname, '../knowledge/game/shaders/deformation/果冻按压实验.html'), 'utf8');
 const model = html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
 const { evolve, replay, height, projection, depthLabel, contact } =
   runInNewContext(model + '\n({evolve,replay,height,projection,depthLabel,contact})');

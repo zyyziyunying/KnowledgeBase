@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雾怎样分出远近？ · W04</title>
+<style>
+:root{--ink:#193d37;--teal:#116b5b;--sub:#506861;--edge:#d8e0db;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f0;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:30px 24px}
+header,.tag,.tools,.heading,.modes,.bar,.line,.legend,.label,.measure{display:flex;align-items:center;gap:10px}
+header,.bar,.heading,.label,.measure{justify-content:space-between}
+.tag{font-size:13px;font-weight:650;letter-spacing:.12em;color:var(--teal)}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:.02em;line-height:1.35;margin:6px 0 0}
+h2{font-size:16px;margin:0}
+.tools{align-self:end;margin-bottom:4px}
+p{margin:7px 0 18px;color:var(--sub)}
+button{font:inherit;font-size:14px;background:var(--paper);border:1px solid var(--edge);padding:8px 14px;color:var(--ink);border-radius:10px;white-space:nowrap;cursor:pointer}
+button:hover{background:#e3eee6}
+:focus-visible{outline:3px solid #b67a33;outline-offset:2px}
+#views,.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article,section{background:var(--paper);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.heading{padding:12px 17px}
+.heading span,footer,.legend,.measure,small{font-size:13px;color:var(--sub)}
+.scene svg{display:block;width:100%}
+.data{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:12px 18px 15px}
+.measure{gap:2px}
+strong,output{font:600 15px/1.55 ui-monospace,Menlo,monospace;color:var(--ink)}
+.meter{height:5px;background:#e3ebe6;border-radius:4px;margin:5px 0 3px}
+.meter i{display:block;background:#307b68;height:100%;border-radius:4px}
+small{font-size:12px}
+section{margin-top:14px;padding:16px 18px}
+.modes{padding:4px;background:#e7ede7;border-radius:12px;gap:1px}
+.modes button{background:none;padding:6px 15px;border:0;color:var(--sub)}
+.modes [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #17382f18;font-weight:650}
+#lock[aria-pressed=true]{background:#e3efe8;border-color:#64a08c;color:#105140}
+#run{background:var(--teal);color:white;border-color:var(--teal)}
+#run:hover{background:#074c40}
+.sliders{gap:40px;margin-top:14px}
+.label{font-weight:600;font-size:14px}
+input{display:block;width:100%;cursor:pointer;accent-color:var(--teal);margin:4px 0 0;height:26px}
+.legend{justify-content:space-between;font-size:12px}
+#insight{font-size:14px;border-top:1px solid var(--edge);margin:14px 0 0;padding-top:12px;color:var(--ink)}
+footer{margin-top:13px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .bar{flex-wrap:wrap}
+ .data{gap:12px;padding:10px 12px}
+ .measure{flex-direction:column;gap:0}
+ .data>div{text-align:center}
+ .heading{padding:10px 12px}
+ .heading span{font-size:12px}
+}
+@media(max-width:680px){
+ main{padding:15px 12px}
+ .tools{gap:4px;margin-bottom:2px}
+ button{padding:7px 10px;font-size:13px}
+ .tools button{font-size:12px;padding:6px 8px}
+ p{font-size:14px;margin:8px 0 11px}
+ #views{gap:8px;grid-template-columns:1fr}
+ article{border-radius:12px}
+ .heading{padding:6px 12px}
+ h2{font-size:14px}
+ .scene{overflow:hidden}
+ .scene svg{margin-top:-5%;margin-bottom:-1%}
+ .data{gap:16px;padding:6px 13px 8px}
+ .measure{flex-direction:row;font-size:12px}
+ .meter{margin:3px 0;height:4px}
+ strong{font-size:13px}
+ small{font-size:11px}
+ section{margin-top:9px;padding:10px}
+ .bar,.line,.modes{width:100%;gap:5px}
+ .line{justify-content:space-between}
+ .modes button{padding:5px;flex:1}
+ .sliders{gap:15px;margin-top:12px}
+ .label,.legend,output{font-size:12px}
+ #insight,footer{font-size:12px}
+}
+@media(max-width:365px){header{display:block}.tools{margin-top:8px}.measure{display:block}.measure strong{display:block}}
+</style>
+<main>
+<header>
+  <div>
+    <div class="tag"><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10H22 M9 14H28 M2 18H17 M21 18H26 M8 22H22 M8 6a7 7 0 0 1 13 0"/></svg>W04　雾与距离</div>
+    <h1>雾怎样分出远近？</h1>
+  </div>
+  <div class="tools"><button id="blind">打乱盲看</button><button id="reset">重置</button></div>
+</header>
+<p id="question"></p>
+<div id="views"></div>
+<section>
+  <div class="bar">
+    <div class="modes" role="group" aria-label="雾浓度预设">
+      <button data-k="0">无雾</button><button data-k="8">薄霾</button>
+      <button data-k="18">轻雾</button><button data-k="30">雾</button><button data-k="62">浓雾</button>
+    </div>
+    <div class="line"><button id="lock" aria-pressed="false">固定大小与位置</button><button id="run">▶　拉近中树</button></div>
+  </div>
+  <div class="sliders">
+    <div>
+      <div class="label"><label for="density">雾浓度 k</label><output id="k"></output></div>
+      <input id="density" type="range" min="0" max="80" step="1" value="18">
+      <div class="legend"><span>0　通透</span><span>0.80　浓</span></div>
+    </div>
+    <div>
+      <div class="label"><label for="distance">中树距离</label><output id="d"></output></div>
+      <input id="distance" type="range" min="10" max="80" step="1" value="40">
+      <div class="legend"><span>1　近端</span><span>8　远端</span></div>
+    </div>
+  </div>
+  <p id="insight"></p>
+</section>
+<footer>百分比为树冠与背景的亮度差相对无雾时的保留量。ΔY 为当前亮度差。距离用相对单位表示。</footer>
+</main>
+<script id="model">
+const fog='#e1eae8',pine='#174943';
+function linear(hex){
+  return hex.slice(1).match(/../g).map(pair=>{
+    const c=parseInt(pair,16)/255;
+    return c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
+  });
+}
+function encode(rgb){
+  return '#'+rgb.map(v=>Math.round(255*(v<=.0031308 ? 12.92*v : 1.055*v**(1/2.4)-.055)).toString(16).padStart(2,'0')).join('');
+}
+const luminance=rgb=>.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+const air=linear(fog);
+function blend(rgb,t){return rgb.map((v,i)=>v*t+air[i]*(1-t))}
+function transmittance(kind,k,d){return Math.exp(-k*(kind==='flat'?8:d))}
+function tree(kind,k,d,lock){
+  const t=transmittance(kind,k,d);
+  const u=lock ? 3/7 : (d-1)/7;
+  const crown=blend(linear(pine),t);
+  return {d,t,delta:Math.abs(luminance(air)-luminance(crown)),color:encode(crown),
+    size:1-.46*u,foot:244-46*u};
+}
+function band(k){
+  return transmittance('depth',k,8)<=.10 && transmittance('depth',k,1)>=.60;
+}
+</script>
+<script>
+const $=selector=>document.querySelector(selector);
+const presetButtons=document.querySelectorAll('[data-k]');
+const zones=['近树','中树','远树'];
+let paused=false;
+let order=['flat','depth'],blind=false,lock=false,animation=0;
+const cards=order.map(()=>{
+  const card=document.createElement('article');
+  card.innerHTML='<div class="heading"><h2></h2><span></span></div><div class="scene"></div><div class="data"></div>';
+  $('#views').append(card);
+  return {title:card.querySelector('h2'),extra:card.querySelector('.heading span'),scene:card.querySelector('.scene'),data:card.lastChild};
+});
+function drawTree(p,x,fixed){
+  const tint=hex=>encode(blend(linear(hex),p.t));
+  const bough=tint('#31685a'),tip=tint('#50816a'),shadow=tint('#123b39');
+  // The outer silhouette always uses the same crown color. Branch details stay inside it.
+  return `<g transform="translate(${x} ${p.foot}) scale(${p.size})">
+    <path visibility="${fixed?'hidden':'visible'}" fill="${tint('#709387')}" d="M-52 1 Q-28 -3 0 -2 T61 1 Q12 6 -52 1"/>
+    <path fill="${tint('#604938')}" d="M-6 0 L-2 -130 H2 L6 0Z"/>
+    <path fill="${p.color}" d="M0 -196 Q-4 -179 -15 -161 L-9 -163 Q-16 -148 -26 -140 L-17 -141 Q-24 -127 -35 -120 L-24 -122 Q-32 -106 -46 -97 L-30 -100 Q-40 -82 -54 -74 L-37 -77 Q-47 -58 -63 -50 L-43 -53 Q-52 -38 -71 -30 Q-46 -26 -29 -32 L-36 -25 Q-19 -23 0 -29 Q16 -23 35 -25 L29 -32 Q48 -26 70 -30 Q52 -40 43 -53 L62 -50 Q46 -59 37 -77 L55 -74 Q39 -83 31 -100 L46 -97 Q31 -109 25 -122 L35 -120 Q24 -129 17 -141 L26 -140 Q16 -150 9 -163 L15 -161 Q5 -178 0 -196Z"/>
+    <path fill="${shadow}" d="M3 -157 L10 -135 L3 -139 L18 -114 L8 -117 Q20 -95 34 -88 L15 -91 Q28 -72 45 -64 L20 -68 Q32 -50 52 -40 Q23 -44 4 -54 L13 -41 L-2 -46Z"/>
+    <path fill="${bough}" d="M-1 -185 L-10 -165 L-4 -168 Q-10 -152 -19 -145 L-8 -150 Q-12 -139 -26 -126 Q-11 -127 -4 -135 L7 -130 L-1 -146 L6 -143 L-1 -160Z
+      M-10 -126 Q-18 -112 -35 -102 L-21 -105 L-28 -100 Q-7 -105 1 -118 L15 -109 L5 -123 L-9 -114Z
+      M-14 -100 Q-25 -85 -41 -79 Q-21 -80 -10 -87 L-17 -80 Q-4 -83 3 -92 L21 -85 L6 -104 L-13 -90Z
+      M-20 -76 Q-28 -65 -49 -54 Q-26 -58 -16 -63 L-23 -55 Q-7 -59 -2 -68 L13 -63 L2 -78 L-22 -64Z
+      M-27 -53 Q-37 -41 -55 -34 Q-34 -34 -18 -41 L-23 -34 Q-10 -35 1 -47 L19 -39 L4 -55 L-9 -47 L-3 -54 L-30 -42Z"/>
+    <path fill="${tip}" d="M-7 -137L-21 -127L-12 -135Z M-14 -114L-30 -104L-20 -108Z M-25 -88L-37 -81L-21 -85Z M-16 -71L-37 -59L-24 -63Z M-24 -47L-42 -37L-28 -42Z"/>
+  </g>`;
+}
+function landscape(kind,k,plants,id,fixed){
+  const ground=(hex,d)=>encode(blend(linear(hex),transmittance(kind,k,d)));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 266" role="img" aria-label="从左到右三棵松树">
+    <defs><linearGradient id="land${id}" gradientUnits="userSpaceOnUse" x1="0" y1="198" x2="0" y2="244">
+      ${Array.from({length:8},(_,j)=>`<stop offset="${j/7}" stop-color="${ground('#95af9b',8-j)}"/>`).join('')}
+    </linearGradient></defs>
+    <rect width="510" height="266" fill="${fog}"/>
+    <path visibility="${fixed?'hidden':'visible'}" fill="url(#land${id})" d="M0 184 Q114 179 256 183 T510 180V266H0Z"/>
+    ${plants.map((p,i)=>drawTree(p,[85,255,425][i],fixed)).join('')}
+  </svg>`;
+}
+function draw(){
+  const k=+$('#density').value/100, middle=+$('#distance').value/10;
+  $('#k').textContent=k.toFixed(2);
+  $('#d').textContent=middle.toFixed(1);
+  $('#density').setAttribute('aria-valuetext',k.toFixed(2));
+  $('#distance').setAttribute('aria-valuetext',middle.toFixed(1));
+  $('#lock').setAttribute('aria-pressed',lock);
+  presetButtons.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===+$('#density').value));
+  cards.forEach((card,i)=>{
+    const kind=order[i];
+    const plants=[1,middle,8].map(d=>tree(kind,k,d,lock));
+    card.title.textContent=blind?['甲','乙'][i]:kind==='flat'?'全屏蒙色':'按距离衰减';
+    card.extra.textContent=blind?'':kind==='flat'?'全画面同一强度':'逐棵读取距离';
+    card.scene.innerHTML=landscape(kind,k,plants,i,lock);
+    card.data.hidden=blind;
+    if(!blind) card.data.innerHTML=plants.map((p,j)=>`<div>
+      <div class="measure"><span>${zones[j]}</span><strong>${(100*p.t).toFixed(1)}%</strong></div>
+      <div class="meter"><i style="width:${p.t*100}%"></i></div><small>ΔY ${p.delta.toFixed(3)}</small>
+    </div>`).join('');
+  });
+  $('#insight').hidden=blind;
+  $('footer').hidden=blind;
+  $('#blind').textContent=blind?'揭晓顺序':'打乱盲看';
+  $('#question').textContent=blind?'拉近中树，观察哪一幅里的树逐渐变清楚。判断不出时也可以记录下来。':'先看右边的远树，再比较左边的近树。两幅画的远树反差始终相同。';
+  const stage=k===0?'无雾时，两幅画完全相同。试试薄霾。':band(k)?
+    '距离雾的远树保留不超过 10% 的反差，近树仍保留至少 60%。目前在设定的观察区间内。':
+    k<.29?'试着把浓度调到 0.29 至 0.51，观察远树淡下去时，近树还保留多少反差。':
+    '浓度继续增大，距离雾的近树也已低于 60% 的反差。';
+  $('#insight').textContent=lock?'大小和位置已锁定，地面和投影已隐藏。有雾时改变中树距离，观察哪一组的中树会变清楚。':stage;
+}
+function stop(){
+  cancelAnimationFrame(animation);
+  animation=0;
+  $('#run').textContent='▶　拉近中树';
+}
+$('#run').onclick=()=>{
+  if(animation){
+    stop();paused=true;
+    $('#run').textContent='▶　继续拉近';
+    return;
+  }
+  const start=performance.now()-(paused?(80-Number($('#distance').value))*80:0);
+  paused=false;
+  $('#run').textContent='Ⅱ　暂停';
+  let last=-1;
+  function tick(now){
+    const t=Math.min(1,Math.max(0,(now-start)/5600));
+    const v=80-Math.round(70*t);
+    if(v!==last){$('#distance').value=v;draw();last=v}
+    if(t<1) animation=requestAnimationFrame(tick);else stop();
+  }
+  animation=requestAnimationFrame(tick);
+};
+$('#density').oninput=draw;
+$('#distance').oninput=()=>{stop();draw()};
+presetButtons.forEach(b=>b.onclick=()=>{$('#density').value=b.dataset.k;draw()});
+$('#lock').onclick=()=>{lock=!lock;draw()};
+$('#blind').onclick=()=>{
+  stop();
+  blind=!blind;
+  if(blind) order=Math.random()<.5 ? ['depth','flat'] : ['flat','depth'];
+  draw();
+};
+$('#reset').onclick=()=>{
+  stop();blind=false;lock=false;order=['flat','depth'];
+  $('#density').value=18;$('#distance').value=40;draw();
+};
+draw();
+</script>
+</html>

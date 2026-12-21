@@ -1,18 +1,29 @@
 # 游戏调研路线
 
-更新于 2026-12-18。这里记录接下来要回答的问题、先后顺序和完成标准。研究结论、实验和证据留在各专题中。
+更新于 2026-12-21。这里记录接下来要回答的问题、先后顺序和完成标准。研究结论、实验和证据留在各专题中。
 
 ## 已有成果
 
-- Shader 01 · [果冻按压与回弹](shaders/果冻按压与回弹.md) · [四格对照实验](shaders/果冻按压实验.html) · [源码证据](../../evidence/game/shaders/jelly/manifest.json)
-- 延伸篇 · [渲染管线与图层合成](shaders/渲染管线与图层合成.md) · [双果冻合成实验](shaders/图层合成实验.html) · [源码证据](../../evidence/game/shaders/compositing/manifest.json)
+- Shader 01 · [果冻按压与回弹](shaders/deformation/果冻按压与回弹.md) · [四格对照实验](shaders/deformation/果冻按压实验.html) · [源码证据](../../evidence/game/shaders/jelly/manifest.json)
+- 延伸篇 · [渲染管线与图层合成](shaders/basics/渲染管线与图层合成.md) · [双果冻合成实验](shaders/basics/图层合成实验.html) · [源码证据](../../evidence/game/shaders/compositing/manifest.json)
 - 场景美术 · [游戏道具如何融入场景](scene-art/游戏道具如何融入场景.md) · [长椅对照实验](scene-art/长椅对照实验.html) · [阶段总结与问题清单](scene-art/游戏道具如何融入场景.md#7-阶段总结与问题清单)
+- [实时天气系统](weather/README.md) · [分项进度与下一步](weather/ROADMAP.md#当前计划)
 
 ## 下次从这里开始
 
+### 实时天气系统
+
+从[天气研究的当前计划](weather/ROADMAP.md#当前计划)确认范围。角色与地表的接触见 [W13 压草与踩雪](weather/ROADMAP.md#w13-压草与踩雪)。
+
+静态积雪的复查顺序见 [W11 从雪面到庭院](weather/README.md#w11-从雪面到庭院)，风与天光的观察见[第一阶段复审](weather/integration/实时天气系统第一阶段复审.md#复审发现的问题与优先顺序)。
+
+完整的实验顺序、对照条件和追加技术投入的依据由[实时天气系统调研路线](weather/ROADMAP.md)维护。天气实验沿用独立的 W 编号，可与 Shader 05 的持续状态、06 的可读性和 07 的性能研究交叉复用。
+
+### 材质研究
+
 **Shader 02 · 同一造型换成玻璃、软胶、金属或绒毛，辨认材质最依赖哪条视觉线索？**
 
-1. 先用[宝珠换光实验](ai-game-development/宝珠换光实验.html)和[果冻按压实验](shaders/果冻按压实验.html)固定造型、灯位与相机。选有制作分享和固定版本源码的参考实现，分开记录画面观察与实现依据。
+1. 先用[宝珠换光实验](ai-game-development/宝珠换光实验.html)和[果冻按压实验](shaders/deformation/果冻按压实验.html)固定造型、灯位与相机。选有制作分享和固定版本源码的参考实现，分开记录画面观察与实现依据。
 2. 在同一明暗背景前转灯、转相机。先对照软胶和玻璃，加入背后的字样，观察透射和粗糙度。再加入金属和绒毛，检查反射颜色和边缘细节。
 3. 每次只关闭一个效果，保留最容易混淆的角度。检查静帧和连续转动时能否看出同一差别。
 
@@ -20,7 +31,7 @@
 
 ## 后续 Shader 方向
 
-以下是建议顺序。按需要可跳到某一行，编号保留，便于以后接着讨论。已有案例见[游戏 Shader 入门](shaders/游戏Shader从水面到护盾.md)，下表列的是仍需验证的问题。
+以下是建议顺序。按需要可跳到某一行，编号保留，便于以后接着讨论。已有案例见[游戏 Shader 入门](shaders/basics/游戏Shader从水面到护盾.md)，下表列的是仍需验证的问题。
 
 | 编号与方向 | 下一轮要回答什么 | 怎样对照，留下什么 |
 | --- | --- | --- |

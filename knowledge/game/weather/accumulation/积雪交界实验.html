@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪落在交界处 · W11</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2ed;color:#1a3547;font:15px/1.6 system-ui,"PingFang SC",sans-serif}
+main{width:min(96%,1080px);margin:16px auto}
+header,nav,.row,.pair,.depth,footer{display:flex;align-items:center;gap:9px}
+header,.row,footer{justify-content:space-between}
+header{margin:0 2px 12px}
+h1{margin:0;font:600 clamp(23px,3vw,33px) "Songti SC",serif;letter-spacing:.06em}
+small,output{font:600 14px ui-monospace,Menlo,monospace;letter-spacing:0;color:#37617a}
+small{font-size:12px}
+button{cursor:pointer;background:transparent;color:inherit;white-space:nowrap;border:1px solid #c8d3d6;font:inherit;font-size:14px;padding:6px 13px;border-radius:8px}
+button:hover{background:#e9efef}
+button:focus-visible,input:focus-visible{outline:3px solid #c8853c}
+button[aria-pressed=true]{background:#204c64;border-color:#204c64;color:white}
+article{background:#fffefa;border:1px solid #d9dddd;border-radius:17px;overflow:hidden;box-shadow:0 14px 32px #34556e0c}
+canvas{display:block;width:100%;aspect-ratio:1000/458}
+.panel{padding:14px 18px;display:grid;gap:12px}
+.depth label,.pair span{font-size:14px;font-weight:600}
+output{min-width:4.4em;font-size:16px;color:#985024}
+input{cursor:pointer;flex:1;min-width:30px;accent-color:#ae6031}
+.depth button,.pair button{font-size:13px;padding:5px 12px}
+.pair{gap:5px}
+.pair span{margin-right:6px}
+footer{margin:10px 4px;color:#496174;font-size:14px}
+details{margin:10px 4px;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+p{margin:6px 0}
+@media(min-width:901px) and (max-height:800px){
+ main{width:min(95%,1060px,max(845px,calc((100dvh - 235px)*2.18)));margin:10px auto}
+ .panel{padding:10px 14px;gap:8px}
+ header{margin-bottom:8px}
+}
+@media(max-width:900px){
+ header,.row{flex-wrap:wrap}
+ nav{width:100%;gap:4px}
+ nav button{padding:6px 4px;flex:1;font-size:13px}
+ .panel{padding:12px}
+ .row,.depth{gap:7px}
+ .pair{width:100%}
+ .pair button{flex:1;padding:6px 4px}
+ .depth{flex-wrap:wrap}
+ .depth button{padding:4px 7px}
+ footer{font-size:13px;align-items:flex-start}
+}
+@media(max-width:550px){
+ canvas{aspect-ratio:1000/630}
+ .depth{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ .depth label{grid-column:span 2}
+ output{grid-column:span 2;text-align:right}
+ input{grid-column:1/-1;width:100%;margin:0;height:24px}
+ .depth button{padding:5px 2px}
+ #guide{width:100%}
+ .pair span{min-width:4.2em}
+ .panel{gap:8px 4px}
+ small{font-size:11px}
+}
+</style>
+<main>
+<header>
+<h1>雪落在交界处 <small>W11</small></h1>
+<nav aria-label="观察位置">
+<button>全景</button><button>草根</button><button>柱脚</button><button>枝头</button><button>屋檐</button><button>横栏</button>
+</nav>
+</header>
+<article>
+<canvas width="2000" height="916" role="img" aria-label="松枝、木屋、枯草和栅栏的积雪对照"></canvas>
+<div class="panel">
+<div class="depth"><label for="height">地面积雪</label><output for="height"></output>
+<input type="range" min="0" max="60" step="1" value="30" id="height">
+<button data-h="0">无雪</button><button data-h="10">薄雪</button><button data-h="30">半积雪</button><button data-h="60">深雪</button>
+</div>
+<div class="row">
+<div class="pair" role="group" aria-label="接地方式"><span>草根柱脚</span><button data-bury="0">整体露出</button><button data-bury="1">按雪深埋入</button></div>
+<div class="pair" role="group" aria-label="上沿造型"><span>上沿积雪</span><button data-cap="0">轮廓内涂白</button><button data-cap="1">雪帽外扩</button></div>
+<button id="guide" aria-pressed="false">显示标尺</button>
+</div>
+</div>
+</article>
+<footer><div id="hint"></div><button id="reset">重置</button></footer>
+<details><summary>看懂这个对照</summary>
+<p>先保持 30 cm，切换「草根柱脚」。看中间五株草露出多少，左边的木柱在哪里结束。再单独切换「上沿积雪」，看枝梢、横栏和屋檐能否改变原来的外形。</p>
+<p>标尺只量前景，1 个设计像素代表 1 cm。草根和柱脚近景里，蓝色虚线是原地面，红色虚线是当前雪面。五株草高 12、25、37、52、68 cm。按雪深埋入时，草尖恰好齐平就算埋住。</p>
+<p>滑杆直接指定雪深，随时可倒退。上方的雪帽是按支撑轮廓画的示意，厚度系数各异。没有模拟风吹、融化、物体承重或降雪遮挡，不能用它预测檐下的雪量。</p>
+</details>
+</main>
+<script id="model">
+const heights=[12,25,37,52,68];
+const roots=[441,472,501,532,560];
+const ground=418;
+const railTop=246,railBottom=311,railWidth=26;
+function state(h,buried=true,cap=true){
+  const rise=buried?h:0;
+  const thick=cap?h:0;
+  const rail=thick*.35;
+  return {h,surface:ground-h,cut:ground-rise,
+    blades:heights.map(v=>Math.max(0,v-rise)),post:ground-rise-201,
+    rail,slot:railBottom-rail-railTop-railWidth,
+    postCap:thick*.52,branch:thick*.38,roof:thick*.42,
+    cover:Math.min(1,h/14),groundCover:Math.min(1,h/7)};
+}
+</script>
+<script>
+const $=q=>document.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d');
+const sceneViews=[[500,229,1000],[500,380,292],[357,365,292],[219,129,440],[755,119,465],[657,279,370]];
+const tips=[
+ '固定雪深，一次只切换一组。点击上方位置可放大接缝。',
+ '先看五株草的根部，再看最短的一株何时消失。',
+ '看左边的立柱。深雪时，柱脚还会露出完整的切面吗？',
+ '看针叶间的透空处，再看雪块能否越过枝梢。',
+ '看挡雪木后侧的隆起和檐口的外伸，窗框下方保持露出。',
+ '看上下两道横木中间的空隙，再看雪帽如何收在立柱旁。'
+];
+let view=0,bury=true,cap=true,guide=false;
+function path(fill,d){c.fillStyle=fill;c.fill(new Path2D(d))}
+function stroke(color,w,d){c.lineWidth=w;c.strokeStyle=color;c.lineCap='round';c.stroke(new Path2D(d))}
+function rect(color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function dot(color,x,y,r,b=r){
+  c.beginPath();c.ellipse(x,y,r,b,0,0,Math.PI*2);c.fillStyle=color;c.fill();
+}
+function grad(y1,y2,...colors){
+  const g=c.createLinearGradient(0,y1,0,y2);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+}
+function glow(x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');dot(g,x,y,r);
+}
+function alpha(a,fn){c.save();c.globalAlpha*=a;fn();c.restore()}
+function random(i){const v=12387.2*Math.sin(i*985.23);return v-Math.floor(v)}
+function sky(s){
+  rect(grad(-100,244,'#4d89ac','#a5c8d5','#f4d6b5','#ffce9a'),-400,-200,1800,916);
+  glow(457,121,136,'#ffefb7e0');dot('#fff8d9',457,121,26);
+  path('#ffe9d29c','M301 86Q411 69 444 79Q477 69 515 84L600 91Q438 87 301 86');
+  path('#9c9eb4','M-100 222L287 103L365 161L419 147L500 192L596 100L619 127L703 71L1150 210V550H-100Z');
+  alpha(s.cover,()=>path('#ffedde','M290 104L365 161L320 140L326 157L284 118L222 143Z M500 192L596 100L619 127L703 71L600 165L589 133L556 164L560 151Z'));
+  path('#758ba2','M-100 130L231 142L376 211L484 188L556 211L729 117L1130 185V510H-100Z');
+  for(let i=0;i<124;i++){
+    const x=i*10-100,y=235+17*Math.sin(x/67),h=30+66*random(i);
+    for(let j=0;j<4;j++){
+      const w=h*(.21-.035*j),b=y-j*.19*h;
+      path('#496c7d',`M${x-w} ${b}l${w} ${-h*.5}l${w} ${h*.5}Z`);
+    }
+  }
+  rect(grad(146,290,'#d3d7dc00','#c9ccd6df'),-200,146,1400,210);
+  const slope='M-200 246Q147 199 327 245T777 218L1250 206V700H-200Z';
+  path('#94896a',slope);
+  alpha(s.groundCover,()=>path(grad(218,340,'#ffe9d1','#acc8df','#7b9bb8'),slope));
+}
+function house(s){
+  // The snow follows the roof slope. The side nearest the viewer turns down at the eave.
+  path('#774b39','M655 98H1080V280H655Z');
+  for(let i=0;i<11;i++){
+    rect(i%2?'#93624a':'#895942',655,149+i*13,460,12);
+    stroke('#533633',1.8,`M655 ${161+i*13}h475`);
+  }
+  for(const x of [691,867,996]){
+    rect('#523935',x-6,172,76,84);rect('#dca16c',x,177,64,73);
+    rect(grad(180,245,'#ffac4c','#ffeb96'),x+3,180,58,65);
+    rect('#925235',x+29,180,6,65);rect('#815039',x+3,209,58,5);
+    glow(x+32,217,62,'#ffab4740');
+  }
+  rect(grad(141,185,'#1e2332c9','#25334a00'),655,141,480,44);
+  rect('#533735',650,139,23,151);
+  path('#463336','M604 128L726 22L1110 22L992 137L608 149Z');
+  path('#925844','M604 122L725 12H1110L992 125L604 137Z');
+  for(let i=0;i<9;i++)stroke('#673e32',2,`M${630+47*i} 131l119 -116`);
+  stroke('#c2875c',4,'M608 137L995 125');
+  const h=s.roof;
+  alpha(s.cover,()=>{
+    if(!h)c.clip(new Path2D('M604 122L725 12H1110L992 125L604 137Z'));
+    path('#9cb7ce',`M${604-h*.44} 122L725 ${12-h*.46}H1110L992 125L604 137Z`);
+    path(grad(30,129,'#f1f5ff','#fff5e2','#d7e7f2'),`M${604-h*.44} ${122-h*.38}L725 ${12-h*.46}H1110L992 ${122-h}L876 ${125-h*.72}Q772 ${131-h*.35} 667 ${131-h*.98}Z`);
+    if(h>0){
+      path('#9cbad1',`M${604-h*.44} ${122-h*.38} Q${598-h*.44} ${139+h*.14} 624 ${137+h*.2} Q702 ${132+h*.33} 762 ${133+h*.45} Q860 ${132+h*.23} 916 ${127+h*.32} L991 126V102L650 112Z`);
+      path(grad(92,137,'#fff7e7','#ebf4fa','#cdddec'),`M${604-h*.44} ${122-h*.38} L645 86L1010 89L991 122Q945 ${126+h*.1} 904 125Q859 122 812 ${130+h*.18}Q744 ${135+h*.27} 715 132Q660 127 634 134Q${593-h*.38} 141 ${604-h*.44} ${122-h*.38}Z`);
+      path(grad(82-h*.55,91,'#fffdf1','#e1ebf2','#a1b7d1'),`M656 89Q708 ${89-h*.64} 770 ${85-h*.44}T1009 ${79-h*.48}L1000 87L653 96Z`);
+    }
+  });
+  for(const x of [692,822,951])stroke('#4a3b3d',6,`M${x} 104l4 -25`);
+  stroke('#634233',13,'M653 93L1020 83');stroke('#bb8160',4,'M653 89L1020 79');dot('#d09d74',653,93,6,7);
+  alpha(s.cover,()=>stroke('#eef4f8',2+h*.18,'M654 88L1020 78'));
+}
+function conifer(s){
+  path(grad(0,400,'#282f37','#593d36','#362f30'),'M28 -100L78 -100Q87 139 104 329L151 396L7 434Q57 227 28 -100');
+  stroke('#81543f',6,'M76 135Q81 300 110 364M53 216L43 333');
+  stroke('#423032',17,'M66 109Q185 190 349 129');
+  stroke('#82503a',5,'M74 105Q183 179 349 126');
+  stroke('#533435',12,'M201 151Q248 86 291 67M156 152L236 190');
+  stroke('#413138',7,'M260 88L327 52M327 134L386 138M62 99Q117 44 261 50');
+  function tuft(x,y,w,rot){
+    c.save();c.translate(x,y);c.rotate(rot);c.scale(w/100,w/100);
+    const leaves='M-50 8Q-47 -17 -18 -16L1 -20L30 -16L50 3L62 17L42 12L53 27L23 16L32 30L7 18L9 35L-9 21L-22 37L-22 22L-51 37L-43 20L-64 23Z';
+    path('#173942',leaves);
+    path('#285555','M-50 8Q-47 -17 -18 -16L1 -20L30 -16L50 3L38 6L50 15L18 4L19 15L-9 6L-25 18L-24 9L-53 21Z');
+    for(let i=0;i<17;i++){
+      const a=i*5.8-47,b=3+8*random(i+x);
+      stroke(i%3?'#426d67':'#587e72',1.4,`M${a} ${b}l${a*.26} ${7+10*random(i+w)}`);
+    }
+    const h=s.branch;
+    alpha(s.cover,()=>{
+      if(!h)c.clip(new Path2D(leaves));
+      path('#91b2cb',`M-53 6Q-51 -14 -20 -16L1 -20L30 -16L50 3Q54 17 34 13Q21 17 6 9Q-8 14 -25 9Q-56 22 -53 6Z`);
+      path(grad(-28,10,'#fff8e9','#f0f6fc','#c5daeb'),`M${-53-h*.22} 3Q-52 ${-19-h*.7} -30 ${-16-h*.77}Q-15 ${-22-h*1.2} 1 ${-20-h} Q38 ${-22-h*.7} ${51+h*.28} -1 Q${60+h*.28} 12 34 8Q17 11 5 4Q-11 9 -20 6Q-58 16 ${-53-h*.22} 3Z`);
+    });
+    c.restore();
+  }
+  for(const [x,y,w,r] of [[37,14,190,.1],[149,36,140,.18],[249,52,93,-.1],[327,52,67,.15],[24,103,155,-.2],[132,118,122,.17],[243,117,82,-.13],[314,125,91,-.15],[381,134,58,.25],[43,184,150,-.14],[157,195,97,.19],[238,201,72,.21]])tuft(x,y,w,r);
+}
+function meadow(s){
+  const bank='M-250 290Q108 255 349 294Q517 318 689 281T1200 281V660H-250Z';
+  path('#9e925d',bank);
+  alpha(s.groundCover,()=>path(grad(260,416,'#e7eff3','#b1c9e0','#7b9fbe'),bank));
+  const base='M-200 396Q73 379 238 411L310 418H661Q875 383 1210 390V700H-200Z';
+  path(grad(388,466,'#af9853','#695737'),base);
+  return base;
+}
+function fence(s){
+  for(const y of [railTop,railBottom]){
+    rect(grad(y,y+26,'#bb8053','#99583c','#774634','#563634'),-200,y,1400,26);
+    for(let i=0;i<53;i++){
+      const x=random(i)*1100-100,b=y+4+random(i+6)*18;
+      stroke(i%3?'#603a3077':'#e29d6577',1.4,`M${x} ${b}q25 -3 73 0`);
+    }
+    alpha(s.cover,()=>{
+      const h=s.rail;
+      path(grad(y-h,y+8,'#fff9ed','#e0edf7','#9ebeda'),
+        `M-150 ${y-h}H1250V${y+8}Q930 ${y+10} 842 ${y+6}T698 ${y+8}Q570 ${y+12} 510 ${y+6}T302 ${y+7}Q84 ${y+11} -150 ${y+5}Z`);
+      if(h>0&&y===railTop)path('#fff7e9',`M-150 ${y-h}Q161 ${y-h*1.55} 344 ${y-h}Q418 ${y-h*1.4} 510 ${y-h}T718 ${y-h}T1100 ${y-h}V${y-h+2}H-150Z`);
+    });
+  }
+  for(const x of [83,357,741,952]){
+    const b=ground-(x===83?16:x>900?20:x>700?9:0);
+    const wood=`M${x-22} 201h44V${b-3}l-4 3h-40Z`;
+    path('#483338',wood);
+    rect(grad(201,b,'#a36845','#794432','#503333'),x-21,201,34,b-1-201);
+    stroke('#c08756',2,`M${x-18} 206V${b-5}`);
+    for(let i=0;i<8;i++)stroke('#532f2977',1.4,`M${x-16+3.9*i} ${205+random(i)*64}q-3 64 1 ${50+random(i+x)*66}`);
+    for(const y of [262,327]){
+      dot('#39292a',x-3,y,5);dot('#657485',x-3,y-1,3.3);dot('#bfbbb1',x-3.5,y-2,1.5);
+    }
+    alpha(s.cover,()=>{
+      c.save();c.translate(x,201);
+      const h=s.postCap,w=22+Math.min(9,h*.55);
+      if(!h)c.clip(new Path2D('M-22 0H22V20H-22Z'));
+      path('#8faccc',`M${-w} 2 Q${-w-3} -6 -8 -7L${w} 1Q${w+3} 12 12 12L-13 11Q${-w} 10 ${-w} 2Z`);
+      path(grad(-h,10,'#fffbed','#edf6fb','#c0daef'),`M${-w} 3Q${-w} ${-h} -9 ${-h}Q${w} ${-h-4} ${w} 2Q${w} 9 10 7Q-2 10 -11 7Q${-w} 9 ${-w} 3Z`);
+      c.restore();
+    });
+  }
+}
+function grass(){
+  for(const center of [58,195,275,699,835,938]){
+    for(let i=0;i<31;i++){
+      const x=center+82*(random(center+i)-.5),h=15+90*random(center*11+i);
+      const dx=(x-center)*.74+23*random(i)-10;
+      const b=ground+6;
+      path(i%3?'#79603b':'#bd8344',`M${x-3} ${b}q0 ${-h*.73} ${dx} ${-h}q${-dx*.62} ${h*.3} ${6-dx} ${h}Z`);
+      if(i%6===0){
+        stroke('#704d38',2,`M${x} ${b}l${dx} ${-h}`);
+        dot('#ac442b',x+dx,b-h,5.8);dot('#ffb371',x+dx-1,b-h-2,1.7);
+      }
+    }
+  }
+  for(const [i,x] of roots.entries()){
+    const h=heights[i],dx=i%2?-6:6;
+    path('#724325',`M${x-3} 418Q${x-4} ${418-h*.65} ${x+dx} ${418-h}Q${x+2} ${418-h*.7} ${x+3} 418Z`);
+    path('#b67832',`M${x} 418L${x+dx} ${418-h}Q${x+9} ${418-h*.52} ${x+3} 418Z`);
+  }
+}
+function snowfield(s,base){
+  if(!s.h)return;
+  c.save();c.translate(0,-s.h);
+  // A thin top can take on the soil colour while still fully hiding buried stems.
+  path(grad(385,510,'#c5b589','#9e9364','#78653e'),base);
+  alpha(s.groundCover,()=>{
+    path(grad(385,508,'#ffedcf','#e2eff9','#b5cee2','#8caecb'),base);
+    for(let i=0;i<125;i++){
+      const x=random(i+19)*1000,y=427+random(i)*91;
+      dot(i%3?'#fffaf7ac':'#91b1cb88',x,y,1+random(i+66)*4,.9);
+    }
+    for(const [x,y] of [[83,396],[357,418],[741,409],[952,395]]){
+      c.save();c.clip(new Path2D(base));
+      path('#86a9c865',`M${x-22} ${y-3}h44l-89 32h-44Z`);
+      dot('#7297b966',x,y+1,30,5);c.restore();
+    }
+  });
+  c.restore();
+}
+function annotate(s){
+  c.save();
+  function tag(x,y,text){
+    c.font='600 10px system-ui';c.textBaseline='middle';
+    const w=c.measureText(text).width+13;
+    rect('#16344aeb',x,y-8,w,16);c.fillStyle='#fff';c.fillText(text,x+6,y);
+  }
+  if(view<=2){
+    for(const y of [ground,s.surface]){
+      c.setLineDash([5,3]);stroke(y===s.surface?'#b33e1e':'#375e7c',1.4,`M285 ${y}H640`);
+    }
+    c.setLineDash([]);
+    stroke('#ab4727',1.4,`M408 418H416M412 418V${s.surface}M408 ${s.surface}h8`);
+    tag(387,s.surface-12,s.h+' cm');
+    if(view===1)for(const [i,x] of roots.entries())tag(x-11,433,String(heights[i]));
+  }else if(view===5){
+    const x=604;
+    stroke('#a63a1e',1.5,`M${x-5} 272h10M${x} 272v${s.slot}m-5 0h10`);
+    tag(x+8,272+s.slot/2,'净空 '+s.slot.toFixed(1)+' cm');
+  }else{
+    const [x,y,w]=view===3?[314,125,91]:[815,130,98];
+    tag(x-w*.62,y-59,view===3?'看枝梢与下缘':'看檐口与挡雪木');
+    stroke('#ae4524',1.4,`M${x} ${y-50}l18 35`);
+    dot('#ae4524',x+18,y-15,3);
+  }
+  c.restore();
+}
+function draw(){
+  const h=Number($('#height').value),s=state(h,bury,cap);
+  const ratio=matchMedia('(max-width:550px)').matches ? .63 : .458;
+  const [cx,cy,w]=sceneViews[view], v=w*ratio;
+  const top=view===0 ? (458-v)/2 : Math.min(458-v,Math.max(0,cy-v/2));
+  if(canvas.height!==2000*ratio)canvas.height=Math.round(2000*ratio);
+  const k=2000/w;
+  c.setTransform(k,0,0,k,1000-cx*k,-top*k);
+  sky(s);house(s);conifer(s);
+  const base=meadow(s);
+  if(!bury)snowfield(s,base);
+  fence(s);grass();
+  if(bury)snowfield(s,base);
+  if(guide)annotate(s);
+  $('output').textContent=h+' cm';
+  $('#hint').textContent=guide&&view===1?'下排数字为草高（cm）。当前露出 '+s.blades.filter(v=>v>0).length+' 株。':tips[view];
+  for(const b of document.querySelectorAll('[data-h]'))b.setAttribute('aria-pressed',+b.dataset.h===h);
+  for(const b of document.querySelectorAll('[data-bury]'))b.setAttribute('aria-pressed',+b.dataset.bury===+bury);
+  for(const b of document.querySelectorAll('[data-cap]'))b.setAttribute('aria-pressed',+b.dataset.cap===+cap);
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
+  $('#guide').setAttribute('aria-pressed',guide);
+  $('#guide').textContent=guide?'隐藏标尺':'显示标尺';
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{view=i;draw()});
+for(const b of document.querySelectorAll('[data-h]'))b.onclick=()=>{$('#height').value=b.dataset.h;draw()};
+for(const b of document.querySelectorAll('[data-bury]'))b.onclick=()=>{bury=!!+b.dataset.bury;draw()};
+for(const b of document.querySelectorAll('[data-cap]'))b.onclick=()=>{cap=!!+b.dataset.cap;draw()};
+$('#guide').onclick=()=>{guide=!guide;draw()};
+$('#height').oninput=draw;
+$('#reset').onclick=()=>{$('#height').value=30;view=0;cap=bury=true;guide=false;draw()};
+window.addEventListener('resize',draw);draw();
+</script>
+</html>

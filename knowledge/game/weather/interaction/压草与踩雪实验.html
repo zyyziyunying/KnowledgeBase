@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W13 · 压草与踩雪</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ed;color:#23372c;font:15px/1.5 system-ui,"PingFang SC",sans-serif;--ink:#214e38;--pale:#e9eee5}
+body.snow{--ink:#2a516b;--pale:#e3edf3;color:#243949;background:#f6f8fa}
+main{min-height:100svh;display:flex;flex-direction:column}
+header,footer{width:min(1060px,94%);margin:auto;padding:16px 0}
+header,.line,nav,section,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+h1{margin:0;font-size:22px;letter-spacing:.04em}
+small{font:bold 12px monospace;letter-spacing:.12em;color:var(--ink);padding-right:12px}
+button{cursor:pointer;font:inherit;font-size:14px;line-height:1.5;border:none;background:transparent;padding:8px 15px;border-radius:9px;color:inherit}
+button:hover{background:#0001}
+nav{background:var(--pale);gap:1px;border-radius:12px;padding:3px}
+button[aria-pressed=true],#play{background:var(--ink);color:white}
+figure{margin:0;flex:1;position:relative;min-height:380px;overflow:hidden}
+canvas{touch-action:none;cursor:pointer;position:absolute;width:100%;height:100%;inset:0;display:block}
+#views{position:absolute;top:16px;right:3%;background:#fffef2e8}
+output{pointer-events:none;position:absolute;bottom:16px;left:3%;background:#15241ed9;color:white;border-radius:10px;font-size:14px;padding:9px 15px;font-variant-numeric:tabular-nums}
+#readout{position:absolute;left:3%;top:16px;background:#fffef2dd;color:var(--ink)}
+#readout[aria-pressed=true]{background:var(--ink);color:white}
+#pan{background:#fffef2dd}
+#pan[aria-pressed=true]{background:var(--ink)}
+[hidden]{display:none}
+.row{margin:12px 0 0;flex-wrap:nowrap}
+#play{min-width:6em}
+time{font:15px monospace;white-space:nowrap}
+input{flex:1;min-width:0;accent-color:var(--ink);cursor:pointer}
+#keys{justify-content:center;gap:4px}
+#keys button{font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#899a8a88}
+p{font-size:13px;margin:5px 0;text-align:center}
+@media(max-width:850px){
+header,footer{padding:9px 0}
+h1{font-size:17px}small{padding-right:6px}
+.line,header{justify-content:center;gap:6px}
+button,#keys button{font-size:13px;padding:7px 9px}
+figure{min-height:340px}
+@media(max-width:350px){#readout{top:55px}}
+#views,#readout{top:9px}
+#views button,#readout{padding:6px}
+output{font-size:12px;bottom:8px;left:2%;padding:6px 9px}
+.row{gap:5px}time{font-size:13px}
+}
+</style>
+<main>
+<header>
+<h1><small>W13</small>压草与踩雪</h1>
+<nav id="surface" aria-label="实验"><button>01　压草</button><button>02　踩雪</button></nav>
+</header>
+<figure>
+<canvas aria-label="固定镜头下的一次落脚"></canvas>
+<nav id="views" aria-label="镜头"><button>常规</button><button>近看</button><button>低角度</button><button id="pan" hidden>移开镜头</button></nav>
+<button id="readout" aria-pressed="true">读数</button>
+<output id="status">正在准备场景。请通过本地 HTTP 服务打开，并启用 WebGL 2。</output>
+</figure>
+<footer>
+<div class="line">
+<section><b>动作</b><nav id="action" aria-label="动作"><button>落脚</button><button>跨过</button><button>忽略高度 · 反例</button></nav></section>
+<nav id="shape" aria-label="雪印形状" hidden><button>明暗印记</button><button>浅凹陷</button></nav>
+<section><b>抬脚后</b><nav id="effect" aria-label="抬脚后"><button>立即回正</button><button>逐渐回正</button></nav></section>
+</div>
+<div class="row"><button id="play">播放</button><input aria-label="落脚时间" id="seek" type="range" min="0" max="4" step=".01" value="1.5"><time></time><button id="reset">重播</button></div>
+<section id="keys"><button data-t="0">接触前</button><button data-t="1">触地 1.0 s</button><button data-t="2.2">起脚 2.2 s</button><button data-t="2.55">抬起 2.55 s</button><button data-t="4">移开</button></section>
+<p id="hint"></p>
+</footer>
+</main>
+<script type="module" src="./step-view.mjs"></script>
+</html>
