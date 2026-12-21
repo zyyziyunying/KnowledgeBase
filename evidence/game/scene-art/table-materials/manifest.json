@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-art.table-materials",
+  "topic_document": "../../../../knowledge/game/scene-art/从参考图到可换光的木桌.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "Three.js r180 用于核对投影和齐次除法，Blender 4.5 LTS 手册用于核对投影 UV 和 glTF 输出。比例为教学算例，图像来自木桌实验的软件光栅器。",
+  "claims": [
+    {
+      "id": "table-camera",
+      "section": "1 近桌大小对了，远桌为什么太小",
+      "statement": "从垂直视场角、投影矩阵末行与齐次除法推算前后等宽线段的像素宽度比。",
+      "source_ids": [
+        "camera",
+        "matrix",
+        "vector"
+      ]
+    },
+    {
+      "id": "table-wood",
+      "section": "2 让木纹留下，让亮带移动",
+      "statement": "核对基础色、法线空间及材质参数的输入约定。木纹与着色的分解见本地实验，无法唯一求解的例子为手算。",
+      "source_ids": [
+        "gltf"
+      ]
+    },
+    {
+      "id": "table-projection",
+      "section": "3 把木桌照片投回模型会怎样",
+      "statement": "追踪世界点到原相机坐标的变换，区分相机画幅、UV 拉伸和遮挡缺失。",
+      "source_ids": [
+        "vector",
+        "uv",
+        "project"
+      ]
+    },
+    {
+      "id": "table-export",
+      "section": "4 导出后怎样知道这张桌子能用",
+      "statement": "核对 glTF 导出器识别的纹理连接与法线贴图约定。",
+      "source_ids": [
+        "gltf"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "camera",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/cameras/PerspectiveCamera.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/cameras/PerspectiveCamera.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/cameras/PerspectiveCamera.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/cameras/PerspectiveCamera.js",
+      "raw_encoding": "identity",
+      "sha256": "d320931296a1e5d0c16cea851debc60f9002d4bec9e32b473dad2e564d5460be",
+      "assertions": [
+        "let top = near * Math.tan( DEG2RAD * 0.5 * this.fov ) / this.zoom;",
+        "this.projectionMatrix.makePerspective( left, left + width, top, top - height, near, this.far,"
+      ]
+    },
+    {
+      "id": "matrix",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/math/Matrix4.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/math/Matrix4.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Matrix4.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Matrix4.js",
+      "raw_encoding": "identity",
+      "sha256": "b6d429302c12005a69c88e0885e3b1fb0398eac274c3cabe78f0f6234bf19a31",
+      "assertions": [
+        "makePerspective( left, right, top, bottom, near, far,",
+        "const y = 2 * near / ( top - bottom );",
+        "te[ 11 ] = - 1;\tte[ 15 ] = 0;",
+        "makeOrthographic( left, right, top, bottom, near, far,",
+        "const y = 2 / ( top - bottom );",
+        "te[ 11 ] = 0;\t\tte[ 15 ] = 1;"
+      ]
+    },
+    {
+      "id": "vector",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/math/Vector3.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/math/Vector3.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Vector3.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Vector3.js",
+      "raw_encoding": "identity",
+      "sha256": "1bed22d35a17a240ecfdc2682f36b458db30d04b99041699868eb58e47b2b5ca",
+      "assertions": [
+        "return this.applyMatrix4( camera.matrixWorldInverse ).applyMatrix4( camera.projectionMatrix );",
+        "const w = 1 / ( e[ 3 ] * x + e[ 7 ] * y + e[ 11 ] * z + e[ 15 ] );",
+        "this.x = ( e[ 0 ] * x + e[ 4 ] * y + e[ 8 ] * z + e[ 12 ] ) * w;"
+      ]
+    },
+    {
+      "id": "gltf",
+      "source_class": "official_document",
+      "publisher": "Blender Foundation",
+      "title": "Blender 4.5 LTS Manual · glTF 2.0",
+      "url": "https://docs.blender.org/manual/en/4.5/addons/import_export/scene_gltf2.html",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-21",
+      "license": "CC BY-SA 4.0",
+      "applies_to": "Blender 4.5 LTS，Principled BSDF 材质与 glTF 金属度、粗糙度、切线空间法线贴图。日期取自手册页脚。"
+    },
+    {
+      "id": "uv",
+      "source_class": "official_document",
+      "publisher": "Blender Foundation",
+      "title": "Blender 4.5 LTS Manual · UV Operators",
+      "url": "https://docs.blender.org/manual/en/4.5/modeling/meshes/editing/uv.html",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-21",
+      "license": "CC BY-SA 4.0",
+      "applies_to": "Blender 4.5 LTS，Project from View 与 Camera Bounds、Scale to Bounds。日期取自手册页脚。"
+    },
+    {
+      "id": "project",
+      "source_class": "official_document",
+      "publisher": "Blender Foundation",
+      "title": "Blender 4.5 LTS Manual · UV Project Modifier",
+      "url": "https://docs.blender.org/manual/en/4.5/modeling/modifiers/modify/uv_project.html",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-21",
+      "license": "CC BY-SA 4.0",
+      "applies_to": "Blender 4.5 LTS，投影相机、画幅及低面数模型的透视插值误差。日期取自手册页脚。"
+    }
+  ]
+}
