@@ -1,0 +1,298 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.input-world",
+  "topic_document": "../../../../knowledge/game/game-runtime/一次操作怎样改变游戏世界.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "Godot 4.5-stable，键盘入口仅举 X11 的一条分支。断言用来定位固定文件，调用顺序需结合正文行号复查。教学回放、取珠与客厅测试均在本地独立运行，不代表 Godot 工程或设备实测。",
+  "claims": [
+    {
+      "id": "input-mapping",
+      "section": "2 从键盘追到游戏循环",
+      "statement": "核对 X11 普通按键的字段、缓冲分支、绑定匹配与按设备更新动作的入口。",
+      "source_ids": [
+        "x11",
+        "bindings",
+        "input"
+      ]
+    },
+    {
+      "id": "input-routing",
+      "section": "2 从键盘追到游戏循环",
+      "statement": "对读视口传播顺序、事件的重复过滤、全局动作状态及按下边沿的两类帧号查询。",
+      "source_ids": [
+        "viewport",
+        "input",
+        "input-api",
+        "event-api"
+      ]
+    },
+    {
+      "id": "input-scheduling",
+      "section": "2 从键盘追到游戏循环",
+      "statement": "沿主循环核对输入刷新、物理步推进、节点物理通知、常规处理与绘制的先后。",
+      "source_ids": [
+        "loop",
+        "tree",
+        "node",
+        "input"
+      ]
+    },
+    {
+      "id": "input-contact",
+      "section": "4 提前按跳，哪一步算起跳",
+      "statement": "核对二维角色移动中的速度、移动前后的地面标志和碰撞分类，跳跃请求寿命由教学模型定义。",
+      "source_ids": [
+        "body"
+      ]
+    },
+    {
+      "id": "input-pause",
+      "section": "4 提前按跳，哪一步算起跳",
+      "statement": "区分全局步号、场景树暂停时的物理服务器状态和各节点的处理模式。",
+      "source_ids": [
+        "tree",
+        "node",
+        "loop"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "x11",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / platform/linuxbsd/x11/display_server_x11.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "platform/linuxbsd/x11/display_server_x11.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/platform/linuxbsd/x11/display_server_x11.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/platform/linuxbsd/x11/display_server_x11.cpp",
+      "raw_encoding": "identity",
+      "sha256": "c4f16bbc88486a5ec89c7a94e0434044157549f2e2c1397ccc8a6b5fb4aacddb",
+      "assertions": [
+        "case KeyPress:",
+        "_handle_key_event(window_id, &event.xkey, events, event_index);",
+        "k->set_pressed(keypress);",
+        "k->set_physical_keycode((Key)physical_keycode);",
+        "k->set_echo(p_echo);",
+        "Input::get_singleton()->parse_input_event(k);"
+      ]
+    },
+    {
+      "id": "bindings",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/input/input_map.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/input/input_map.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/input/input_map.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/input/input_map.cpp",
+      "raw_encoding": "identity",
+      "sha256": "a15d4df98c1411f5f46f78fb867dd35c372c00ae9fb166c6efc96550d3bc42c2",
+      "assertions": [
+        "InputMap::_find_event(Action &p_action",
+        "device == ALL_DEVICES || device == p_event->get_device()",
+        "E->get()->action_match(p_event, p_exact_match, p_action.deadzone",
+        "return valid ? index : -1;"
+      ]
+    },
+    {
+      "id": "input",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/input/input.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/input/input.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/input/input.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/input/input.cpp",
+      "raw_encoding": "identity",
+      "sha256": "abf89ff7b33eeec9ba642d810ee2e9742c9385aaae608bab6b490df6ad3518da",
+      "assertions": [
+        "buffered_events.push_back(p_event);",
+        "_parse_input_event_impl(e, false);",
+        "InputMap::get_singleton()->event_get_index(p_event, E.key)",
+        "device_state.pressed[event_index] = is_pressed;",
+        "_update_action_cache(E.key, action_state);",
+        "if (action_state.cache.pressed && !was_pressed)",
+        "action_state.pressed_physics_frame = Engine::get_singleton()->get_physics_frames() + 1;",
+        "action_state.pressed_process_frame = Engine::get_singleton()->get_process_frames();",
+        "event_dispatch_function(p_event);",
+        "legacy_just_pressed_behavior ? E->value.cache.pressed : true",
+        "E->value.pressed_physics_frame == Engine::get_singleton()->get_physics_frames()",
+        "E->value.pressed_process_frame == Engine::get_singleton()->get_process_frames()"
+      ]
+    },
+    {
+      "id": "viewport",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/viewport.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/viewport.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/viewport.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/viewport.cpp",
+      "raw_encoding": "identity",
+      "sha256": "6cdb6263c7c0413c3558e710943476bd62614fa98ae2145fb0a642e722eed48b",
+      "assertions": [
+        "if (!is_input_handled())",
+        "SceneTree::CALL_INPUT_TYPE_INPUT, ev, this",
+        "_gui_input_event(ev);",
+        "_push_unhandled_input_internal(ev);",
+        "SceneTree::CALL_INPUT_TYPE_SHORTCUT_INPUT",
+        "SceneTree::CALL_INPUT_TYPE_UNHANDLED_KEY_INPUT",
+        "SceneTree::CALL_INPUT_TYPE_UNHANDLED_INPUT"
+      ]
+    },
+    {
+      "id": "input-api",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Input.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Input.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Input.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Input.xml",
+      "raw_encoding": "identity",
+      "sha256": "8282a97b8819b98c4e6ad3e8bfe90c1c145fada0c201a49d9a491779a9bb2704",
+      "assertions": [
+        "global input state",
+        "[method Control.accept_event]",
+        "[method Viewport.set_input_as_handled]",
+        "current frame or physics tick",
+        "pressed and released again rapidly"
+      ]
+    },
+    {
+      "id": "event-api",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/InputEvent.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/InputEvent.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/InputEvent.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/InputEvent.xml",
+      "raw_encoding": "identity",
+      "sha256": "253f9afef95182a1874191c52f68c310fdea41b5542150f903a396b7bfc78a19",
+      "assertions": [
+        "name=\"is_action_pressed\"",
+        "name=\"allow_echo\" type=\"bool\" default=\"false\"",
+        "an echo event for [InputEventKey]"
+      ]
+    },
+    {
+      "id": "loop",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / main/main.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "main/main.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/main/main.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/main/main.cpp",
+      "raw_encoding": "identity",
+      "sha256": "471f11ee8e4fa085e9795d5ebd10e0882d519db8c355e589ba1775fc9f85c2e5",
+      "assertions": [
+        "advance.physics_steps = max_physics_steps;",
+        "iters < advance.physics_steps",
+        "is_agile_input_event_flushing()",
+        "Input::get_singleton()->flush_buffered_events();",
+        "Engine::get_singleton()->_physics_frames++;",
+        "get_main_loop()->physics_process(physics_step * time_scale)",
+        "get_main_loop()->process(process_step * time_scale)",
+        "RenderingServer::get_singleton()->draw(wants_present, scaled_step)"
+      ]
+    },
+    {
+      "id": "tree",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/scene_tree.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/scene_tree.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/scene_tree.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/scene_tree.cpp",
+      "raw_encoding": "identity",
+      "sha256": "e65a9d3d101993626bd2acca45f9c752004d22537eeeef624d02fb994492dee7",
+      "assertions": [
+        "bool SceneTree::physics_process(double p_time)",
+        "_process(true);",
+        "if (!n->can_process() || !n->is_inside_tree())",
+        "n->notification(Node::NOTIFICATION_PHYSICS_PROCESS);",
+        "void SceneTree::set_pause(bool p_enabled)",
+        "PhysicsServer2D::get_singleton()->set_active(!p_enabled);"
+      ]
+    },
+    {
+      "id": "node",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/node.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/node.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/node.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/node.cpp",
+      "raw_encoding": "identity",
+      "sha256": "cd0e57391b149213785bfd055c6710ef0a583ad48f616fd5c828a272c8123f1d",
+      "assertions": [
+        "GDVIRTUAL_CALL(_physics_process, get_physics_process_delta_time());",
+        "_can_process(data.tree->is_paused())",
+        "process_mode == PROCESS_MODE_ALWAYS",
+        "return process_mode == PROCESS_MODE_WHEN_PAUSED;",
+        "return process_mode == PROCESS_MODE_PAUSABLE;"
+      ]
+    },
+    {
+      "id": "body",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/2d/physics/character_body_2d.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/2d/physics/character_body_2d.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/2d/physics/character_body_2d.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/2d/physics/character_body_2d.cpp",
+      "raw_encoding": "identity",
+      "sha256": "e08fd93b242b7a65c2269a04a1192252d5a83a4709f1c5635adb1e26acca308e",
+      "assertions": [
+        "bool CharacterBody2D::move_and_slide()",
+        "bool was_on_floor = on_floor;",
+        "on_floor = false;",
+        "_move_and_slide_grounded(delta, was_on_floor);",
+        "Vector2 motion = velocity * p_delta;",
+        "_set_collision_direction(result);",
+        "p_result.get_angle(up_direction) <= floor_max_angle + FLOOR_ANGLE_THRESHOLD",
+        "on_floor = true;",
+        "bool CharacterBody2D::is_on_floor() const",
+        "return on_floor;"
+      ]
+    }
+  ]
+}

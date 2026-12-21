@@ -9,4 +9,6 @@
 | 1. [从按键到动作](从按键到动作.md) · 跳跃、命中与联机反馈 | [跳跃判定实验](跳跃判定实验.html) | [动作判定证据包](../../../evidence/game/game-feel/control-and-feedback/manifest.json) |
 | 2. [触摸形变与材质反馈](触摸形变与材质反馈.md) · 连续采样、局部形变、回弹与受光 | [按压形变实验](按压形变实验.html) | [触摸形变证据包](../../../evidence/game/game-feel/touch-deformation/manifest.json) |
 
+要追查玩家按键从哪一层进入、谁负责保存动作请求，以及暂停时怎样处理，见[游戏运行基础](../game-runtime/README.md)。
+
 返回[游戏](../README.md)。
