@@ -18,7 +18,8 @@
 14. 在[小型 Three.js 雪景观摩页](小型雪景观摩.html)切换作者原站演示，对照院子、草地、树根和角色，核查[项目版本及许可记录](../../../evidence/game/shaders/snow-scenes/manifest.json)。
 15. 在[小院雪景选景手册](小院雪景选景.html)按部位对照作者原图、短片和引擎演示，查阅[来源与固定源码](../../../evidence/game/shaders/snow-study/manifest.json)。
 16. 阅读[冬屋交界拆解](草根与柱脚的程序化积雪.md#6-冬屋门口的雪怎样接起来)，打开[冬屋积雪实验](冬屋积雪实验.html)，按部位对照岩石、草根、门廊和栅栏。
-17. 从[游戏调研路线](../ROADMAP.md)选择下一个 Shader 问题，查看实验步骤和完成标准。
+17. 打开[无痕雪原](雪地造型实验.html)，对照[连续雪面的造型和沉降](雪地本身的造型.md)，复查[造型依据](../../../evidence/game/shaders/snowfield/manifest.json)。
+18. 从[游戏调研路线](../ROADMAP.md)选择下一个 Shader 问题，查看实验步骤和完成标准。
 
 入门篇维护通用流程，独立实验与验证方法按效果分篇维护。材质资产与贴图通道见[AI 原生游戏研发与自动化](../ai-game-development/README.md)，输入和形变状态见[游戏手感与交互反馈](../game-feel/README.md)。
 
