@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from './vendor/three-r180/loaders/GLTFLoader.js';
 import {mergeGeometries} from './vendor/three-r180/utils/BufferGeometryUtils.js';
-import {noise,contactMaps,shape,updateSurface,rockLayers} from './cabin-snow.mjs';
+import {noise,contactMaps,shape,updateSurface,rockLayers,courtyard,heightAt} from './cabin-snow.mjs';
+import {powderGLSL} from './snow-powder.mjs';
 
 const $=s=>document.querySelector(s);
 const {sin,cos,PI,max,min,pow}=Math;
@@ -79,6 +80,18 @@ const grain=texture((ctx,n)=>{
 },256);
 grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(10,10);
 floorMat.bumpMap=grain;floorMat.bumpScale=.19;
+// Keep the standard material's real scene shadows and lantern lighting.
+const yardMat=floorMat.clone();
+yardMat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 snowPos;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\n snowPos=position*.01;');
+  shader.fragmentShader='varying vec3 snowPos;\n'+powderGLSL+shader.fragmentShader.replace(
+    '#include <opaque_fragment>',`
+      vec3 powder=snowPowder(snowPos.xz,length(cameraPosition*.01-snowPos));
+      outgoingLight*=1.+.27*powder.x+.064*powder.y;
+      outgoingLight+=powder.z*min(outgoingLight,vec3(.8))*.43;
+      #include <opaque_fragment>`);
+};
 function buildHut(){
   const g=hut;g.position.set(76,0,-186);
   woodFeet.push(box(g,dark,0,22,0,382,68,310));
@@ -236,14 +249,14 @@ function stone(x,z,w,h,d){
     const grain=.26*noise(u/14,v/14)+.24*noise(u/6,v/6)+.50*noise(u/1.4,v/1.4);
     samples.push({up,grain,base:color('#495467').multiplyScalar(.19+grain*1.64),y:q.y});
   }
-  rocks.push({geo,samples});
+  rocks.push({geo,samples,origin:m.position});
 }
 for(const spec of [[-186,208,78,76,54],[-278,191,47,47,45],[-118,240,39,35,29],[-330,251,25,29,23],
   [359,50,65,61,49],[328,-125,42,47,43],[434,15,41,36,32],[318,105,32,31,25],[364,319,59,41,50],[-589,-146,103,82,65]])stone(...spec);
 
 function updateStones(h,thick,powder){
   const white=color('#f1f8ff');
-  for(const {geo,samples} of rocks){
+  for(const {geo,samples,origin} of rocks){
     const {position:p,color:c}=geo.attributes;
     for(let i=0;i<p.count;i++){
       const s=samples[i],layer=rockLayers(s.up,s.grain,h);
@@ -251,6 +264,12 @@ function updateStones(h,thick,powder){
       if(powder)col.lerp(white,layer.powder*.58);
       if(thick)col.lerp(white,layer.white);
       p.setY(i,s.y+(thick?layer.lift:0));
+      if(mode==='yard'&&powder){
+        const level=heightAt(groundGeo,origin.x+p.getX(i),origin.z+p.getZ(i));
+        const gap=origin.y+p.getY(i)-level;
+        const edge=1-T.MathUtils.smoothstep(gap,0,2+h*.44*s.grain);
+        col.lerp(white,edge*(.24+.62*s.grain)*min(1,h/12));
+      }
       c.setXYZ(i,col.r,col.g,col.b);
     }
     p.needsUpdate=c.needsUpdate=true;
@@ -306,14 +325,18 @@ grasses();
 
 
 const hasLocal=new URLSearchParams(location.search).get('model')==='local';
-let maps,extra,modelReady=false,mode='drift',angle=22,shot='all',night=true;
+let maps,extra,patch,modelReady=false,mode='yard',angle=22,shot='all',night=true;
 function prepareHouse(geo){
   const {position:p,normal:n,color:c,_kind:kind}=geo.attributes;
   if(!kind||!c||!n||!geo.index)throw Error('需要带 _KIND 分区、顶点色与索引的模型');
   geo.scale(100,100,100);
   const cols=new T.BufferAttribute(new Float32Array(p.count*3),3);
+  const step=new T.Box3(),point=V();
+  let sill=Infinity;
   for(let i=0;i<p.count;i++){
     const group=kind.getX(i),up=n.getY(i);
+    if(group===9)step.expandByPoint(point.fromBufferAttribute(p,i));
+    if(group===3)sill=min(sill,p.getY(i));
     const col=color(0).fromBufferAttribute(c,i);
     const grain=noise(p.getX(i)/30,p.getZ(i)/30);
     if(group===4)col.setRGB(3,1.3,.25);
@@ -327,17 +350,40 @@ function prepareHouse(geo){
   }
   geo.setAttribute('color',cols);geo.computeVertexNormals();geo.computeBoundingSphere();
   local.position.set(76,0,-166);
+  if(!step.isEmpty()&&Number.isFinite(sill)){
+    const center=step.getCenter(V()).add(local.position),size=step.getSize(V());
+    local.userData.landing={x:center.x,z:center.z,rx:size.x*.53,rz:size.z*.62,
+      limit:min(sill,step.max.y)-3};
+  }
   const m=mesh(local,geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.87}));
+  const original=cols.array.slice();
+  local.userData.shadeFoot=yard=>{
+    cols.array.set(original);
+    if(yard)for(let i=0;i<p.count;i++){
+      const group=kind.getX(i);
+      if(group!==0&&group!==6&&group!==7)continue;
+      const gap=p.getY(i)-heightAt(groundGeo,p.getX(i)+local.position.x,p.getZ(i)+local.position.z);
+      const contact=1-T.MathUtils.smoothstep(gap,0,22);
+      cols.setXYZ(i,cols.getX(i)*(1-.34*contact),cols.getY(i)*(1-.28*contact),cols.getZ(i)*(1-.18*contact));
+    }
+    cols.needsUpdate=true;
+  };
   // Only the structural parts contribute to the ground contact field.
-  const subset=new T.BufferGeometry(),indices=[];
+  const subset=new T.BufferGeometry(),indices=[],wallIndices=[];
   subset.setAttribute('position',p);
   for(let i=0;i<geo.index.count;i+=3){
-    if([0,6,9].includes(kind.getX(geo.index.getX(i))))indices.push(...geo.index.array.subarray(i,i+3));
+    const group=kind.getX(geo.index.getX(i));
+    if([0,6,9].includes(group))indices.push(...geo.index.array.subarray(i,i+3));
+    if(group===0)wallIndices.push(...geo.index.array.subarray(i,i+3));
   }
   subset.setIndex(indices);
   const base=new T.Mesh(subset,m.material);
   base.position.copy(local.position);
   modelFeet.push(base);
+  const wall=new T.BufferGeometry().setAttribute('position',p).setIndex(wallIndices);
+  local.userData.wall=new T.Mesh(wall,m.material);
+  local.userData.wall.position.copy(local.position);
+  local.userData.wall.position.y-=26;
   lamp(local,-118,152,163,136,6500);
   // A small freestanding lantern keeps the light source visible.
   const x=-39,z=267;
@@ -364,28 +410,39 @@ function light(){
 }
 function refresh(){
   const depth=Number($('#depth').value);
-  updateSurface(maps,extra,depth,hut.visible?hut.userData.deck:null);
+  const yard=mode==='yard',banks=$('#banks').checked,terrain=$('#terrain').checked;
+  if(yard&&depth!==patch?.depth)patch=courtyard(groundGeo,depth);
+  updateSurface(maps,extra,depth,hut.visible?hut.userData.deck:null,
+    yard?{patch,terrain,banks,landing:local.visible?local.userData.landing:null}:null);
+  ground.material=yard?yardMat:floorMat;
+  if(local.visible)local.userData.shadeFoot(yard);
   const cols=groundGeo.attributes.color, w=maps.body.weights,g=maps.grass.weights;
+  const normals=groundGeo.attributes.normal;
   for(let i=0;i<cols.count;i++){
-    const occlusion=1-.32*pow(w[i],4)-.12*g[i];
+    const hard=max(w[i],maps.wallEdge?.[i]??0);
+    const occlusion=yard?1-.34*pow(hard,6)-.17*g[i]*g[i]:1-.32*pow(w[i],4)-.12*g[i];
+    const slope=yard?T.MathUtils.clamp(-normals.getX(i)+.48*normals.getZ(i),-.4,.4):0;
     const f=occlusion*(.95+.1*maps.base[i]);
-    cols.setXYZ(i,.8*f,.9*f,f);
+    cols.setXYZ(i,.8*f*(1+1.07*slope),.9*f*(1+.76*slope),f*(1+.44*slope));
   }
   cols.needsUpdate=true;
-  backdrop.position.y=depth-8;
+  backdrop.position.y=yard?depth*.42:depth-8;
   updateStones(depth,$('#cap').checked,$('#dust').checked);
   $('#readout').value=depth+' cm';
   $('#wind').textContent=angle===22?'风向　↘':'风向　↖';
-  $('#link').disabled=$('#wind').disabled=mode!=='drift';
-  $('#wind').style.opacity=mode==='drift'?1:.44;
+  const directional=mode==='drift'||(yard&&banks);
+  $('#link').disabled=$('#wind').disabled=!directional;
+  $('#banks').disabled=$('#terrain').disabled=!yard;
   const label={flat:'A · 只有地面起伏',rim:'B · 交界等宽，按距离堆高',drift:$('#link').checked?'C · 雪坡沿风向延伸，邻草处增厚':'C · 雪坡沿风向延伸'}[mode];
-  $('#info').textContent=label+(mode==='flat'?'':'　/　限高前峰值 +'+min(22,depth*.96).toFixed(1)+' cm');
+  $('#info').textContent=yard?'D · 庭院雪面　/　'+(terrain?'缓坡':'平底')+'　/　'+(banks?'局部堆雪':'仅基础雪层'):
+    label+(mode==='flat'?'':'　/　限高前峰值 +'+min(22,depth*.96).toFixed(1)+' cm');
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   render();
 }
 function build(){
   hut.visible=$('#house').value==='wood'||!modelReady;local.visible=!hut.visible;
-  maps=contactMaps(groundGeo,solids.concat(hut.visible?woodFeet:modelFeet),roots);
+  maps=contactMaps(groundGeo,solids.concat(hut.visible?woodFeet:modelFeet),roots,
+    local.visible?local.userData.wall:null);
   light();changeMode(mode);
 }
 function changeMode(next){
@@ -414,7 +471,7 @@ function aim(id){
   shot=id;
   const [look,r,a,e]=shots[shot];
   target.set(...look);distance=r;azimuth=a;pitch=e;
-  if(local.visible&&shot==='wall'){target.x-=12;target.z+=77;azimuth=.95;}
+  if(local.visible&&shot==='wall'){target.set(252,44,-70);azimuth=1.85;pitch=.42;}
   if(local.visible&&shot==='door'){target.x+=21;target.z+=19;}
   for(const b of document.querySelectorAll('[data-shot]'))b.setAttribute('aria-pressed',b.dataset.shot===shot);
   render();
@@ -448,7 +505,9 @@ $('#link').onchange=()=>changeMode(mode);
 $('#wind').onclick=()=>{angle=angle===22?202:22;changeMode(mode);};
 $('#time').onclick=()=>{night=!night;light();render();};
 $('#house').onchange=()=>{build();aim(shot);};
-for(const id of ['#depth','#cap','#dust'])$(id).oninput=refresh;
+let pending;
+$('#depth').oninput=()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(refresh);};
+for(const id of ['#cap','#dust','#banks','#terrain'])$(id).oninput=refresh;
 function clean(hide){
   for(const s of ['header','#panel','#info'])$(s).hidden=hide;
   $('#restore').hidden=!hide;
@@ -457,7 +516,7 @@ $('#clean').onclick=()=>clean(true);
 $('#restore').onclick=()=>clean(false);
 window.onkeydown=e=>{
   if(e.key==='Escape')clean(false);
-  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['a','b','c'].includes(e.key))changeMode({a:'flat',b:'rim',c:'drift'}[e.key]);
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['a','b','c','d'].includes(e.key))changeMode({a:'flat',b:'rim',c:'drift',d:'yard'}[e.key]);
 };
 if(hasLocal){
   try{

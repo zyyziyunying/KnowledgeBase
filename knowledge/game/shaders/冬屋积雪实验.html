@@ -29,13 +29,15 @@ button[aria-pressed=true]{background:#f5ddae;color:#33261b;font-weight:600}
 .choices{gap:4px}
 label,.row span{color:#bccee0;font-size:13px}
 label{display:flex;align-items:center;gap:6px}
+button:disabled,label:has(input:disabled){opacity:.46;cursor:default}
+#yardOptions{display:flex;gap:inherit}
 input{accent-color:#f8d38e;margin:0;cursor:pointer}
 input[type=range]{width:clamp(100px,14vw,230px)}
 output{min-width:46px;color:white;font-variant-numeric:tabular-nums}
 a{color:#c6def4;font-size:13px;text-underline-offset:3px}
 [hidden]{display:none!important}
 #err{position:absolute;top:40%;left:10%;width:80%;text-align:center;background:#11263eeb;border-radius:8px;padding:16px}
-@media(max-width:860px){
+@media(max-width:940px){
   header{padding:11px 3%;align-items:flex-start}h1{font-size:20px}header small{font-size:9px}
   .group{gap:4px}button,select{padding:6px 8px;font-size:13px}
   #panel{padding:10px 3% max(12px,env(safe-area-inset-bottom));max-height:48dvh;overflow:auto}
@@ -43,8 +45,13 @@ a{color:#c6def4;font-size:13px;text-underline-offset:3px}
   #info{font-size:11px;bottom:7px;right:3%}#hint{display:none}
 }
 @media(max-width:460px){.row{gap:8px 10px}label,.row span,a{font-size:12px}input[type=range]{width:90px}button,select{font-size:12px;padding:6px}header small{display:none}}
+@media(max-width:360px){#modes button{font-size:11px;padding:7px 2px}#modes{gap:2px}}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three-r180/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{
+  "three":"./vendor/three-r180/three.module.min.js",
+  "./cabin-view.mjs":"./cabin-view.mjs?yard=4",
+  "./cabin-snow.mjs":"./cabin-snow.mjs?yard=4"
+}}</script>
 </head>
 <body>
 <main>
@@ -62,19 +69,23 @@ a{color:#c6def4;font-size:13px;text-underline-offset:3px}
 <section id="panel">
 <div class="bar">
 <div class="choices" id="modes" aria-label="地面形状">
-<button data-mode="flat">A　自然起伏</button><button data-mode="rim">B　均匀堆边</button><button data-mode="drift">C　顺风堆边</button>
+<button data-mode="flat">A 自然起伏</button><button data-mode="rim">B 均匀堆边</button><button data-mode="drift">C 顺风堆边</button><button data-mode="yard">D 庭院雪面</button>
 </div>
 <div class="choices" id="shots" aria-label="观察位置">
 <button data-shot="all">全景</button><button data-shot="rock">草与石</button><button data-shot="door">门阶</button><button data-shot="wall">屋基</button><button data-shot="post">柱脚</button>
 </div>
 </div>
 <div class="row">
-<label>雪深<input type="range" id="depth" min="4" max="38" value="21"><output id="readout"></output></label>
+<label>雪深<input type="range" id="depth" min="4" max="38" value="20"><output id="readout"></output></label>
 <button id="wind">风向　→</button>
+<div id="yardOptions">
+<label><input id="terrain" type="checkbox" checked>缓坡地形</label>
+<label><input id="banks" type="checkbox" checked>交界堆雪</label>
+</div>
 <label><input id="link" type="checkbox" checked>邻草增厚</label>
 <label><input id="cap" type="checkbox" checked>石顶厚雪</label>
 <label><input id="dust" type="checkbox" checked>石面薄粉</label>
-<span id="hint">拖动旋转 · 滚轮缩放 · 点镜头复位</span>
+<span id="hint">拖动旋转 · 滚轮缩放</span>
 <a href="https://katarinapersson.artstation.com/projects/aYVDEq?album_id=3121355" target="_blank" rel="noopener">原作与短片 ↗</a>
 </div>
 </section>

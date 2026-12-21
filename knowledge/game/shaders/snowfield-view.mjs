@@ -1,3 +1,4 @@
+import {powderGLSL} from './snow-powder.mjs';
 import * as T from './vendor/three-r180/three.module.min.js';
 import {SIZE,N,STEP,makePatterns,buildField,surfaceHeight,stats,maxChange} from './snowfield.mjs';
 
@@ -59,17 +60,7 @@ const material=new T.ShaderMaterial({
     varying vec3 wp,wn;
     varying vec2 illumination;
     varying float snowDepth;
-    float hash(vec2 p){
-      vec3 v=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
-      v+=dot(v,v.yzx+19.19);
-      return fract((v.x+v.y)*v.z);
-    }
-    float valueNoise(vec2 p){
-      vec2 q=floor(p),f=fract(p);
-      f=f*f*(3.-2.*f);
-      return mix(mix(hash(q),hash(q+vec2(1,0)),f.x),
-                 mix(hash(q+vec2(0,1)),hash(q+1.),f.x),f.y);
-    }
+    ${powderGLSL}
     vec3 thickness(){
       float u=clamp(snowDepth/ceiling,0.,1.);
       vec3 a=mix(vec3(.011,.036,.127),vec3(.104,.54,.59),min(1.,2.*u));
@@ -87,14 +78,8 @@ const material=new T.ShaderMaterial({
       v/=dist;
       vec3 n=normalize(wn);
       vec2 p=wp.xz;
-      // World-fixed powder and small wind-swept striations, shaded only.
-      float nearFade=1.-smoothstep(6.,17.,dist);
-      float grain=valueNoise(p*178.);
-      float grit=valueNoise(p*60.);
-      vec2 f=vec2(p.x*.78+p.y*.32,p.y-.18*p.x);
-      f.y+=.083*valueNoise(p*2.5)+.028*valueNoise(p*7.);
-      float wind=valueNoise(f*vec2(4.,30.))-.5;
-      float rough=(.52*(grain-.5)+.33*(grit-.5)+.15*wind)*nearFade;
+      vec3 powder=snowPowder(p,dist);
+      float rough=powder.x;
       float NoL=dot(n,lightDir);
       float diffuse=smoothstep(-.12,.68,NoL+rough*.10);
       float lit=illumination.x;
@@ -108,8 +93,8 @@ const material=new T.ShaderMaterial({
       vec3 col=ambient+direct*sun;
       col+=vec3(.046,.073,.094)*rim*(.64+.36*lit);
       col+=vec3(.08,.054,.026)*lit*pow(max(0.,dot(n,normalize(lightDir+v))),20.);
-      col*=1.+rough*.17+.046*wind*nearFade;
-      float flash=pow(hash(floor(p*260.)),95.)*nearFade;
+      col*=1.+rough*.17+.046*powder.y;
+      float flash=powder.z;
       col+=flash*vec3(1.,.94,.82)*(.08+.79*sun);
       vec3 hot=max(vec3(0.),col-.75);
       col=min(vec3(.75),col)+.25*(1.-exp(-4.*hot));
