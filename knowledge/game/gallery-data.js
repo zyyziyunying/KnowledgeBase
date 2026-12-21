@@ -47,6 +47,13 @@ const gallery = [
     evidence: 'scene-design/furniture', test: 'test_room.cjs'
   },
   {
+    id: 'cabinet', title: '柜子制作对照', series: '场景 04', tags: ['场景美术', '场景设计'],
+    question: '同一只柜子开门、拉抽屉和转向时，哪一栏需要补图？',
+    keywords: ['二维分层', '三维预渲染', '实时三维模型', '家具', '置物层', 'Blender', '图集'],
+    page: 'scene-art/柜子制作对照实验.html', doc: 'scene-art/一只柜子的三种制作方法.md',
+    evidence: 'scene-art/cabinet', test: 'test_cabinet.cjs'
+  },
+  {
     id: 'table', title: '木桌造型', series: '场景 01', tags: ['场景美术'],
     question: '从直角到圆角，倒角怎样改变桌沿的法线和亮带？',
     keywords: ['网格', '比例', '形状语言', '白模', '剪影'],

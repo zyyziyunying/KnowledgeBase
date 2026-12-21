@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-art.cabinet",
+  "topic_document": "../../../../knowledge/game/scene-art/一只柜子的三种制作方法.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "原创示例由 Blender 5.2.6 LTS 生成同源模型与离线帧。Godot 4.5 与 Three.js r180 仅用作实现对读，页面使用 SVG、Canvas 与独立的软件光栅器。制作物、参数与回归入口见正文，不将样本字节数视为通用性能或成本。",
+  "claims": [
+    {
+      "id": "cabinet-order",
+      "section": "2 二维分层",
+      "statement": "对照二维图层排序、可变物品与固定视角家具分片的实践边界。",
+      "source_ids": [
+        "sort",
+        "brier"
+      ]
+    },
+    {
+      "id": "cabinet-bake",
+      "section": "3 三维预渲染",
+      "statement": "核对正交取景、预渲染分层生产案例与图集行列寻址。",
+      "source_ids": [
+        "camera",
+        "combinator",
+        "sprite"
+      ]
+    },
+    {
+      "id": "cabinet-pose",
+      "section": "4 实时三维模型",
+      "statement": "对读局部变换、世界变换和基于深度的阴影采样。",
+      "source_ids": [
+        "object3d",
+        "shadow"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "sort",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/CanvasItem.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/CanvasItem.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasItem.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasItem.xml",
+      "raw_encoding": "identity",
+      "sha256": "682f8427f49c6d1014eb9c4da84a175502430fdb9aa4ed95268553f2513ffddd",
+      "assertions": [
+        "name=\"y_sort_enabled\"",
+        "a higher Y position are rendered in front",
+        "only if they are on the same [member z_index]",
+        "the way input events are handled"
+      ]
+    },
+    {
+      "id": "brier",
+      "source_class": "authoritative_blog",
+      "title": "Intimacy from the inanimate in house-moving puzzler Unpacking",
+      "publisher": "Game Developer",
+      "author": "Chris Kerr 采访 Witch Beam 创意总监 Wren Brier 等",
+      "published_at": "2021-11-16",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅记录链接与元数据。",
+      "url": "https://www.gamedeveloper.com/design/intimacy-from-the-inanimate-in-house-moving-puzzler-unpacking",
+      "applies_to": "Unpacking 2021 年发行期，房间设计与关卡制作。",
+      "credibility_note": "由负责房间制作的 Brier 介绍绘制和导入顺序，附柜架网格示意。限制作经验，不推断内部数据结构。"
+    },
+    {
+      "id": "camera",
+      "source_class": "official_document",
+      "title": "Blender 5.2 LTS Manual · Cameras",
+      "publisher": "Blender Foundation",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-21",
+      "license": "CC BY-SA 4.0",
+      "url": "https://docs.blender.org/manual/en/5.2/render/cameras.html",
+      "applies_to": "Blender 5.2 的正交投影与画面范围。日期取自手册页脚。"
+    },
+    {
+      "id": "combinator",
+      "source_class": "authoritative_blog",
+      "title": "Friday Facts #194 - Automated combinator pipeline",
+      "publisher": "Wube Software",
+      "author": "V453000",
+      "published_at": "2017-06-09",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://www.factorio.com/blog/post/fff-194",
+      "applies_to": "Factorio 第 194 期开发日志中的运算器制作流程",
+      "credibility_note": "作者展示 Blender 渲染、地面接合与精灵合成步骤，仅作资产制作案例。"
+    },
+    {
+      "id": "sprite",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/2d/sprite_2d.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/2d/sprite_2d.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/2d/sprite_2d.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/2d/sprite_2d.cpp",
+      "raw_encoding": "identity",
+      "sha256": "1cafe7fd1ea7f8c965fe227c659280421d5e8e08a23aa7274f40b910f5d21070",
+      "assertions": [
+        "Size2 frame_size = base_rect.size / Size2(hframes, vframes);",
+        "Point2 frame_offset = Point2(frame % hframes, frame / hframes);",
+        "texture->draw_rect_region(ci, dst_rect, src_rect",
+        "set_frame(p_coord.y * hframes + p_coord.x);"
+      ]
+    },
+    {
+      "id": "object3d",
+      "source_class": "official_source",
+      "title": "Three.js · Object3D.updateMatrix / updateMatrixWorld",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/core/Object3D.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Object3D.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Object3D.js",
+      "raw_encoding": "identity",
+      "sha256": "cfed8e6018386737493550ffc71df046538d687843c0ff5a3206eaa5994b07f1",
+      "assertions": [
+        "this.matrix.compose( this.position, this.quaternion, this.scale );",
+        "if ( this.matrixWorldAutoUpdate === true )",
+        "this.matrixWorld.multiplyMatrices( this.parent.matrixWorld, this.matrix );",
+        "child.updateMatrixWorld( force );"
+      ]
+    },
+    {
+      "id": "shadow",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "7dc71646fc224152f251bb7878660fc7b0d7e99851fbf43c41e84551db1b83b3",
+      "assertions": [
+        "shadowCoord.xyz /= shadowCoord.w;",
+        "texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z )"
+      ]
+    }
+  ]
+}

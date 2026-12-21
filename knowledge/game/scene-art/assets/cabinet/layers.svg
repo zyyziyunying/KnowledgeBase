@@ -1,0 +1,75 @@
+<svg width="448" height="448" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 448 448" id="art" xmlns="http://www.w3.org/2000/svg" aria-label="手工绘制的橡木柜正斜视分层图">
+<defs>
+  <linearGradient id="inner" x2=".4" y2="1"><stop stop-color="#6e412e"/><stop offset="1" stop-color="#ba7241"/></linearGradient>
+  <linearGradient id="green" x2=".4" y2="1"><stop stop-color="#59a497"/><stop offset="1" stop-color="#35756f"/></linearGradient>
+  <radialGradient id="brass" cx=".32" cy=".26" r=".73"><stop stop-color="#fff4b3"/><stop offset=".47" stop-color="#f4b54c"/><stop offset="1" stop-color="#ae632b"/></radialGradient>
+  <g id="pull"><circle cx="2" cy="3" r="7" fill="#163c37" opacity=".6"/><circle r="7" fill="url(#brass)" stroke="#894e28"/></g>
+  <g id="foot"><path d="M-11 0H11L7 30H-7Z" fill="#80452b"/><path d="M-8 22H8V28H-8Z" fill="#daa446"/></g>
+  <g id="pots">
+    <ellipse cx="3" cy="0" rx="22" ry="6" fill="#7a442e" opacity=".45"/>
+    <path d="M-18 -24L-13 -2Q0 4 13 -2L18 -24" fill="#d86b3d"/>
+    <path d="M-15 -21L-11 -5L-6 -4L-7 -22" fill="#f79757"/>
+    <rect x="-20" y="-30" width="40" height="9" rx="4" fill="#fff2be"/>
+    <ellipse cy="-29" rx="18" ry="5" fill="#634033"/>
+    <g fill="#225f52"><ellipse rx="8" ry="19" cy="-42"/><ellipse rx="8" ry="19" cy="-39" cx="12" transform="rotate(45 12 -39)"/></g>
+    <ellipse rx="8" ry="18" cy="-39" cx="-12" fill="#5f9a53" transform="rotate(-47 -12 -39)"/>
+    <ellipse rx="7" ry="15" cy="-39" fill="#abc756" transform="rotate(18 0 -39)"/>
+    <ellipse rx="12" ry="6" cy="-32" cx="12" fill="#81ba68" transform="rotate(-15 12 -32)"/>
+  </g>
+  <g id="spine"><rect width="13" height="63" rx="2"/><path d="M1 51H12M1 55H12" stroke="#ffdaa0" stroke-width="2"/></g>
+  <g id="doorFace">
+    <rect width="107" height="167" rx="3" fill="#255b55" stroke="#214e48" stroke-width="2"/>
+    <rect x="4" y="4" width="97" height="158" rx="2" fill="url(#green)" stroke="#93c7a4"/>
+    <path d="M13 14v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137" fill="none" stroke="#26554d" stroke-width="5"/>
+    <path d="M11 14v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137" fill="none" stroke="#79b7a1" stroke-width="3"/>
+  </g>
+</defs>
+<!-- Each group uses the same registration canvas. Order also determines occlusion. -->
+<g transform="translate(0 0)" id="caseBack">
+  <use xlink:href="#foot" x="130" y="318"/><use xlink:href="#foot" x="346" y="330"/><use xlink:href="#foot" x="314" y="346"/>
+  <path fill="#9d5d35" d="M103 315L326 348V355L103 321Z"/>
+  <path fill="url(#inner)" d="M103 80L326 112V345L103 313Z"/>
+  <path fill="#70402c" d="M105 261L324 293V344L105 312Z"/>
+  <path fill="#e3a672" d="M109 259L151 239L366 271L324 291Z"/>
+  <path fill="#975331" d="M113 161L151 143V240L113 257Z"/>
+  <path fill="#784333" d="M217 189L263 169V256L217 275Z"/>
+</g>
+<g transform="translate(-26.572 11.9)" id="tray">
+  <path d="M104 269L142 251L351 282L317 300Z" fill="#984f31"/>
+  <path d="M104 269L139 253V263L104 280M317 300L355 282V322L317 342" fill="#c7874d"/>
+  <path d="M104 269L142 251M317 300L355 282" stroke="#ffcf8e" stroke-width="4"/>
+  <g transform="matrix(1 .149 0 1 102 266)">
+    <rect width="217" height="44" rx="3" fill="url(#green)" stroke="#204e4b" stroke-width="2"/>
+    <rect width="202" height="30" x="7" y="7" fill="#26615c" stroke="#93b79c" rx="2"/>
+    <use xlink:href="#pull" x="48" y="21"/><use xlink:href="#pull" x="159" y="21"/>
+  </g>
+</g>
+<g transform="translate(0 0)" id="contents">
+  <path d="M114 154L154 136L248 150L208 168Z M218 185L266 165L364 179L316 199Z" fill="#e8b27b"/>
+  <g transform="matrix(1 .15 0 1 138 135)">
+    <rect width="66" height="17" fill="#ffdf9c" rx="2"/><rect width="66" height="17" y="-17" fill="#c9613a" rx="2"/>
+    <path d="M21 8h23M21 -9h23" stroke="#f2af48" stroke-width="5"/>
+  </g>
+  <g transform="matrix(1 .15 0 1 231 126)">
+    <use xlink:href="#spine" fill="#c95c37"/><use xlink:href="#spine" x="14" y="-7" fill="#fff1c8"/><use xlink:href="#spine" x="28" y="-4" fill="#395575"/><use xlink:href="#spine" x="42" y="2" fill="#63a195"/><use xlink:href="#spine" x="56" y="-3" fill="#dda644"/>
+  </g>
+  <use x="286" y="268" id="plant" xlink:href="#pots"/>
+</g>
+<g transform="translate(0 0)" id="front">
+  <path d="M103 80L114 82V259L103 257Z M210 94L217 95V275L210 273Z M314 109L326 111V349L314 347Z" fill="#d89354"/>
+  <path d="M103 256L316 287V298L103 266Z M114 153L210 167V175L114 161Z M217 184L315 198V206L217 192Z" fill="#efb779"/>
+  <path d="M104 256L315 287M114 153L210 167M217 184L314 198" stroke="#ffe0a3" stroke-width="2"/>
+  <path d="M325 106L374 84V326L325 349Z" fill="#b97848" stroke="#965b33" stroke-width="2"/>
+  <path d="M336 127v87m20 17v85m-12 -49v30m18 -173v49" stroke="#d6965c" stroke-width="2" stroke-linecap="round"/>
+  <path d="M97 70L151 46L379 80L326 104Z" fill="#ffd694" stroke="#b47b44" stroke-width="2"/>
+  <path d="M97 70L326 104V117L97 83Z" fill="#edaf71"/>
+  <path d="M326 104L379 80V94L326 117Z" fill="#bf7546"/>
+  <path d="M99 71L325 105L377 81" fill="none" stroke="#ffeba4" stroke-width="2"/>
+  <path d="M146 66l76 11m-3 -9l94 14m-26 5l36 5" fill="none" stroke="#edb877" stroke-width="2"/>
+</g>
+<g transform="translate(0 0)" id="hinged">
+  <g display="none" id="shut"><use xlink:href="#doorFace" transform="matrix(1 .149 0 1 102 89)"/><use xlink:href="#pull" x="191" y="189"/></g>
+  <g display="none" id="half"><path d="M123 121L130 118V284L123 289Z" fill="#224942"/><use xlink:href="#doorFace" transform="matrix(.23 .296 0 1 99 91)"/><use xlink:href="#pull" x="110" y="201"/></g>
+  <g id="open"><path d="M23 113L103 89V255L23 281Z" fill="#295752" stroke="#24463e" stroke-width="2"/><path d="M30 118L96 98V249L30 271Z" fill="url(#green)"/><path d="M24 114L101 91" stroke="#93c8ac" stroke-width="3"/><path d="M97 112v18m0 95v18" stroke="#e9ad4b" stroke-width="5"/></g>
+</g>
+</svg>

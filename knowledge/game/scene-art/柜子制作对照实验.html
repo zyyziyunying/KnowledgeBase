@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一只柜子，三种做法</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f2;color:#253832;font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{width:min(1350px,95%);margin:20px auto}h1,h2,p{margin:0}h1{font-size:clamp(24px,2.4vw,35px);letter-spacing:.04em}h2{font-size:18px}
+a,small{color:#507165}a{font-size:14px}small{letter-spacing:.12em}
+header,nav,footer,.cap,.bar,label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.cap,.bar,label{justify-content:space-between}
+button{cursor:pointer;color:inherit;font:inherit;font-size:14px;border-radius:9px;background:#fffefa;border:1px solid #ced5cb;padding:8px 13px}
+button:hover{border-color:#28725d}button[aria-pressed=true],#play{background:#236352;color:white;border-color:#236352}
+section,.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+article,.panel{border:1px solid #d8dcd1;border-radius:16px;overflow:hidden;background:#fffefa}
+.cap{padding:12px 16px}b{font-size:13px;color:#8c4a28;background:#faead7;padding:3px 7px;border-radius:6px;letter-spacing:.04em}
+.stage{position:relative;background:radial-gradient(ellipse at 55% 32%,#fffcf5,#eee8da);isolation:isolate}
+.stage:before{content:"";position:absolute;bottom:9%;left:12%;width:76%;height:16%;background:radial-gradient(ellipse,#69492c45,transparent 69%);z-index:-1;transform:rotate(6deg)}
+svg,canvas{width:100%;height:auto;display:block;aspect-ratio:1}
+.details{padding:11px 16px;color:#5d695f;font-size:14px;min-height:86px}
+strong{display:block;color:#205b4d;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.panel{padding:15px 20px}.controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0 0 12px}
+input{width:100%;accent-color:#256856;margin:10px 0 0;cursor:pointer}
+output{color:#1f6551;font-variant-numeric:tabular-nums}
+footer{margin:12px 0;color:#5c6f63;font-size:14px}.bar{border-top:1px solid #e5e2d7;padding-top:13px}
+#hint{flex:1;min-width:240px}#layers,#sheet,#wire{font-weight:600}
+@media(min-width:961px) and (max-height:850px){
+main{margin:10px auto}section{margin:9px 0}.stage svg,.stage canvas{max-width:clamp(245px,calc(100vh - 370px),445px);margin:auto}
+.cap{padding:7px 14px}.details{min-height:66px;padding:8px 14px}.panel{padding:10px 16px}.controls{margin-bottom:6px}.bar{padding-top:9px}footer{margin-top:7px}
+}
+@media(max-width:960px){header{gap:14px}.cap{padding:10px;gap:3px}.details{font-size:13px;padding:9px}section{gap:6px}.controls{gap:10px 22px;grid-template-columns:1fr 1fr}h2{font-size:16px}}
+@media(max-width:670px){main{margin:12px auto}section{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}b{font-size:11px}.cap{padding:6px 4px}h2{font-size:13px}.details{font-size:12px;padding:6px;min-height:94px}article{border-radius:8px}button{font-size:13px;padding:6px 8px}.panel{padding:10px}nav{gap:4px}label{font-size:13px}small{font-size:11px}footer{font-size:12px}.cap button{font-size:12px;padding:3px 6px}}
+</style>
+<main>
+<header><div><small>场景美术　/　家具制作</small><h1>同一只柜子，三种做法</h1></div>
+<nav aria-label="对照条件">
+<button id="play">▶ 播放开合</button><button data-preset="closed">关门</button>
+<button data-preset="between">停在两帧间</button><button data-preset="turn">转到侧后</button>
+<button data-preset="light">灯换边</button><button data-preset="reset">复位</button>
+</nav></header>
+<section>
+<article>
+<div class="cap"><h2>二维分层</h2><button id="layers" aria-pressed="false">拆图层</button></div>
+<div class="stage">
+<svg id="art" viewBox="0 0 448 448" xmlns="http://www.w3.org/2000/svg" aria-label="手工绘制的橡木柜正斜视分层图">
+<defs>
+  <linearGradient id="inner" x2=".4" y2="1"><stop stop-color="#6e412e"/><stop offset="1" stop-color="#ba7241"/></linearGradient>
+  <linearGradient id="green" x2=".4" y2="1"><stop stop-color="#59a497"/><stop offset="1" stop-color="#35756f"/></linearGradient>
+  <radialGradient id="brass" cx=".32" cy=".26" r=".73"><stop stop-color="#fff4b3"/><stop offset=".47" stop-color="#f4b54c"/><stop offset="1" stop-color="#ae632b"/></radialGradient>
+  <g id="pull"><circle cx="2" cy="3" r="7" fill="#163c37" opacity=".6"/><circle r="7" fill="url(#brass)" stroke="#894e28"/></g>
+  <g id="foot"><path d="M-11 0H11L7 30H-7Z" fill="#80452b"/><path d="M-8 22H8V28H-8Z" fill="#daa446"/></g>
+  <g id="pots">
+    <ellipse cx="3" cy="0" rx="22" ry="6" fill="#7a442e" opacity=".45"/>
+    <path d="M-18 -24L-13 -2Q0 4 13 -2L18 -24" fill="#d86b3d"/>
+    <path d="M-15 -21L-11 -5L-6 -4L-7 -22" fill="#f79757"/>
+    <rect x="-20" y="-30" width="40" height="9" rx="4" fill="#fff2be"/>
+    <ellipse cy="-29" rx="18" ry="5" fill="#634033"/>
+    <g fill="#225f52"><ellipse rx="8" ry="19" cy="-42"/><ellipse rx="8" ry="19" cy="-39" cx="12" transform="rotate(45 12 -39)"/></g>
+    <ellipse rx="8" ry="18" cy="-39" cx="-12" fill="#5f9a53" transform="rotate(-47 -12 -39)"/>
+    <ellipse rx="7" ry="15" cy="-39" fill="#abc756" transform="rotate(18 0 -39)"/>
+    <ellipse rx="12" ry="6" cy="-32" cx="12" fill="#81ba68" transform="rotate(-15 12 -32)"/>
+  </g>
+  <g id="spine"><rect width="13" height="63" rx="2"/><path d="M1 51H12M1 55H12" stroke="#ffdaa0" stroke-width="2"/></g>
+  <g id="doorFace">
+    <rect width="107" height="167" rx="3" fill="#255b55" stroke="#214e48" stroke-width="2"/>
+    <rect x="4" y="4" width="97" height="158" rx="2" fill="url(#green)" stroke="#93c7a4"/>
+    <path d="M13 14v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137" fill="none" stroke="#26554d" stroke-width="5"/>
+    <path d="M11 14v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137m10 0V14m10 0v137" fill="none" stroke="#79b7a1" stroke-width="3"/>
+  </g>
+</defs>
+<!-- Each group uses the same registration canvas. Order also determines occlusion. -->
+<g id="caseBack">
+  <use href="#foot" x="130" y="318"/><use href="#foot" x="346" y="330"/><use href="#foot" x="314" y="346"/>
+  <path fill="#9d5d35" d="M103 315L326 348V355L103 321Z"/>
+  <path fill="url(#inner)" d="M103 80L326 112V345L103 313Z"/>
+  <path fill="#70402c" d="M105 261L324 293V344L105 312Z"/>
+  <path fill="#e3a672" d="M109 259L151 239L366 271L324 291Z"/>
+  <path fill="#975331" d="M113 161L151 143V240L113 257Z"/>
+  <path fill="#784333" d="M217 189L263 169V256L217 275Z"/>
+</g>
+<g id="tray">
+  <path d="M104 269L142 251L351 282L317 300Z" fill="#984f31"/>
+  <path d="M104 269L139 253V263L104 280M317 300L355 282V322L317 342" fill="#c7874d"/>
+  <path d="M104 269L142 251M317 300L355 282" stroke="#ffcf8e" stroke-width="4"/>
+  <g transform="matrix(1 .149 0 1 102 266)">
+    <rect width="217" height="44" rx="3" fill="url(#green)" stroke="#204e4b" stroke-width="2"/>
+    <rect width="202" height="30" x="7" y="7" fill="#26615c" stroke="#93b79c" rx="2"/>
+    <use href="#pull" x="48" y="21"/><use href="#pull" x="159" y="21"/>
+  </g>
+</g>
+<g id="contents">
+  <path d="M114 154L154 136L248 150L208 168Z M218 185L266 165L364 179L316 199Z" fill="#e8b27b"/>
+  <g transform="matrix(1 .15 0 1 138 135)">
+    <rect width="66" height="17" fill="#ffdf9c" rx="2"/><rect width="66" height="17" y="-17" fill="#c9613a" rx="2"/>
+    <path d="M21 8h23M21 -9h23" stroke="#f2af48" stroke-width="5"/>
+  </g>
+  <g transform="matrix(1 .15 0 1 231 126)">
+    <use href="#spine" fill="#c95c37"/><use href="#spine" x="14" y="-7" fill="#fff1c8"/><use href="#spine" x="28" y="-4" fill="#395575"/><use href="#spine" x="42" y="2" fill="#63a195"/><use href="#spine" x="56" y="-3" fill="#dda644"/>
+  </g>
+  <use id="plant" href="#pots" x="286" y="268"/>
+</g>
+<g id="front">
+  <path d="M103 80L114 82V259L103 257Z M210 94L217 95V275L210 273Z M314 109L326 111V349L314 347Z" fill="#d89354"/>
+  <path d="M103 256L316 287V298L103 266Z M114 153L210 167V175L114 161Z M217 184L315 198V206L217 192Z" fill="#efb779"/>
+  <path d="M104 256L315 287M114 153L210 167M217 184L314 198" stroke="#ffe0a3" stroke-width="2"/>
+  <path d="M325 106L374 84V326L325 349Z" fill="#b97848" stroke="#965b33" stroke-width="2"/>
+  <path d="M336 127v87m20 17v85m-12 -49v30m18 -173v49" stroke="#d6965c" stroke-width="2" stroke-linecap="round"/>
+  <path d="M97 70L151 46L379 80L326 104Z" fill="#ffd694" stroke="#b47b44" stroke-width="2"/>
+  <path d="M97 70L326 104V117L97 83Z" fill="#edaf71"/>
+  <path d="M326 104L379 80V94L326 117Z" fill="#bf7546"/>
+  <path d="M99 71L325 105L377 81" fill="none" stroke="#ffeba4" stroke-width="2"/>
+  <path d="M146 66l76 11m-3 -9l94 14m-26 5l36 5" fill="none" stroke="#edb877" stroke-width="2"/>
+</g>
+<g id="hinged">
+  <g id="shut"><use href="#doorFace" transform="matrix(1 .149 0 1 102 89)"/><use href="#pull" x="191" y="189"/></g>
+  <g id="half"><path d="M123 121L130 118V284L123 289Z" fill="#224942"/><use href="#doorFace" transform="matrix(.23 .296 0 1 99 91)"/><use href="#pull" x="110" y="201"/></g>
+  <g id="open"><path d="M23 113L103 89V255L23 281Z" fill="#295752" stroke="#24463e" stroke-width="2"/><path d="M30 118L96 98V249L30 271Z" fill="url(#green)"/><path d="M24 114L101 91" stroke="#93c8ac" stroke-width="3"/><path d="M97 112v18m0 95v18" stroke="#e9ad4b" stroke-width="5"/></g>
+</g>
+</svg>
+</div>
+<div class="details"><strong id="noteA"></strong><span id="descA">看抽屉平移和门片替换。试着拆开图层。</span></div>
+</article>
+<article>
+<div class="cap"><h2>三维预渲染</h2><button id="sheet" aria-pressed="false">看图集</button></div>
+<div class="stage"><canvas id="frames" width="448" height="448" aria-label="Blender 离线渲染图集取帧"></canvas></div>
+<div class="details"><strong id="noteB"></strong><span id="descB">每行一个门角度，每列一个抽屉位置。</span></div>
+</article>
+<article>
+<div class="cap"><h2>实时三维模型</h2><button id="wire" aria-pressed="false">看网格</button></div>
+<div class="stage"><canvas id="live" width="672" height="672" aria-label="实时光栅化三维柜子"></canvas></div>
+<div class="details"><strong id="noteC"></strong><span id="descC">转动机位，看门内侧、拉手和柜背。</span></div>
+</article>
+</section>
+<div class="panel">
+<div class="controls">
+<div><label for="door">柜门<output id="doorValue"></output></label><input id="door" type="range" min="0" max="100" value="100"></div>
+<div><label for="drawer">抽屉<output id="drawerValue"></output></label><input id="drawer" type="range" min="0" max="28" value="28"></div>
+<div><label for="view">相机方位<output id="viewValue"></output></label><input id="view" type="range" min="-60" max="180" value="30"></div>
+<div><label for="sun">主光方位<output id="sunValue"></output></label><input id="sun" type="range" min="-100" max="100" value="-41"></div>
+</div>
+<div class="bar"><nav aria-label="盆栽位置"><button id="outside">放在开放格</button><button id="inside">放到门后</button></nav>
+<p id="hint" aria-live="polite"></p></div>
+</div>
+<footer><span>三栏共用操作。每栏下方显示实际采用的视角、门角和抽屉行程。</span><a href="一只柜子的三种制作方法.md">制作步骤与取舍 ↗</a></footer>
+</main>
+<script src="assets/cabinet/mesh.js"></script>
+<script id="engine">
+const defaults={door:100,drawer:28,view:30,sun:-41,slot:0};
+const views=[-30,0,30,60];
+function sample(s){
+  const row=Math.round(s.door/50), col=Math.round(s.drawer/14);
+  const angle=views[Math.max(0,Math.min(3,Math.round(s.view/30)+1))];
+  return {angle,row,col,path:'assets/cabinet/view'+angle+'-'+s.slot+'.webp'};
+}
+const rad=Math.PI/180;
+function worldPoint(group,x,y,z,s){
+  const [ox,oy,oz]=cabinetMesh.origins[group];
+  if(group==='door'){
+    const c=Math.cos(s.door*rad),t=Math.sin(s.door*rad);
+    return [ox+x*c+y*t,oy-x*t+y*c,oz+z];
+  }
+  return [ox+x-(group==='plant' ? .65*s.slot : 0),oy+y-(group==='drawer'?s.drawer/100:0),oz+z];
+}
+function camera(azimuth,elevation,size,width){
+  const c=Math.cos(azimuth*rad),t=Math.sin(azimuth*rad);
+  const u=Math.cos(elevation*rad),v=Math.sin(elevation*rad);
+  const k=size/width;
+  return {dir:[t*u,-c*u,v],project([x,y,z]){
+    y+=.15; z-=.74;
+    const f=t*x-c*y;
+    return [size/2+k*(c*x+t*y),size/2+k*(v*f-u*z),u*f+v*z];
+  }};
+}
+// Parallel projection makes depth linear in screen coordinates.
+// First keep the nearest surface to the lamp, then shade the camera's nearest surface.
+function raster(mesh,s,size,wire=false){
+  const image=new Uint8ClampedArray(size*size*4);
+  const eye=camera(s.view,15,size,2.36),ls=512,light=camera(s.sun,41,ls,3.2);
+  const shadow=new Float32Array(ls*ls).fill(-Infinity);
+  const depth=new Float32Array(size*size).fill(-Infinity);
+  const [lx,ly,lz]=light.dir,[ex,ey,ez]=eye.dir;
+  const hx=ex+lx,hy=ey+ly,hz=ez+lz,hl=Math.hypot(hx,hy,hz);
+  const pieces=mesh.parts.map(([group,color,xyz,indices])=>{
+    const points=[];
+    for(let i=0;i<xyz.length;i+=3){
+      const p=worldPoint(group,xyz[i],xyz[i+1],xyz[i+2],s);
+      points.push([...p,...eye.project(p),...light.project(p)]);
+    }
+    return {points,indices,rgb:mesh.palette[color].match(/../g).map(n=>parseInt(n,16)),gold:color==='gold'};
+  });
+  function pass(lamp){
+    const n=lamp?ls:size, buf=lamp?shadow:depth, k=lamp?6:3;
+    for(const {points,indices,rgb,gold} of pieces){
+      for(let i=0;i<indices.length;i+=3){
+        const a=points[indices[i]],b=points[indices[i+1]],c=points[indices[i+2]];
+        const x=a[k],y=a[k+1],dx=b[k]-x,dy=b[k+1]-y,fx=c[k]-x,fy=c[k+1]-y;
+        const area=dx*fy-dy*fx;
+        if(area>=-1e-7)continue;
+        const x0=Math.max(0,Math.floor(Math.min(x,b[k],c[k]))),x1=Math.min(n-1,Math.ceil(Math.max(x,b[k],c[k])));
+        const y0=Math.max(0,Math.floor(Math.min(y,b[k+1],c[k+1]))),y1=Math.min(n-1,Math.ceil(Math.max(y,b[k+1],c[k+1])));
+        let lambert,shine,ambient;
+        if(!lamp){
+          const j=b[0]-a[0],l=b[1]-a[1],m=b[2]-a[2],r=c[0]-a[0],h=c[1]-a[1],t=c[2]-a[2];
+          const nx=l*t-m*h,ny=m*r-j*t,nz=j*h-l*r,mag=Math.hypot(nx,ny,nz);
+          lambert=Math.max(0,(nx*lx+ny*ly+nz*lz)/mag);
+          shine=(gold?118:24)*Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)/(mag*hl)),gold?22:12);
+          ambient=.68+.12*nz/mag+.045*nx/mag;
+        }
+        const aa=wire?Math.hypot(dx,dy)/-area:0,bb=wire?Math.hypot(fx,fy)/-area:0;
+        const cc=wire?Math.hypot(dx-fx,dy-fy)/-area:0;
+        for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){
+          const u=((px+.5-x)*fy-(py+.5-y)*fx)/area;
+          const v=(dx*(py+.5-y)-dy*(px+.5-x))/area,w=1-u-v;
+          if(u< -1e-6||v< -1e-6||w< -1e-6)continue;
+          const z=a[k+2]*w+b[k+2]*u+c[k+2]*v,index=py*n+px;
+          if(z<=buf[index])continue;
+          buf[index]=z;
+          if(lamp)continue;
+          const sx=Math.floor(a[6]*w+b[6]*u+c[6]*v),sy=Math.floor(a[7]*w+b[7]*u+c[7]*v);
+          const sz=a[8]*w+b[8]*u+c[8]*v+.005+.012*(1-lambert*lambert)/Math.max(.24,lambert);
+          let vis=0;
+          if(lambert>0)for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+            if(shadow[(sy+oy)*ls+sx+ox]<=sz)vis+=1/9;
+          }
+          const scale=ambient+.49*lambert*vis;
+          const j=index*4;
+          if(wire&&(u<bb||v<aa||w<cc)){
+            image[j]=27;image[j+1]=54;image[j+2]=55;
+          }else{
+            for(let ch=0;ch<3;ch++)image[j+ch]=(wire?rgb[ch]*.5+115:rgb[ch])*scale+vis*shine;
+          }
+          image[j+3]=255;
+        }
+      }
+    }
+  }
+  pass(true);pass(false);
+  return image;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const controls=['door','drawer','view','sun'];
+let s={...defaults}, playing=false,start=0,elapsed=0,scheduled=0,animation=0;
+const toggled=id=>el(id).getAttribute('aria-pressed')==='true';
+const toggle=(id,value)=>el(id).setAttribute('aria-pressed',value);
+const sheets=new Map();
+function drawFrames(){
+  const {angle,row,col,path}=sample(s),all=toggled('sheet');
+  const ctx=el('frames').getContext('2d');
+  ctx.clearRect(0,0,448,448);
+  el('noteB').textContent=angle+'° · '+row*50+'° · '+col*14+' cm';
+  el('descB').textContent=all?'第 '+(row+1)+' 行，第 '+(col+1)+' 列。换位置或机位会换图集。':'每行一个门角度，每列一个抽屉位置。';
+  let img=sheets.get(path);
+  if(!img){
+    img=new Image();
+    img.onload=()=>{if(sample(s).path===path)drawFrames()};
+    img.onerror=()=>{if(sample(s).path===path)el('descB').textContent='图集未加载，请检查 assets/cabinet。'};
+    sheets.set(path,img);img.src=path;
+  }
+  if(!img.complete||!img.naturalWidth)return;
+  if(all){
+    const w=448/3;
+    ctx.drawImage(img,0,0,448,448);
+    ctx.strokeStyle='#21715e';ctx.lineWidth=3;ctx.strokeRect(w*col+2,w*row+2,w-4,w-4);
+  }else ctx.drawImage(img,col*448,row*448,448,448,0,0,448,448);
+}
+function drawArt(){
+  const split=toggled('layers'),{row}=sample(s);
+  el('art').setAttribute('viewBox',split?'-190 -65 820 575':'0 0 448 448');
+  const layers=['caseBack','tray','contents','front','hinged'];
+  layers.forEach((id,i)=>{
+    let [x,y]=split?[[145,-80],[-40,96],[32,-23],[-70,16],[-184,70]][i]:[0,0];
+    if(id==='tray'){x-=s.drawer*.949;y+=s.drawer*.425}
+    el(id).setAttribute('transform','translate('+x+' '+y+')');
+  });
+  el('plant').setAttribute('x',s.slot?179:286);
+  el('plant').setAttribute('y',s.slot?253:268);
+  ['shut','half','open'].forEach((id,i)=>el(id).style.display=i===row?'':'none');
+  el('noteA').textContent='30° · '+row*50+'° · '+s.drawer+' cm';
+  el('descA').textContent=split?'从后往前看柜壳、抽屉、摆件、前框和门片。':'门片按三种姿态切换，抽屉整层平移。';
+}
+function paint(){
+  scheduled=0;
+  for(const id of controls){
+    el(id).value=s[id];
+    el(id+'Value').textContent=s[id]+(id==='drawer'?' cm':'°');
+  }
+  toggle('inside',s.slot===1);toggle('outside',s.slot===0);
+  drawArt();drawFrames();
+  const live=el('live'),wire=toggled('wire');
+  const n=playing?384:672;
+  live.width=live.height=n;
+  live.getContext('2d').putImageData(new ImageData(raster(cabinetMesh,s,n,wire),n,n),0,0);
+  el('noteC').textContent=s.view+'° · '+s.door+'° · '+s.drawer+' cm';
+  el('descC').textContent=wire?'深色线标出网格三角形，转动视角检查内腔。':'转动机位，看门内侧、拉手和柜背。';
+  const a=sample(s);
+  el('hint').textContent=s.sun!==defaults.sun?'只改变主光。观察实时柜门在层板上投下的阴影，另两栏保留原光。':
+    s.view!==30?'二维固定在 30°，图集取最近的 '+a.angle+'°，实时按 '+s.view+'° 观察。':
+    a.row*50!==s.door||a.col*14!==s.drawer?'对照三栏读数。门片和图集选最近一帧，实时版按滑杆角度绘制。':
+    s.slot?'关门后盆栽被遮住。重新打开门，确认它还在。':'先放到门后，再播放开合。点每栏右上角可以查看制作素材。';
+}
+function requestPaint(){
+  if(!scheduled)scheduled=requestAnimationFrame(paint);
+}
+function stop(pause=false){
+  cancelAnimationFrame(animation);
+  playing=false;
+  if(!pause)elapsed=0;
+  el('play').textContent=elapsed?'▶ 继续':'▶ 播放开合';
+}
+function loop(time){
+  if(!playing)return;
+  if(!start)start=time-elapsed;
+  elapsed=time-start;
+  const t=elapsed/5200;
+  const value=(1-Math.cos(Math.min(1,t)*2*Math.PI))/2;
+  s.door=Math.round(100*value);s.drawer=Math.round(28*value);
+  if(t>=1)stop();
+  paint();
+  if(playing)animation=requestAnimationFrame(loop);
+}
+el('play').onclick=()=>{
+  if(playing){stop(true);requestPaint();return}
+  playing=true;start=0;el('play').textContent='Ⅱ 暂停';animation=requestAnimationFrame(loop);
+};
+controls.forEach(id=>el(id).oninput=()=>{stop();s[id]=Number(el(id).value);requestPaint()});
+for(const id of ['wire','sheet','layers'])el(id).onclick=()=>{toggle(id,!toggled(id));requestPaint()};
+for(const id of ['inside','outside'])el(id).onclick=()=>{s.slot=Number(id==='inside');requestPaint()};
+const presets={closed:{door:0,drawer:0},between:{door:23,drawer:6},turn:{view:135},light:{sun:78},reset:{}};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  stop();
+  const p=b.dataset.preset;
+  s={...defaults,slot:p==='reset'?0:s.slot,...presets[p]};
+  for(const id of ['layers','sheet','wire'])toggle(id,false);
+  requestPaint();
+});
+paint();
+</script>
+</html>
