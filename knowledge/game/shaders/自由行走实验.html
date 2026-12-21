@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W13 · 自由行走</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,"PingFang SC",sans-serif;color:#243a33;background:#f8f7ef;--tint:#e5eee2;--ink:#205b45}
+body.snow{--tint:#e2ecf5;--ink:#285679;color:#213849;background:#f4f8fa}
+main{min-height:100svh;display:flex;flex-direction:column}
+header,footer{width:min(1080px,94%);margin:0 auto;padding:14px 0}
+header,nav,section,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1{font-size:21px;margin:0;letter-spacing:.05em}
+small{font:bold 12px monospace;color:var(--ink);margin-right:12px;letter-spacing:.13em}
+nav{gap:2px;padding:3px;background:var(--tint);border-radius:12px}
+button{background:transparent;color:inherit;border:0;border-radius:9px;cursor:pointer;padding:8px 15px;font:inherit;font-size:14px}
+#probes{gap:5px}
+#shadows,#tall,#probes button{border:1px solid #83988b52;padding:8px 10px}
+#probes button[aria-pressed=false]{background:#fff8}
+#probes #float[aria-pressed=true]{background:#9b472b}
+#half{background:var(--tint)}
+#storageGroup[hidden],#probes[hidden]{display:none}
+button:disabled{opacity:.65;cursor:default}
+#brush[aria-pressed=false]{background:var(--tint);text-decoration:line-through}
+button:hover:not([aria-pressed=true]):not(:disabled){background:#0e241b13}
+[aria-pressed=true],#pause{background:var(--ink);color:white}
+figure{position:relative;margin:0;flex:1;min-height:385px;overflow:hidden;background:#c8d6c6}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+figure.north aside{top:auto;bottom:16px}
+@media(min-width:501px){figure.north #camera{top:auto;bottom:16px}}
+#camera{position:absolute;top:16px;right:3%;background:#ffffffeb}
+aside{position:absolute;top:16px;left:3%;border-radius:14px;padding:13px 18px;background:#11271ee0;color:white;pointer-events:none;font-variant-numeric:tabular-nums}
+aside b{font-size:20px}
+aside span{display:block;font-size:13px;opacity:.84;margin-top:3px}
+#mode{font:bold 12px system-ui;color:#c6eebe;margin-bottom:3px}
+#pad{position:absolute;width:98px;height:98px;border-radius:50%;border:1px solid #fffe;background:#14352859;pointer-events:none;transform:translate(-50%,-50%)}
+#nub{position:absolute;background:#fffefa;width:34px;height:34px;border-radius:50%;top:31px;left:31px;box-shadow:0 2px 8px #0002}
+#controls{gap:7px}
+#controls button{border:1px solid #83988b52}
+#controls button:first-child{background:var(--ink);color:white}
+#model{font-size:13px;line-height:1.8;margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.row+.row{margin-top:10px}
+#tip{font-size:14px;margin:0}
+[hidden]{display:none}
+@media(max-width:965px){
+ header,footer{padding:9px 0}
+ h1{font-size:17px}small{margin-right:6px}
+ button{font-size:13px;padding:7px 10px}
+ .row{justify-content:center;gap:8px}
+ section{gap:5px}figure{min-height:385px}
+ aside{padding:8px 11px;top:9px;left:2%}aside b{font-size:16px}
+ #camera{top:9px;right:2%}
+ #tip,#model{font-size:12px;text-align:center}
+}
+@media(max-width:500px){
+ header{justify-content:center}header section{gap:3px}header #brush,header #tall,header #shadows{font-size:12px;padding:7px 6px}
+ #camera{top:auto;bottom:9px}
+ #camera button{padding:7px}
+ figure.north #camera{top:9px;bottom:auto}
+ #controls,#probes{gap:3px;justify-content:center}
+ #controls button,#probes button{font-size:12px;padding:6px 8px}
+ header{gap:3px}header button{padding:7px 9px}
+ #tip{max-width:320px}
+}
+</style>
+<main>
+<header>
+<h1><small>W13</small>自由行走</h1>
+<nav id="actor" aria-label="角色"><button id="sprite">2D 精灵</button><button>3D 角色</button></nav>
+<section><nav id="ground" aria-label="地表"><button>草地</button><button>雪地</button></nav><button id="brush" aria-pressed="true">脚踝拨草</button><button id="tall">高草</button><button id="shadows">接触阴影</button></section>
+</header>
+<figure>
+<canvas aria-label="八米方形场地，拖动控制行走"></canvas>
+<aside>
+<div id="mode">准备中 · 请使用 WebGL 2</div>
+<b id="steps"></b>
+<span id="state"></span>
+</aside>
+<nav id="camera" aria-label="镜头"><button>跟随</button><button>脚边</button><button>全景</button><button>低角度</button></nav>
+<div id="pad" hidden><div id="nub"></div></div>
+</figure>
+<footer>
+<div class="row">
+<section id="controls">
+<button id="demo">折返与交叉</button><button id="finish" hidden>到终点</button><button id="pause">暂停</button><button id="half" hidden>走半步</button><button id="fast">快走</button><button id="reset">重置</button>
+</section>
+<section id="probes" aria-label="精灵对照" hidden>
+<button id="float">悬空 12 cm</button>
+<button id="depth">草叶遮挡</button>
+<button id="reveal">查看脚印</button>
+</section>
+<section id="storageGroup"><strong>状态纹理</strong>
+<nav id="storage" aria-label="状态纹理"><button>分图</button><button>精细分图</button><button>合图</button></nav>
+</section>
+</div>
+<div class="row">
+<p id="tip">WASD / 方向键或拖动画面移动，空格暂停。切换地表可看同一路线。</p>
+<p id="model"></p>
+</div>
+</footer>
+</main>
+<script type="module" src="./walk-view.mjs"></script>
+</html>

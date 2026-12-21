@@ -10,6 +10,7 @@
 - 积雪 W11 · [天气与地表记忆](shaders/天气与地表记忆.md) · [遮挡历史](shaders/积雪遮挡实验.html) · [交界对照](shaders/积雪交界实验.html) · [案例与证据](../../evidence/game/shaders/weather/manifest.json) · [草根与柱脚](shaders/草根与柱脚的程序化积雪.md) · [三维实验](shaders/根部积雪生成实验.html)
 - 实时天气系统 W01–W04 · [山谷联动实验](shaders/山谷天气联动实验.html) · [第一阶段复审](shaders/实时天气系统第一阶段复审.md) · [调研、实验和验证入口](shaders/实时天气系统第一阶段复审.md#复查入口)
 - 实时天气系统 W05 · [雪怎样落进场景](shaders/雪怎样落进场景.md) · [山谷落雪实验](shaders/山谷落雪实验.html) · [资料与源码](../../evidence/game/shaders/snowfall/manifest.json)
+- 实时天气系统 W13 · [压草与踩雪](shaders/压草与踩雪.md) · [单次落脚实验](shaders/压草与踩雪实验.html) · [自由行走实验](shaders/自由行走实验.html) · [资料与源码](../../evidence/game/shaders/footstep/manifest.json)
 
 ## 下次从这里开始
 
