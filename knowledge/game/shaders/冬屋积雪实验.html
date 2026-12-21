@@ -49,7 +49,7 @@ a{color:#c6def4;font-size:13px;text-underline-offset:3px}
 </style>
 <script type="importmap">{"imports":{
   "three":"./vendor/three-r180/three.module.min.js",
-  "./cabin-view.mjs":"./cabin-view.mjs?yard=4",
+  "./cabin-view.mjs":"./cabin-view.mjs?yard=5",
   "./cabin-snow.mjs":"./cabin-snow.mjs?yard=4"
 }}</script>
 </head>
@@ -57,16 +57,16 @@ a{color:#c6def4;font-size:13px;text-underline-offset:3px}
 <main>
 <div id="view">
 <canvas aria-label="三维积雪对照，可拖动旋转和滚轮缩放"></canvas>
-<header><div><h1>雪停之后</h1><small>W11　/　冬屋积雪实验</small></div>
+<header inert><div><h1>雪停之后</h1><small>W11　/　冬屋积雪实验</small></div>
 <div class="group">
-<select id="house" aria-label="房屋"><option value="wood">木屋</option><option value="local" hidden>蘑菇屋</option></select>
+<select hidden id="house" aria-label="房屋"><option value="wood">木屋</option><option value="local" hidden>蘑菇屋</option></select>
 <button id="time">看白天</button><button id="clean">纯画面</button>
 </div></header>
 <button id="restore" hidden>显示控制</button>
 <div id="info" aria-live="polite">正在铺设雪面…</div>
 <div id="err" hidden></div>
 </div>
-<section id="panel">
+<section id="panel" inert>
 <div class="bar">
 <div class="choices" id="modes" aria-label="地面形状">
 <button data-mode="flat">A 自然起伏</button><button data-mode="rim">B 均匀堆边</button><button data-mode="drift">C 顺风堆边</button><button data-mode="yard">D 庭院雪面</button>
@@ -85,6 +85,7 @@ a{color:#c6def4;font-size:13px;text-underline-offset:3px}
 <label><input id="link" type="checkbox" checked>邻草增厚</label>
 <label><input id="cap" type="checkbox" checked>石顶厚雪</label>
 <label><input id="dust" type="checkbox" checked>石面薄粉</label>
+<span id="fallback" role="status" hidden>外部模型不可用，已切换到木屋</span>
 <span id="hint">拖动旋转 · 滚轮缩放</span>
 <a href="https://katarinapersson.artstation.com/projects/aYVDEq?album_id=3121355" target="_blank" rel="noopener">原作与短片 ↗</a>
 </div>

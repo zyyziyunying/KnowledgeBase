@@ -483,6 +483,23 @@ const resize=()=>{
   render();
 };
 new ResizeObserver(resize).observe($('#view'));
+// Bind scene controls only after either house has a working contact map.
+if(hasLocal){
+  $('#info').textContent='正在加载本地房屋模型…';
+  try{
+    const file=await new GLTFLoader().loadAsync('./reference.glb');
+    prepareHouse(file.scene.children[0].geometry);
+    modelReady=true;
+    $('#house').hidden=false;
+    $('#house option[value=local]').hidden=false;
+    if(new URLSearchParams(location.search).has('startLocal'))$('#house').value='local';
+  }catch(e){
+    $('#fallback').hidden=false;
+    $('#fallback').title=e.message;
+  }
+}
+resize();build();aim('all');
+$('header').inert=$('#panel').inert=false;
 let drag=null;
 canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId);
@@ -518,17 +535,3 @@ window.onkeydown=e=>{
   if(e.key==='Escape')clean(false);
   if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['a','b','c','d'].includes(e.key))changeMode({a:'flat',b:'rim',c:'drift',d:'yard'}[e.key]);
 };
-if(hasLocal){
-  try{
-    const file=await new GLTFLoader().loadAsync('./reference.glb');
-    prepareHouse(file.scene.children[0].geometry);
-    modelReady=true;
-    $('#house option[value=local]').hidden=false;
-    if(new URLSearchParams(location.search).has('startLocal'))$('#house').value='local';
-  }catch(e){
-    $('#err').hidden=false;
-    $('#err').textContent='外部模型不可用，已保留木屋。'+e.message;
-  }
-}
-if(!modelReady)$('#house').hidden=true;
-resize();build();aim('all');
