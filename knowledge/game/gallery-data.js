@@ -26,6 +26,20 @@ const gallery = [
     evidence: 'shaders/jelly', test: 'test_jelly_shader.cjs'
   },
   {
+    id: 'courtyard', title: '小院换景', series: '场景设计 01', tags: ['场景设计'],
+    question: '从午后到入夜，把长椅搬到窗边，哪些光影要跟着变？',
+    keywords: ['地图', '底图', '素材拆分', '摆放', '昼夜', '窗光'],
+    page: 'scene-design/小院换景实验.html', doc: 'scene-design/从一张底图到可玩的场景.md',
+    evidence: 'scene-design/layout', test: 'test_courtyard.cjs'
+  },
+  {
+    id: 'pottery', title: '陶罐受光', series: '场景设计 02', tags: ['场景设计', '材质'],
+    question: '同一盏灯从左移到右，主图、法线和遮罩各改变了什么？',
+    keywords: ['Happy Harvest', '辅助纹理', '轮廓光', '受光', '光影'],
+    page: 'scene-design/陶罐受光实验.html', doc: 'scene-design/HappyHarvest场景与素材拆解.md',
+    evidence: 'scene-design/happy-harvest', test: 'test_pottery.cjs'
+  },
+  {
     id: 'table', title: '木桌造型', series: '场景 01', tags: ['场景美术'],
     question: '从直角到圆角，倒角怎样改变桌沿的法线和亮带？',
     keywords: ['网格', '比例', '形状语言', '白模', '剪影'],

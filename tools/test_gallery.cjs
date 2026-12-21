@@ -8,8 +8,8 @@ const root = join(__dirname, '../knowledge/game');
 const data = readFileSync(join(root, 'gallery-data.js'), 'utf8');
 const {gallery, sourceFiles, evidenceFile} = runInNewContext(data + '\n({gallery, sourceFiles, evidenceFile})');
 
-test('Shader、场景美术与天气页面各登记一次，预览图与条目一一对应', () => {
-  const pages = ['shaders', 'scene-art', 'weather'].flatMap(topic =>
+test('Shader、场景设计、场景美术与天气页面各登记一次，预览图与条目一一对应', () => {
+  const pages = ['shaders', 'scene-design', 'scene-art', 'weather'].flatMap(topic =>
     readdirSync(join(root, topic), {recursive:true})
       .filter(file => file.endsWith('.html') && !file.startsWith('vendor/'))
       .map(file => join(topic, file)));

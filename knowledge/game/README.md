@@ -7,6 +7,7 @@
 | 想了解的问题 | 专题入口 |
 | --- | --- |
 | 按键如何变成角色动作，触摸又如何产生形变和材质反馈？ | [游戏手感与交互反馈](game-feel/README.md) |
+| 从一张底图到 2.5D 场景，怎样规划摆放、素材拆分和昼夜变化？ | [场景设计与制作](scene-design/README.md) |
 | 道具怎样融入场景，2D 精灵怎样站稳在三维地面上？ | [场景美术](scene-art/README.md) |
 | Shader 怎样改变形状、受光和画面中的玩法提示？ | [游戏 Shader 与实时视觉效果](shaders/README.md) |
 | 怎样从一阵风开始，独立研究晴雨、云雾、冰雪和地表变化？ | [实时天气系统](weather/README.md) · [调研路线](weather/ROADMAP.md) |

@@ -1,0 +1,282 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.happy-harvest",
+  "topic_document": "../../../../knowledge/game/scene-design/HappyHarvest场景与素材拆解.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "案例分别依据 Unity 2023 年总览、2025 年四篇官方制作讲解。固定引擎源码仅作机制对读，未取得示例工程的包锁文件，不推定二者与样例版本一一相同。未运行 Unity 工程，文中图示、演算与迁移练习均为教学设计。 本次已逐篇核读 Unity Discussions 的四篇官方讲解，自动联网校验这四页返回 HTTP 403。六份固定源码的 SHA-256 与断言均通过。第 8 节为 2.5D 迁移推演。",
+  "claims": [
+    {
+      "id": "harvest-grid",
+      "section": "1 一座农场怎样分层",
+      "statement": "用 2023 总览与后续讲解交叉确认地形组织、对象和水材质的边界。",
+      "source_ids": [
+        "harvest",
+        "tilemap",
+        "vfx"
+      ]
+    },
+    {
+      "id": "harvest-tiles",
+      "section": "2 石路与农田怎样制作",
+      "statement": "核对图集对应关系、邻格选择和规则覆盖。固定代码仅解释通用读写机制。",
+      "source_ids": [
+        "tilemap",
+        "rule",
+        "override"
+      ]
+    },
+    {
+      "id": "harvest-crop",
+      "section": "2 石路与农田怎样制作",
+      "statement": "沿工具、地块状态和效果触发位置区分湿土、作物与池水。",
+      "source_ids": [
+        "tilemap",
+        "vfx"
+      ]
+    },
+    {
+      "id": "harvest-art",
+      "section": "3 同一件素材要画哪些信息",
+      "statement": "区分主图、法线和遮罩的制作方法与轮廓通道约定。",
+      "source_ids": [
+        "lighting",
+        "tilemap",
+        "sprite"
+      ]
+    },
+    {
+      "id": "harvest-render",
+      "section": "4 一盏灯怎样照到不同物体",
+      "statement": "追踪精灵采样、法线写出、灯的点积以及遮罩过滤和混合。",
+      "source_ids": [
+        "sprite",
+        "normal",
+        "light",
+        "combine",
+        "lighting"
+      ]
+    },
+    {
+      "id": "harvest-cycle",
+      "section": "5 从白天到夜晚谁在变",
+      "statement": "核对灯组、日夜参数与不同尺度的投影方案，并区分软阴影版本。",
+      "source_ids": [
+        "lighting",
+        "harvest"
+      ]
+    },
+    {
+      "id": "harvest-rig",
+      "section": "6 角色和道具怎样动",
+      "statement": "对照方向素材、骨架、动画层、工具和小道具的实现选择。",
+      "source_ids": [
+        "character",
+        "vfx"
+      ]
+    },
+    {
+      "id": "harvest-effects",
+      "section": "7 下雨时为什么仍像同一座农场",
+      "statement": "区分受光粒子、前景雨、池水取样、火焰和触发型细节。",
+      "source_ids": [
+        "vfx",
+        "tilemap"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "harvest",
+      "source_class": "authoritative_blog",
+      "title": "Happy Harvest demo: See the latest 2D techniques",
+      "publisher": "Unity Technologies",
+      "author": "Shanti Zachariah",
+      "published_at": "2023-07-05",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://unity.com/blog/games/happy-harvest-demo-latest-2d-techniques",
+      "applies_to": "Unity 2022 LTS、URP 2D 的 Happy Harvest 样例",
+      "credibility_note": "样例制作团队在同一篇中展示地形铺设、同排布的辅助纹理与时间控制，便于核对美术交付的对应关系，不作为通用性能依据。"
+    },
+    {
+      "id": "lighting",
+      "source_class": "authoritative_blog",
+      "title": "2D light and shadow techniques with the Universal Render Pipeline",
+      "publisher": "Unity Technologies · Unity Discussions / Technical Articles",
+      "author": "Unity TechnicalContentTeam",
+      "published_at": "2025-05-12",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity 官方文章，仅存来源与核对范围，不转载配图或完整正文。",
+      "url": "https://discussions.unity.com/t/2d-light-and-shadow-techniques-with-the-universal-render-pipeline/1641848",
+      "applies_to": "2025 年 Unity 6 系列 Happy Harvest 技术讲解，包含 Unity 6 的软阴影更新。",
+      "credibility_note": "Unity 官方团队结合样例截图与编辑器对象说明灯组、通道分配、影形和时间参数。"
+    },
+    {
+      "id": "tilemap",
+      "source_class": "authoritative_blog",
+      "title": "How to create art and gameplay with 2D tilemaps",
+      "publisher": "Unity Technologies · Unity Discussions / Technical Articles",
+      "author": "Unity TechnicalContentTeam",
+      "published_at": "2025-05-15",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity 官方文章，仅存来源与核对范围，不转载配图或完整正文。",
+      "url": "https://discussions.unity.com/t/how-to-create-art-and-gameplay-with-2d-tilemaps/1643416",
+      "applies_to": "2025 年 Unity 6 系列 Happy Harvest 技术讲解，AutoTile 单列为 6.1 工作流，不据此反推样例制作方式。",
+      "credibility_note": "Unity 官方团队结合样例截图与编辑器对象说明地图组织、规则图块、地块数据与工具关联。"
+    },
+    {
+      "id": "character",
+      "source_class": "authoritative_blog",
+      "title": "How to animate 2D characters in Unity 6",
+      "publisher": "Unity Technologies · Unity Discussions / Technical Articles",
+      "author": "Unity TechnicalContentTeam",
+      "published_at": "2025-05-14",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity 官方文章，仅存来源与核对范围，不转载配图或完整正文。",
+      "url": "https://discussions.unity.com/t/how-to-animate-2d-characters-in-unity-6/1642950",
+      "applies_to": "2025 年 Unity 6 系列 Happy Harvest 技术讲解，区分角色实例与通用导入选项。",
+      "credibility_note": "Unity 官方团队结合样例截图与编辑器对象说明角色分层、朝向复用及不同动画的成本选择。"
+    },
+    {
+      "id": "vfx",
+      "source_class": "authoritative_blog",
+      "title": "Create 2D special effects in Unity with the VFX Graph and Shader Graph",
+      "publisher": "Unity Technologies · Unity Discussions / Technical Articles",
+      "author": "Unity TechnicalContentTeam",
+      "published_at": "2025-05-23",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity 官方文章，仅存来源与核对范围，不转载配图或完整正文。",
+      "url": "https://discussions.unity.com/t/create-2d-special-effects-in-unity-with-the-vfx-graph-and-shader-graph/1646746",
+      "applies_to": "2025 年 Unity 6 系列 Happy Harvest 技术讲解，仅限文中指名的示例效果。",
+      "credibility_note": "Unity 官方团队结合样例截图与编辑器对象说明水、雨、工具与地块特效的归属和触发方式。"
+    },
+    {
+      "id": "rule",
+      "source_class": "official_source",
+      "title": "2D Tilemap Extras 2.2.5 / RuleTile.cs",
+      "publisher": "Unity Technologies",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity Companion License for Unity-dependent projects",
+      "repository_url": "https://github.com/Unity-Technologies/2d-extras",
+      "revision": "8de698ac55b7ed01ec95a43e714c6358505b8110",
+      "path": "Runtime/Tiles/RuleTile/RuleTile.cs",
+      "web_url": "https://github.com/Unity-Technologies/2d-extras/blob/8de698ac55b7ed01ec95a43e714c6358505b8110/Runtime/Tiles/RuleTile/RuleTile.cs",
+      "raw_url": "https://raw.githubusercontent.com/Unity-Technologies/2d-extras/8de698ac55b7ed01ec95a43e714c6358505b8110/Runtime/Tiles/RuleTile/RuleTile.cs",
+      "raw_encoding": "identity",
+      "sha256": "f094f6a36f81b8db48b58f4f01733706d84a325327e88c0cce19896f89f90b0c",
+      "assertions": [
+        "tileData.sprite = m_DefaultSprite;",
+        "foreach (TilingRule rule in m_TilingRules)",
+        "if (RuleMatches(rule, position, tilemap, ref transform))",
+        "TileBase other = tilemap.GetTile(GetOffsetPosition(position, positionOffset));",
+        "tileData.sprite = rule.m_Sprites[0];",
+        "tileData.colliderType = rule.m_ColliderType;\n                    break;"
+      ]
+    },
+    {
+      "id": "override",
+      "source_class": "official_source",
+      "title": "2D Tilemap Extras 2.2.5 / RuleOverrideTile.cs",
+      "publisher": "Unity Technologies",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity Companion License for Unity-dependent projects",
+      "repository_url": "https://github.com/Unity-Technologies/2d-extras",
+      "revision": "8de698ac55b7ed01ec95a43e714c6358505b8110",
+      "path": "Runtime/Tiles/RuleOverrideTile/RuleOverrideTile.cs",
+      "web_url": "https://github.com/Unity-Technologies/2d-extras/blob/8de698ac55b7ed01ec95a43e714c6358505b8110/Runtime/Tiles/RuleOverrideTile/RuleOverrideTile.cs",
+      "raw_url": "https://raw.githubusercontent.com/Unity-Technologies/2d-extras/8de698ac55b7ed01ec95a43e714c6358505b8110/Runtime/Tiles/RuleOverrideTile/RuleOverrideTile.cs",
+      "raw_encoding": "identity",
+      "sha256": "4d039f34634a1344ee638a21c2059c93ce89882277214d8ede8793d0cbfbefb6",
+      "assertions": [
+        "JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(m_Tile), m_InstanceTile);",
+        "foreach (var rule in tile.m_TilingRules)",
+        "rule.m_Sprites[i] = this[sprite] ?? sprite;"
+      ]
+    },
+    {
+      "id": "sprite",
+      "source_class": "official_source",
+      "title": "URP 17.0.4 / Sprite-Lit-Default.shader",
+      "publisher": "Unity Technologies",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity Companion License for Unity-dependent projects",
+      "repository_url": "https://github.com/Unity-Technologies/Graphics",
+      "revision": "52dcb5726277b769559de8bf0155f7b021bea913",
+      "path": "Packages/com.unity.render-pipelines.universal/Shaders/2D/Sprite-Lit-Default.shader",
+      "web_url": "https://github.com/Unity-Technologies/Graphics/blob/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Sprite-Lit-Default.shader",
+      "raw_url": "https://raw.githubusercontent.com/Unity-Technologies/Graphics/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Sprite-Lit-Default.shader",
+      "raw_encoding": "identity",
+      "sha256": "aa310810fd107305fa43fad0f73abbda0cc57125dcc102b866887d4a4c67a57d",
+      "assertions": [
+        "SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv)",
+        "SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, i.uv)",
+        "UnpackNormal(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, i.uv))",
+        "return CombinedShapeLightShared(surfaceData, inputData);",
+        "NormalsRenderingShared(mainTex, normalTS",
+        "_MaskTex(\"Mask\", 2D) = \"white\" {}"
+      ]
+    },
+    {
+      "id": "normal",
+      "source_class": "official_source",
+      "title": "URP 17.0.4 / NormalsRenderingShared.hlsl",
+      "publisher": "Unity Technologies",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity Companion License for Unity-dependent projects",
+      "repository_url": "https://github.com/Unity-Technologies/Graphics",
+      "revision": "52dcb5726277b769559de8bf0155f7b021bea913",
+      "path": "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "web_url": "https://github.com/Unity-Technologies/Graphics/blob/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "raw_url": "https://raw.githubusercontent.com/Unity-Technologies/Graphics/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/NormalsRenderingShared.hlsl",
+      "raw_encoding": "identity",
+      "sha256": "3c50991c17decb35efd8c20e55f667e93788f177cb3d151f4c347f5e45a96211",
+      "assertions": [
+        "TransformTangentToWorld(normalTS",
+        "normalColor.rgb = 0.5 * ((normalWS)+1);",
+        "normalColor.a = color.a;"
+      ]
+    },
+    {
+      "id": "light",
+      "source_class": "official_source",
+      "title": "URP 17.0.4 / LightingUtility.hlsl",
+      "publisher": "Unity Technologies",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity Companion License for Unity-dependent projects",
+      "repository_url": "https://github.com/Unity-Technologies/Graphics",
+      "revision": "52dcb5726277b769559de8bf0155f7b021bea913",
+      "path": "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/LightingUtility.hlsl",
+      "web_url": "https://github.com/Unity-Technologies/Graphics/blob/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/LightingUtility.hlsl",
+      "raw_url": "https://raw.githubusercontent.com/Unity-Technologies/Graphics/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/LightingUtility.hlsl",
+      "raw_encoding": "identity",
+      "sha256": "22e017b1d3b535838e8faeed3ecc55bae593eb7f37d419af0f7eef9ca86a9edc",
+      "assertions": [
+        "SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, input.screenUV)",
+        "UnpackNormalRGBNoScale(normal)",
+        "lightColor = lightColor * saturate(dot(dirToLight, normalUnpacked));"
+      ]
+    },
+    {
+      "id": "combine",
+      "source_class": "official_source",
+      "title": "URP 17.0.4 / CombinedShapeLightShared.hlsl",
+      "publisher": "Unity Technologies",
+      "retrieved_at": "2026-12-21",
+      "license": "Unity Companion License for Unity-dependent projects",
+      "repository_url": "https://github.com/Unity-Technologies/Graphics",
+      "revision": "52dcb5726277b769559de8bf0155f7b021bea913",
+      "path": "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
+      "web_url": "https://github.com/Unity-Technologies/Graphics/blob/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
+      "raw_url": "https://raw.githubusercontent.com/Unity-Technologies/Graphics/52dcb5726277b769559de8bf0155f7b021bea913/Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl",
+      "raw_encoding": "identity",
+      "sha256": "e57fb24c83d1e23952bc9634e047e02cd5250c8004d1c3e1a1664c2986030ee6",
+      "assertions": [
+        "if (any(_ShapeLightMaskFilter0))",
+        "shapeLight0 *= dot(processedMask, _ShapeLightMaskFilter0);",
+        "_ShapeLightInvertedFilter0 * (1 - mask)",
+        "finalOutput = _HDREmulationScale * (color * finalModulate + finalAdditve);"
+      ]
+    }
+  ]
+}

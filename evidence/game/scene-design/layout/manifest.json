@@ -1,0 +1,235 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.layout",
+  "topic_document": "../../../../knowledge/game/scene-design/从一张底图到可玩的场景.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "Tiled 1.12.2 与 Godot 4.5 分别说明地图编辑和绘制机制，未验证两者互导。小院、素材规格、工时比较方法与交互实验为自制教学例，未实测引擎性能或玩家行为。桥上与桥下的摆放题为设计推演，射线和支撑面的机制引用既有专题。",
+  "claims": [
+    {
+      "id": "layout-blockout",
+      "section": "1 先画一条能走完的路",
+      "statement": "对照开发者描述的区域草图、房间拼接和黑块试玩阶段。",
+      "source_ids": [
+        "interview"
+      ]
+    },
+    {
+      "id": "layout-layers",
+      "section": "2 一张画里有几种地图",
+      "statement": "交叉核对 TMX 解析分支、图块单元、分块数据、单图与对象形状。",
+      "source_ids": [
+        "reader",
+        "layers"
+      ]
+    },
+    {
+      "id": "layout-sort",
+      "section": "3 从一次改动反推拆分",
+      "statement": "核对 CanvasItem 的 Y 排序范围、Z 层限制和输入处理边界。",
+      "source_ids": [
+        "sort"
+      ]
+    },
+    {
+      "id": "layout-instances",
+      "section": "4 怎样制定和挑选素材",
+      "statement": "核对模板继承、实例覆盖和脱离模板的编辑语义。",
+      "source_ids": [
+        "templates",
+        "layers"
+      ]
+    },
+    {
+      "id": "layout-light",
+      "section": "5 让场景随时间变化",
+      "statement": "区分画布调色、局部光形、遮光体和二维材质输入。",
+      "source_ids": [
+        "canvasmodulate",
+        "pointlight2d",
+        "light2d",
+        "canvastexture"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "layers",
+      "source_class": "official_source",
+      "title": "Tiled 1.12.2 / docs/manual/layers.rst",
+      "publisher": "Tiled",
+      "retrieved_at": "2026-12-21",
+      "license": "文档源文件未单列许可，仅记录定位与核对片段。",
+      "repository_url": "https://github.com/mapeditor/tiled",
+      "revision": "1fd984638f9898af920103799bcd68b467287295",
+      "path": "docs/manual/layers.rst",
+      "web_url": "https://github.com/mapeditor/tiled/blob/1fd984638f9898af920103799bcd68b467287295/docs/manual/layers.rst",
+      "raw_url": "https://raw.githubusercontent.com/mapeditor/tiled/1fd984638f9898af920103799bcd68b467287295/docs/manual/layers.rst",
+      "raw_encoding": "identity",
+      "sha256": "ad16a5e6bc3e451f33068089f0a4c7b97caa4b489e156de7a37f4e07a611181b",
+      "assertions": [
+        "a simple array of tile references",
+        "Objects can be freely",
+        "**Polygon**",
+        "include a single image"
+      ]
+    },
+    {
+      "id": "templates",
+      "source_class": "official_source",
+      "title": "Tiled 1.12.2 / docs/manual/using-templates.rst",
+      "publisher": "Tiled",
+      "retrieved_at": "2026-12-21",
+      "license": "文档源文件未单列许可，仅记录定位与核对片段。",
+      "repository_url": "https://github.com/mapeditor/tiled",
+      "revision": "1fd984638f9898af920103799bcd68b467287295",
+      "path": "docs/manual/using-templates.rst",
+      "web_url": "https://github.com/mapeditor/tiled/blob/1fd984638f9898af920103799bcd68b467287295/docs/manual/using-templates.rst",
+      "raw_url": "https://raw.githubusercontent.com/mapeditor/tiled/1fd984638f9898af920103799bcd68b467287295/docs/manual/using-templates.rst",
+      "raw_encoding": "identity",
+      "sha256": "dc467dff2163425d41d98a3ee9ab929e37cd1d7e358a06cdb7dabd97627920bb",
+      "assertions": [
+        "inherit the template's properties",
+        "an overridden property",
+        "disconnect it from its template"
+      ]
+    },
+    {
+      "id": "reader",
+      "source_class": "official_source",
+      "title": "Tiled 1.12.2 / src/libtiled/mapreader.cpp",
+      "publisher": "Tiled",
+      "retrieved_at": "2026-12-21",
+      "license": "BSD-2-Clause",
+      "repository_url": "https://github.com/mapeditor/tiled",
+      "revision": "1fd984638f9898af920103799bcd68b467287295",
+      "path": "src/libtiled/mapreader.cpp",
+      "web_url": "https://github.com/mapeditor/tiled/blob/1fd984638f9898af920103799bcd68b467287295/src/libtiled/mapreader.cpp",
+      "raw_url": "https://raw.githubusercontent.com/mapeditor/tiled/1fd984638f9898af920103799bcd68b467287295/src/libtiled/mapreader.cpp",
+      "raw_encoding": "identity",
+      "sha256": "c393df8faa1f67ee84dfa10e30f29768df1e781556eda0475b71c4cc34f41ac5",
+      "assertions": [
+        "MapReaderPrivate::tryReadLayer()",
+        "return readTileLayer();",
+        "return readObjectGroup();",
+        "return readImageLayer();",
+        "tileLayer.setCell(x, y, cellForGid(gid));",
+        "objectGroup->addObject(readObject());",
+        "object->setPolygon(readPolygon());",
+        "imageLayer.loadFromImage(readImage());",
+        "QLatin1String(\"chunk\")"
+      ]
+    },
+    {
+      "id": "sort",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/CanvasItem.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/CanvasItem.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasItem.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasItem.xml",
+      "raw_encoding": "identity",
+      "sha256": "682f8427f49c6d1014eb9c4da84a175502430fdb9aa4ed95268553f2513ffddd",
+      "assertions": [
+        "name=\"y_sort_enabled\"",
+        "a higher Y position are rendered in front",
+        "only if they are on the same [member z_index]",
+        "the way input events are handled"
+      ]
+    },
+    {
+      "id": "canvasmodulate",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/CanvasModulate.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/CanvasModulate.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasModulate.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasModulate.xml",
+      "raw_encoding": "identity",
+      "sha256": "05e5948a92ba9c85f2c01c21e5d20c6efc6178f383b4838cde0bec552638ca15",
+      "assertions": [
+        "applies a color tint to all nodes on a canvas",
+        "Only one can be used"
+      ]
+    },
+    {
+      "id": "light2d",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Light2D.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Light2D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Light2D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Light2D.xml",
+      "raw_encoding": "identity",
+      "sha256": "a532b643896e7e8c67f5c6d3498e6eadc3505f318cab5b346260e297071c4016",
+      "assertions": [
+        "name=\"energy\"",
+        "name=\"shadow_enabled\"",
+        "Used with [LightOccluder2D]"
+      ]
+    },
+    {
+      "id": "pointlight2d",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/PointLight2D.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/PointLight2D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/PointLight2D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/PointLight2D.xml",
+      "raw_encoding": "identity",
+      "sha256": "15d936a10824668978320bb271c2aaa4933ea820bc64d0cc23c071c290453ae7",
+      "assertions": [
+        "defined by a (usually grayscale) texture"
+      ]
+    },
+    {
+      "id": "canvastexture",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/CanvasTexture.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/CanvasTexture.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasTexture.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasTexture.xml",
+      "raw_encoding": "identity",
+      "sha256": "ebedf490e715cd486ab8e8e5760d5141af0c4fd923855adb9861a42e92449b4c",
+      "assertions": [
+        "name=\"normal_texture\"",
+        "name=\"specular_texture\"",
+        "Only has a visible effect if [Light2D]s"
+      ]
+    },
+    {
+      "id": "interview",
+      "source_class": "authoritative_blog",
+      "title": "How to design a great Metroidvania map",
+      "publisher": "PC Gamer",
+      "author": "Wes Fenlon 采访 Team Cherry 的 Ari Gibson 与 William Pellen",
+      "published_at": "2017-08-03",
+      "retrieved_at": "2026-12-21",
+      "license": "PC Gamer / Future，保留版权，仅链接与概述。",
+      "url": "https://www.pcgamer.com/how-to-design-a-great-metroidvania-map/",
+      "applies_to": "空洞骑士本篇早期地图制作，页面于 2025-08-26 更新。仅用于历史流程，不覆盖后续 DLC。",
+      "credibility_note": "两位主创结合草图和铺美术前的截图回顾空间迭代，可区分玩法搭建与视觉制作。不能据此推定成品的资源格式或运行成本。"
+    }
+  ]
+}

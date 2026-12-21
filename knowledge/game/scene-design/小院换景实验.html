@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小院换景实验 · 场景设计与制作</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ee;color:#203c39;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{width:min(1280px,94%);margin:30px auto}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{color:#536961;font-size:14px}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:.04em;margin:12px 0 4px}
+p{margin:0}a{color:inherit}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin:22px 0}
+canvas{display:block;width:100%;border-radius:16px;touch-action:pan-y;background:#bed3c1}
+aside{border-radius:16px;background:#fffef9;padding:0 21px;border:1px solid #deded3}
+section{padding:17px 0}section+section{border-top:1px solid #deded3}
+h2{font-size:16px;line-height:1.5;margin:0 0 10px}
+button,input{font:inherit;accent-color:#146357}
+button{background:#fffef9;color:#24544d;border:1px solid #c8d1c5;border-radius:9px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:#146357}button[aria-pressed=true],#play{background:#17574d;color:white;border-color:#17574d}
+:focus-visible{outline:3px solid #d18031;outline-offset:3px}
+.row{gap:6px}.row button{flex:auto;font-size:14px;padding:7px 8px}
+label{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+.bar{margin:16px 0 9px;flex-wrap:nowrap}input[type=range]{width:100%;min-width:40px;cursor:pointer}
+output{font:600 19px ui-monospace,monospace}#play{white-space:nowrap;min-width:5.5em}
+.ticks{margin:0 auto;display:flex;justify-content:space-between;gap:5px}
+.ticks button{background:none;border:0;padding:4px;color:#526b61;font-size:14px}
+#note{padding:12px 15px;border-left:3px solid #cf8a41;background:#f2ead9;margin-top:16px;border-radius:0 9px 9px 0}
+small{color:#546a61;display:block;margin-top:8px;font-size:13px}
+footer{border-top:1px solid #d4dace;padding-top:15px}
+@media(max-width:920px){.grid{grid-template-columns:1fr;gap:14px}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}section+section{border:0}section:last-child{grid-column:1/-1;padding-top:0}main{margin:14px auto}}
+@media(max-width:580px){aside{display:block}section+section{border-top:1px solid #deded3}section:last-child{padding-top:15px}body{font-size:14px}.grid{margin:15px 0}}
+</style>
+<main>
+<header><span>场景设计与制作　/　01</span><button id="reset">恢复初始画面</button></header>
+<h1>从午后到入夜，长椅要画几遍？</h1>
+<p>把长椅搬到窗边，点亮窗户。再让时间倒回午后，观察椅脚、木板和草地。</p>
+<div class="grid">
+<div>
+<canvas width="960" height="540" aria-label="湖畔小院，点击窗户可切换灯光。也可用下方及侧边按钮操作。"></canvas>
+<div class="bar"><button id="play">播放</button><input id="time" aria-label="小院时间" type="range" min="840" max="1260" value="1110"><output id="clock" for="time"></output></div>
+<div class="ticks"><button data-time="840">14 时 · 午后</button><button data-time="1020">17 时 · 斜阳</button><button data-time="1110">18 时半 · 暮色</button><button data-time="1260">21 时 · 夜晚</button></div>
+<p id="note" role="status"></p>
+</div>
+<aside>
+<section><h2>01　把长椅搬到哪里？</h2>
+<div class="row" id="places"><button data-place="0">树下</button><button data-place="1">窗边</button><button data-place="2">收起</button></div>
+<label><input type="checkbox" id="plan">显示摆放区、通路和点按区</label>
+<small>蓝框是可选位置，虚线是留给门口的路。这里只比较两个摆放点。</small></section>
+<section><h2>02　窗户什么时候亮？</h2><div class="row" id="lights"><button data-light="auto">随天色</button><button data-light="on">点亮</button><button data-light="off">熄灭</button></div>
+<small>也可以直接点画里的窗户。手动开关后，选「随天色」恢复自动变化。</small></section>
+<section><h2>03　拆开看长椅的质感</h2>
+<label><input type="checkbox" id="shade" checked>椅影跟着长椅移动</label>
+<label><input type="checkbox" id="tint" checked>木板和院子一起变色</label>
+<label><input type="checkbox" id="warm" checked>木板接收窗光</label>
+<small>每次关一项。检查树下的旧影子、夜里的日光色和窗边的亮边。</small>
+</section>
+</aside>
+</div>
+<footer><span>同一套二维图形，按时间混色、叠加渐变和投影。未模拟真实光照。</span><span><a href="从一张底图到可玩的场景.md">阅读讲义</a>　<a href="../gallery.html?tag=场景设计">实验画廊</a></span></footer>
+</main>
+<script>
+const places = [[226,386],[566,386]];
+const windowBox = [595,195,106,91];
+function insideWindow(x,y){
+  const [left,top,w,h]=windowBox;
+  return x>=left && x<=left+w && y>=top && y<=top+h;
+}
+const clamp = v => Math.min(1,Math.max(0,v));
+function smooth(a,b,v){const t=clamp((v-a)/(b-a));return t*t*(3-2*t)}
+function scene(s){
+  const night=smooth(1010,1190,s.time), sun=1-smooth(1000,1130,s.time);
+  const lamp=s.light==='auto'?smooth(1070,1135,s.time):Number(s.light==='on');
+  const pos=places[s.place];
+  return {night,sun,lamp,pos,shadow:s.shade?pos:places[0],woodNight:s.tint?night:0,
+    woodLight:s.warm && pos?lamp*clamp(1-Math.hypot(pos[0]-648,pos[1]-265)/252):0};
+}
+// 绘制小院
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas');
+let c=canvas.getContext('2d');
+const tau=Math.PI*2;
+let seed;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function mix(a,b,t){
+  return '#'+[1,3,5].map(i=>{
+    const start=parseInt(a.slice(i,i+2),16),end=parseInt(b.slice(i,i+2),16);
+    return Math.round(start*(1-t)+end*t).toString(16).padStart(2,'0');
+  }).join('');
+}
+function box(x,y,w,h,color,r=0){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function oval(x,y,w,h,color,rot=0){c.beginPath();c.ellipse(x,y,w,h,rot,0,tau);c.fillStyle=color;c.fill()}
+function polygon(p,color){c.fillStyle=color;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
+function line(p,color,w=2){c.strokeStyle=color;c.lineWidth=w;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()}
+function gradient(y,h,a,b){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(255,165,60,0)');box(x-r,y-r,r*2,r*2,g)}
+function group(x,y,f){c.save();c.translate(x,y);f();c.restore()}
+function foliage(x,y,r,colors){
+  oval(x,y,r,r*.7,colors[0]);
+  for(let i=0;i<64;i++){
+    const a=rand()*tau,d=Math.sqrt(rand()),u=Math.cos(a)*d,v=Math.sin(a)*d;
+    const size=r*(.12+rand()*.16);
+    oval(x+u*r,y+v*r*.7,size,size*.85,colors[Math.floor(clamp((1-v*.9-u*.4)*.45+rand()*.3-.12)*2.99)]);
+  }
+}
+function cottage(){
+  polygon([570,176,865,176,865,311,570,311],'#f3d7a2');
+  box(570,176,295,30,'#c99a73');box(570,294,295,21,'#99674f');
+  box(770,53,34,67,'#a35b46');box(766,52,42,10,'#703e3d',2);
+  polygon([542,180,618,65,820,65,906,180],'#843f39');
+  for(let i=0;i<7;i++){
+    const x=618-i*10,y=65+i*15;
+    polygon([x,y,820+i*11,y,830+i*11,y+14,x-9,y+14],i%2?'#bf5d41':'#d87649');
+    for(let j=x+12+(i%2)*12;j<814+i*11;j+=26)line([j,y+2,j-4,y+12],'#a9564085',2);
+  }
+  box(537,173,375,13,'#653d37',5);box(540,169,369,6,'#f4a55d',3);
+  for(const x of [571,708,851])box(x,185,11,126,'#9f583b');
+  box(741,212,82,99,'#603d37',6);box(748,219,68,91,'#33716b',4);
+  for(let i=0;i<5;i++)line([751+i*14,221,751+i*14,309],'#235858',2);
+  oval(801,268,4,4,'#ffc265');box(730,309,103,11,'#c19672',3);box(720,319,124,10,'#e3be8e',4);
+  box(595,207,105,77,'#794532',3);box(584,280,124,8,'#9a5337',3);
+  for(let i=0;i<8;i++)box(599+i%4*25,212+Math.floor(i/4)*33,21,29,'#466873',1);
+  for(let i=0;i<5;i++)box(581,298+i%2*8+i,21,3,'#c5946d');
+}
+function landscape(){
+  seed=62;
+  for(let k=0;k<2;k++){
+    const p=[0,230];for(let x=0;x<=990;x+=30)p.push(x,140+k*36-32*Math.cos(x/57+k*3)-rand()*18);
+    polygon([...p,990,235],k?'#508583':'#8caba0');
+  }
+  box(0,201,960,85,gradient(201,85,'#93c8c2','#6eaca7'));
+  for(let i=0;i<86;i++)box(rand()*960,204+rand()*70,rand()*52,1+rand()*2,'#fdf0c777',1);
+  polygon([0,222,100,223,280,263,361,268,527,242,960,222,960,540,0,540],gradient(230,310,'#b6c86a','#739c51'));
+  const green=['#346450','#54854b','#8fa944'];
+  for(let i=0;i<8;i++)foliage(480+i*75,223,56+rand()*27,green);
+  for(let x=0;x<554;x+=68){
+    box(x,242,74,7,'#af7954');box(x,258,74,6,'#986b49');
+    box(x,229,10,48,'#dba266',2);box(x,229,10,5,'#ffe2a2');
+  }
+  for(let i=0;i<1100;i++){
+    const x=rand()*960,y=280+rand()*260;
+    oval(x,y,1+rand()*6,1+rand(),i%2?'#d6df813f':'#3e753b36',-.28);
+  }
+  for(let i=7;i>=0;i--){
+    const y=334+i*30,x=780-Math.sin(i*.53)*58;
+    oval(x,y,67+i*3,22,'#789344');
+    for(let j=-1;j<2;j++){
+      const w=20+rand()*5;oval(x+j*43,y,w,14,'#9e8861');oval(x+j*43,y-4,w,13,i%2?'#e3c995':'#eed8ab');
+    }
+  }
+  cottage();
+  for(const [x,y,r] of [[513,294,43],[885,306,47],[947,289,54],[27,285,61],[98,297,35]])foliage(x,y,r,green);
+  polygon([102,326,127,290,123,212,66,134,87,129,141,190,151,96,186,86,168,208,248,158,255,177,172,238,168,296,194,327,146,316],'#664536');
+  polygon([103,326,128,288,123,211,73,145,96,155,142,208,141,288,152,308],'#986141');
+  const leaves=['#365f45','#719437','#adbb3e'];
+  for(const [x,y,r] of [[62,137,88],[157,98,113],[242,132,96],[303,92,67],[85,35,96],[204,17,98]])foliage(x,y,r,leaves);
+  for(let i=0;i<39;i++){
+    const x=rand()*318,y=rand()*151+12;
+    oval(x,y,6,7,'#db5631');oval(x-2,y-2,2,2,'#ffbb51');oval(x+3,y-7,5,2,'#455e30',-.6);
+  }
+  for(const [x,y,r] of [[3,461,80],[71,525,80],[177,558,71],[305,576,85],[976,464,90],[897,548,64]])foliage(x,y,r,green);
+  for(let i=0;i<135;i++){
+    const x=rand()*960,y=295+rand()*245;
+    if((x>608&&x<856)||(x>140&&x<653&&y<417))continue;
+    line([x,y,x-4,y-11,x,y-4,x+6,y-14],'#4c783d',2);
+    if(i%3)oval(x+5,y-14,4,3,i%2?'#ffbe55':'#fff3ce',-.45);
+  }
+}
+function layer(paint){
+  const b=document.createElement('canvas');b.width=960;b.height=540;
+  const old=c;c=b.getContext('2d');paint();c=old;return b;
+}
+const ground=layer(landscape);
+const nightWash=layer(()=>{
+  c.drawImage(ground,0,0);
+  c.globalCompositeOperation='source-in';
+  box(0,0,960,540,'#13224e');
+});
+function bench(d){
+  function paint(color,reflectance=1){
+    const base=mix(color,'#20294c',d.woodNight*.77);
+    const g=c.createLinearGradient(-87,0,87,-89);
+    g.addColorStop(0,mix(base,'#ff9936',d.woodLight*.18*reflectance));
+    g.addColorStop(1,mix(base,'#ffce72',d.woodLight*1.12*reflectance));
+    return g;
+  }
+  group(...d.pos,()=>{
+    const oak=paint('#d4793c'),lit=paint('#ffbf69'),edge=paint('#84402b'),iron=paint('#313f46',.22);
+    for(let x of [-72,64]){
+      box(x,-89,9,76,iron,3);box(x-7,-42,11,43,iron,3);
+      line([x-7,-36,x+3,-25,x-4,-13],iron,5);
+    }
+    for(let y of [-89,-67]){
+      box(-86,y,172,21,edge,4);box(-86,y,172,16,oak,3);box(-85,y,170,3,lit,2);
+      for(let x of [-67,68])oval(x,y+9,2.5,2.5,iron);
+      line([-53,y+8,-25,y+10,11,y+7,38,y+10],edge,1);
+    }
+    box(-91,-33,182,9,edge,3);
+    for(let y of [-46,-38]){box(-91,y,182,7,oak,2);box(-91,y,182,2,lit)}
+    for(let x of [-79,63]){box(x,-57,7,26,iron,2);box(x-3,-59,21,6,lit,2)}
+  });
+}
+function draw(s){
+  const d=scene(s),n=d.night,u=d.sun,l=d.lamp,amber=smooth(900,1040,s.time)*u;
+  box(0,0,960,540,gradient(0,202,mix('#8ed1de','#233561',n),mix(mix('#fff0bf','#ffad74',amber),'#82678b',n)));
+  seed=168;c.save();c.globalAlpha=n;
+  for(let i=0;i<67;i++)oval(rand()*960,rand()*150,1.3,1.3,'#ffefb4');
+  oval(461,59,21,21,'#fff3c6');c.restore();
+  c.save();c.globalAlpha=u;oval(437,37+86*smooth(850,1120,s.time),27,27,'#fff6c9');c.restore();
+  c.drawImage(ground,0,0);
+  c.save();c.globalAlpha=.13+.19*u;oval(184+66*amber,325,187,43,'#203e35');c.restore();
+  if(d.shadow)group(...d.shadow,()=>{
+    oval(0,-8,92,15,'#14293444');
+    c.save();c.globalAlpha=u*.27;
+    polygon([-83,-12,83,-12,120+60*amber,12,16+60*amber,12],'#28342b');c.restore();
+    for(let x of [-74,63])oval(x,-1,14,4,'#1626358c');
+  });
+  c.save();c.globalAlpha=amber*.22;box(0,0,960,540,'#ff9933');c.globalAlpha=n*.75;c.drawImage(nightWash,0,0);c.restore();
+  if(l>0){
+    c.save();c.globalAlpha=l;
+    glow(648,253,190,'#ffaf4cc9');
+    for(let i=0;i<8;i++)box(599+i%4*25,212+Math.floor(i/4)*33,21,29,'#ffdf89',1);
+    group(643,337,()=>{c.scale(1,.47);glow(0,0,165,'#ffcc689e')});
+    c.restore();
+  }
+  if(d.pos)bench(d);
+  if(s.plan){
+    c.save();c.lineWidth=3;c.strokeStyle='#8beeff';
+    for(let [x,y] of places){box(x-98,y-24,196,36,'#77edfc55');c.strokeRect(x-98,y-24,196,36)}
+    c.strokeStyle='#ffe18d';c.strokeRect(...windowBox);
+    c.setLineDash([11,9]);line([782,321,728,408,741,476,811,540],'white',5);c.restore();
+  }
+}
+const defaults={time:1110,place:0,light:'auto',shade:true,tint:true,warm:true,plan:false};
+let state={...defaults},frame=0;
+function render(){
+  draw(state);
+  const d=scene(state);
+  $('clock').textContent=String(Math.floor(state.time/60))+':'+String(state.time%60).padStart(2,'0');
+  $('time').value=state.time;
+  for(const key of ['shade','tint','warm','plan'])$(key).checked=state[key];
+  for(const key of ['place','light'])for(const b of document.querySelectorAll('[data-'+key+']'))b.setAttribute('aria-pressed',b.dataset[key]===String(state[key]));
+  const note=!state.shade && state.place!==0?'看树下。椅子已经离开，画死在原地的阴影还在。':
+    !d.pos?'原地应露出完整的草地。回到窗边，看看同一把椅子怎样接住灯光。':
+    !state.tint?'把时间调到夜晚。院子已经变暗，椅子还保留午后的颜色。':
+    state.place===0?'长椅在窗光范围外。试试切换窗灯，再把它搬到窗边。':
+    !d.lamp?'窗灯已熄。点亮它，对照草地和木板能否一起变暖。':
+    !state.warm?'草地亮了，木板依然偏冷。重新打开「木板接收窗光」比较。':
+    '灯光同时影响木板与脚下的草地。关掉「木板接收窗光」，只比较这一处。';
+  if($('note').textContent!==note)$('note').textContent=note;
+}
+function stop(){cancelAnimationFrame(frame);frame=0;$('play').textContent='播放'}
+function setTime(t){stop();state.time=Number(t);render()}
+$('time').oninput=e=>setTime(e.target.value);
+for(const b of document.querySelectorAll('[data-time]'))b.onclick=()=>setTime(b.dataset.time);
+for(const b of document.querySelectorAll('[data-place]'))b.onclick=()=>{state.place=Number(b.dataset.place);render()};
+for(const b of document.querySelectorAll('[data-light]'))b.onclick=()=>{state.light=b.dataset.light;render()};
+for(const k of ['shade','tint','warm','plan'])$(k).onchange=()=>{state[k]=$(k).checked;render()};
+function hit(e){const r=canvas.getBoundingClientRect();return insideWindow((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*540/r.height)}
+canvas.onclick=e=>{if(hit(e)){state.light=scene(state).lamp>.5?'off':'on';render()}};
+canvas.onpointermove=e=>canvas.style.cursor=hit(e)?'pointer':'default';
+$('reset').onclick=()=>{stop();state={...defaults};render()};
+$('play').onclick=()=>{
+  if(frame){stop();return}
+  const from=state.time===1260?840:state.time,start=performance.now();
+  $('play').textContent='暂停';
+  function step(now){state.time=Math.min(1260,from+Math.floor((now-start)/34));render();
+    if(state.time===1260)stop();else frame=requestAnimationFrame(step)}
+  frame=requestAnimationFrame(step);
+};
+render();
+</script>
+</html>

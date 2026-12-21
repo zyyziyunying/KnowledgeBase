@@ -80,7 +80,7 @@ body:has(dialog[open]){overflow:hidden}
 <main>
 <header>
   <a class="brand" href="README.md"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 10 16 3l14 7-14 7z" fill="#b7e5ce"/><path d="m2 16 14 7 14-7m-28 6 14 7 14-7"/></svg>游戏知识库</a>
-  <nav aria-label="专题"><a href="shaders/README.md">Shader</a><a href="scene-art/README.md">场景美术</a><a href="weather/README.md">天气系统</a><a href="ROADMAP.md">调研路线</a></nav>
+  <nav aria-label="专题"><a href="shaders/README.md">Shader</a><a href="scene-design/README.md">场景设计</a><a href="scene-art/README.md">场景美术</a><a href="weather/README.md">天气系统</a><a href="ROADMAP.md">调研路线</a></nav>
 </header>
 <div class="intro">
   <div><h1>实时渲染实验画廊<span id="count" role="status"></span></h1>
@@ -108,7 +108,7 @@ const input = $('input'), grid = $('#cards'), filters = $('.filters');
 const dialog = $('dialog'), select = $('select'), content = $('pre');
 const local = location.protocol === 'file:';
 $('aside').hidden = !local;
-const categories = ['全部','基础渲染','材质','形变','场景美术','风','天光与雾','天气联动','降雪','积雪','地表交互','选景参考'];
+const categories = ['全部','基础渲染','材质','形变','场景设计','场景美术','风','天光与雾','天气联动','降雪','积雪','地表交互','选景参考'];
 const params = new URLSearchParams(location.search);
 let category = categories.includes(params.get('tag')) ? params.get('tag') : '全部';
 input.value = params.get('q') || '';

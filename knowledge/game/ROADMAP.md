@@ -4,6 +4,8 @@
 
 ## 已有成果
 
+- 场景设计与制作 · [从一张底图到可玩的场景](scene-design/从一张底图到可玩的场景.md) · [小院换景实验](scene-design/小院换景实验.html) · [地图与光照证据](../../evidence/game/scene-design/layout/manifest.json)
+- 场景案例 · [Happy Harvest 场景与素材拆解](scene-design/HappyHarvest场景与素材拆解.md) · [陶罐受光实验](scene-design/陶罐受光实验.html) · [案例证据](../../evidence/game/scene-design/happy-harvest/manifest.json)
 - Shader 01 · [果冻按压与回弹](shaders/deformation/果冻按压与回弹.md) · [四格对照实验](shaders/deformation/果冻按压实验.html) · [源码证据](../../evidence/game/shaders/jelly/manifest.json)
 - 延伸篇 · [渲染管线与图层合成](shaders/basics/渲染管线与图层合成.md) · [双果冻合成实验](shaders/basics/图层合成实验.html) · [源码证据](../../evidence/game/shaders/compositing/manifest.json)
 - 场景美术 · [游戏道具如何融入场景](scene-art/游戏道具如何融入场景.md) · [长椅对照实验](scene-art/长椅对照实验.html) · [阶段总结与问题清单](scene-art/游戏道具如何融入场景.md#7-阶段总结与问题清单)
@@ -43,6 +45,16 @@
 | 07 移动端性能 | 保留关键视觉线索的前提下，哪些计算值得降级？ | 复用前几轮场景，分别减网格、降反射分辨率、减少透明层叠。对照画质损失和 GPU 分段耗时，说明测试条件、回退方案及适用边界 |
 
 性能观察从第一轮就可开始。第 07 轮集中比较取舍。尚无实测时保留测量方法和待验证项，不预填设备预算。
+
+## 场景设计与制作的后续调研
+
+沿用[小院换景实验](scene-design/小院换景实验.html)的同一机位。以下问题按需要继续，各自保留一次失败对照。
+
+| 下一步 | 怎样复查 |
+| --- | --- |
+| 从两个摆放点扩展到自由摆放 | 用一件高柜和一件矮凳穿过树荫、窗光和门前禁放区。检查占地、遮挡、点按冲突和保存后重新进入 |
+| 一套素材能承受多少光照变化 | 对照自带长影和独立投影的版本，在同一时间轴比较暗边、木板亮度和阴影方向，再换第二种材质，记录补图与返工量 |
+| 场景离开画面后如何继续变化 | 选一盆植物，比较连续观看和隔一段时间回来时的生长阶段。搬走花盆后检查地表痕迹与植物状态各自留在哪里 |
 
 ## 场景美术的后续调研
 

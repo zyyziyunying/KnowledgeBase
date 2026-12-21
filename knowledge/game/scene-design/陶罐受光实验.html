@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一只陶罐，三张图 · 场景设计与制作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4eb;color:#203b39;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{width:min(1170px,93%);margin:22px auto}header,footer,.row,.captions{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header,footer,small{color:#536761;font-size:14px}a{color:inherit}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(26px,3.3vw,38px);margin:6px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;margin-top:18px}
+canvas{display:block;width:100%;border-radius:14px;background:#213b41}
+.captions{font-weight:650;font-size:16px;margin-top:8px}.captions span{width:50%;text-align:center}
+aside{padding:4px 20px;background:#fffef9;border-radius:14px;border:1px solid #dadfd3}
+section{padding:14px 0}section+section{border-top:1px solid #dee2d8}h2{font-size:16px;margin-bottom:8px}
+button,input{font:inherit;accent-color:#145c50;cursor:pointer}button{color:#1f5249;border:1px solid #c4d1c9;background:#fffef9;border-radius:8px;padding:6px 12px}
+button[aria-pressed=true]{background:#135c51;color:white}button:hover{border-color:#135c51}:focus-visible{outline:3px solid #ba6f30;outline-offset:3px}
+.row button{flex:1;padding:6px 4px}input[type=range]{width:100%;margin:12px 0 2px}
+label{display:flex;align-items:center;gap:8px;margin-top:6px}input[type=checkbox]{width:17px;height:17px;margin:0}
+small{display:block;margin-top:6px}output{font-variant-numeric:tabular-nums}#note{padding:10px 12px;margin-top:14px;background:#f0e8d5;border-left:3px solid #c8783b}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+figure{display:flex;gap:12px;align-items:center}figure canvas{width:42%;border-radius:10px}strong{font-size:16px}
+footer{margin-top:20px;padding:12px 0;border-top:1px solid #d5ddcf;flex-wrap:wrap}
+@media(max-width:940px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}section+section{border:0}figure{display:block}figure canvas{width:100%;margin-bottom:4px}}
+@media(max-width:640px){aside{display:block}section+section{border-top:1px solid #dee2d8}.captions,small,strong{font-size:13px}.maps{gap:8px}.grid{gap:10px}}
+</style>
+<main>
+<header><span>场景设计与制作　/　02</span><button id="reset">重置</button></header>
+<h1>一只陶罐，三张图</h1>
+<p>把灯从左移到右。看罐肩的亮面、金色花纹和脚下的投影，哪些随灯移动？</p>
+<div class="grid">
+<div>
+<canvas id="view" width="960" height="540" aria-label="两只同形陶罐，左侧主图额外画了固定左光，右侧主图保留固有色。"></canvas>
+<div class="captions"><span>A　主图里画了左光</span><span>B　主图保留固有色</span></div>
+<p id="note" role="status"></p>
+</div>
+<aside>
+<section>
+<div class="row"><h2>主光方向</h2><output id="angle" for="slider"></output></div>
+<input type="range" min="-85" max="85" value="60" id="slider" aria-label="主光角度">
+<div class="row"><button data-a="-60">左光</button><button data-a="0">正面</button><button data-a="60">右光</button></div>
+<label><input type="checkbox" id="night">换成夜间灯光</label>
+</section>
+<section>
+<h2>表面朝向</h2>
+<label><input type="checkbox" id="normal" checked>用法线图计算明暗</label>
+<small>关闭时整只罐子都朝向屏幕。花纹还在，移动的明暗分界会消失。</small>
+</section>
+<section>
+<h2>轮廓光读哪个通道？</h2>
+<div class="row"><button data-m="g">道具 G</button><button data-m="r">角色 R</button><button data-m="all">不限制</button></div>
+<small>这只罐子只在 G 通道画了边线。试着读空的 R 通道，再绕过遮罩。</small>
+</section>
+</aside>
+</div>
+<div class="maps">
+<figure><canvas id="base" width="360" height="420" aria-label="青釉和金色花纹主图"></canvas><figcaption><strong>主图</strong><small>右图 B 的颜色。花纹属于陶罐，照明另算。</small></figcaption></figure>
+<figure><canvas id="normals" width="360" height="420" aria-label="彩色法线图"></canvas><figcaption><strong>法线图</strong><small>颜色编码朝向。罐肩和罐腹朝向不同。</small></figcaption></figure>
+<figure><canvas id="mask" width="360" height="420" aria-label="黑底绿色轮廓遮罩"></canvas><figcaption><strong>遮罩图</strong><small>绿色越亮，允许叠加的轮廓光越强。</small></figcaption></figure>
+</div>
+<footer><span>原创二维计算示意，沿用案例的通道约定。未调用 Unity 或使用样例资产。</span><span><a href="HappyHarvest场景与素材拆解.md">案例讲义</a>　<a href="../gallery.html?tag=场景设计">实验画廊</a></span></footer>
+</main>
+<script>
+const W=360,H=420,clamp=x=>Math.max(0,Math.min(1,x));
+const rad=a=>a*Math.PI/180;
+function unit(x,y,z){const d=Math.hypot(x,y,z);return [x/d,y/d,z/d]}
+function light(a){return unit(Math.sin(rad(a)),.42,Math.cos(rad(a)))}
+function diffuse(n,l){return clamp(n[0]*l[0]+n[1]*l[1]+n[2]*l[2])}
+function radius(y){
+  if(y<56)return 88+9*Math.sin((y-30)*Math.PI/26);
+  if(y<91)return 79+4*Math.cos((y-56)*Math.PI/35);
+  if(y<204)return 75+75*(1-Math.cos((y-91)*Math.PI/113))/2;
+  if(y<361)return 150-67*(1-Math.cos((y-204)*Math.PI/157))/2;
+  return 83+5*Math.sin((y-361)*Math.PI/20);
+}
+function sample(x,y){
+  const dx=x-W/2;
+  const lip=Math.hypot(dx/88,(y-30)/19);
+  if(lip<1){
+    const rim=lip>.78;
+    return {color:rim?[237,181,96]:[21,56,62],n:unit(0,1,.2),g:rim ? .74:0};
+  }
+  if(y<30||y>398)return;
+  const t=y-17*Math.sqrt(clamp(1-(dx/Math.max(radius(Math.min(380,y)),1))**2));
+  if(t>381||Math.abs(dx)>radius(Math.max(30,t)))return;
+  const v=Math.max(30,t),u=dx/radius(v);
+  const slope=(radius(v+1)-radius(v-1))/2;
+  const n=unit(u,slope,Math.sqrt(clamp(1-u*u)));
+  const diamond=Math.abs((Math.asin(u)*6/Math.PI+2.5)%1-.5)*2+Math.abs((v-223)/32);
+  const line=(v>176&&v<181)||(v>265&&v<270)||(v>47&&v<54)||(v>361&&v<368);
+  const gold=line||(diamond>.68&&diamond<.93)||diamond<.2;
+  const color=gold?[249,188,88]:v<56||v>361?[35,123,122]:v>181&&v<265?[30,116,125]:[52,163,157];
+  return {color,n,g:clamp((Math.abs(u)-.928)/.055)};
+}
+const bakedLight=light(-60),flatNormal=[0,0,1];
+function shade(p,l,state,baked){
+  const normal=state.normal?p.n:flatNormal;
+  const response=diffuse(normal,l);
+  // A 的固定明暗属于主图，不随运行时的法线开关改变。
+  const base=baked ? .48+.66*diffuse(p.n,bakedLight):1;
+  const mask=state.mask==='g'?p.g:state.mask==='r'?0:1;
+  const rim=mask*(.2+.8*clamp(normal[0]*l[0]+.5));
+  const ambient=state.night?[.12,.22,.36]:[.42,.48,.5];
+  const direct=state.night?[1,.66,.36]:[.85,.69,.5];
+  return p.color.map((c,i)=>c*base*(ambient[i]+response*direct[i])+[118,92,50][i]*rim);
+}
+// 画布与控件
+const $=id=>document.getElementById(id);
+const view=$('view').getContext('2d'),obj=document.createElement('canvas');
+obj.width=W;obj.height=H;
+const ctx=obj.getContext('2d'),pixels=ctx.createImageData(W,H);
+const samples=[];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const p=sample(x,y);
+  if(p)samples.push({offset:4*(y*W+x),...p});
+}
+function raster(target,get){
+  for(const p of samples){
+    const rgb=get(p),i=p.offset;
+    pixels.data[i]=rgb[0];pixels.data[i+1]=rgb[1];pixels.data[i+2]=rgb[2];pixels.data[i+3]=255;
+  }
+  target.putImageData(pixels,0,0);
+}
+raster($('base').getContext('2d'),p=>p.color);
+raster($('normals').getContext('2d'),p=>p.n.map(c=>127.5*(1+c)));
+raster($('mask').getContext('2d'),p=>[0,p.g*255,0]);
+const defaults={angle:60,night:false,normal:true,mask:'g'};
+let state={...defaults};
+function panel(offset,baked){
+  const c=view,l=light(state.angle);
+  c.save();c.translate(offset,0);c.beginPath();c.rect(0,0,480,540);c.clip();
+  const sky=c.createLinearGradient(0,0,0,540);
+  const colors=state.night?['#15263c','#345069','#354053','#212934']:['#537269','#aec49c','#d7bb8f','#a87a59'];
+  [0,.52,.521,1].forEach((v,i)=>sky.addColorStop(v,colors[i]));
+  c.fillStyle=sky;c.fillRect(0,0,480,540);
+  for(let i=0;i<6;i++){
+    c.fillStyle='#392e3126';c.fillRect(0,285+53*i,480,3);c.fillRect((i*178+33)%460,288+53*i,3,50);
+  }
+  const halo=c.createRadialGradient(240+l[0]*190,180,0,240+l[0]*190,180,310);
+  halo.addColorStop(0,state.night?'#ffad4d77':'#fff5a57a');halo.addColorStop(1,'#ffdf8300');
+  c.fillStyle=halo;c.fillRect(0,0,480,540);
+  function shadow(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI);c.fillStyle=col;c.fill()}
+  shadow(240-l[0]*106,428,111+Math.abs(l[0])*58,31,'#26263853');
+  shadow(240,440,98,21,'#231d2599');
+  raster(ctx,p=>shade(p,l,state,baked));
+  c.drawImage(obj,60,60);c.restore();
+}
+function render(){
+  panel(0,true);panel(480,false);
+  view.fillStyle='#fff9e9';view.fillRect(478,0,4,540);
+  $('angle').textContent=(state.angle<0?'左 ':state.angle>0?'右 ':'')+Math.abs(state.angle)+'°';
+  $('slider').value=state.angle;$('normal').checked=state.normal;$('night').checked=state.night;
+  for(const b of document.querySelectorAll('[data-a]'))b.setAttribute('aria-pressed',Number(b.dataset.a)===state.angle);
+  for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===state.mask);
+  $('note').textContent=state.mask==='all'?'绕过遮罩，整片釉面都叠上了原本只给边缘的光。':
+    state.mask==='r'?'R 通道全黑。边光消失了，主光仍能照亮陶罐。':
+    !state.normal?'两边都关了法线响应。A 还留着固定的左光，B 只剩主图和边光。':
+    state.angle>15?'灯在右边，投影朝左。A 的主图预先压暗了右侧，右侧受光效果被削弱。':
+    '比较 A 和 B 的暗部。A 的固定光影乘上了第二遍明暗，转到右光更容易辨认。';
+}
+$('slider').oninput=e=>{state.angle=Number(e.target.value);render()};
+for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{state.angle=Number(b.dataset.a);render()};
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>{state.mask=b.dataset.m;render()};
+for(const k of ['normal','night'])$(k).onchange=()=>{state[k]=$(k).checked;render()};
+$('reset').onclick=()=>{state={...defaults};render()};render();
+</script>
+</html>
