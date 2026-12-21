@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山谷落雪 · W05</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sky:#acd6ef;--line:#30455b;--fg:#e9f3fe;--muted:#a4bbd0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#1b344f,transparent 75%),#0c1727;color:var(--fg);font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{width:min(1040px,95%);margin:18px auto 32px}
+header,nav,.bar,.choice,header>div,section{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;margin:0 0 13px;gap:6px}
+h1{font:600 clamp(23px,3vw,32px)/1.2 "Songti SC",serif;letter-spacing:.1em;margin:0 6px}
+small,output,b{font:13px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--sky)}
+svg{color:#bfe4ff}
+button{font:inherit;font-size:14px;color:inherit;border:1px solid var(--line);background:#182a3f;cursor:pointer;padding:7px 14px;border-radius:9px;white-space:nowrap}
+button:hover{background:#294660}
+button:focus-visible,input:focus-visible{outline:3px solid #ffce87}
+button[aria-pressed=true],#play{color:#10283b;background:#bde2fa;border-color:transparent;font-weight:600}
+article{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#112134;box-shadow:0 16px 60px #02081755}
+canvas{width:100%;display:block;aspect-ratio:1000/480}
+.bar{gap:14px;padding:12px 17px}
+#play{min-width:80px}
+#seek{flex:1;min-width:30px;accent-color:#bddff9;height:24px;cursor:pointer}
+section{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:14px 18px;gap:13px 24px}
+.choice{gap:3px}
+.choice span{font-size:13px;color:var(--muted);min-width:4.4em}
+.choice button{flex:1;font-size:13px;padding:7px 6px}
+.choice button:not([aria-pressed=true]){color:#ccdeef;border-color:transparent}
+aside{padding:12px 16px 0;color:var(--muted);font-size:14px}
+#readout{color:#ffd69b}
+details{margin-top:8px;color:var(--muted);font-size:13px}
+summary{cursor:pointer}
+p{margin:6px 0}
+.clean section,.clean aside,.clean header>div,.clean #reset{display:none}
+.clean header{justify-content:flex-end}
+.clean main{width:min(98vw,calc((100dvh - 145px)*2.0833));min-width:min(95vw,680px)}
+@media(min-width:901px) and (max-height:800px){
+ main{width:min(95%,1040px,max(842px,calc((100dvh - 238px)*2.0833)));margin-top:10px}
+ header{margin-bottom:9px}
+ section{gap:9px 16px;padding:10px 14px}
+ .bar{padding:9px 14px}
+}
+@media(max-width:900px){section{grid-template-columns:1fr 1fr;gap:10px 18px}}
+@media(max-width:630px){
+ main{margin:12px auto}
+ small{font-size:11px}
+ svg{display:none}
+ h1{margin:0 2px}
+ nav,header>div,.bar{gap:6px}
+ button{font-size:12px;padding:6px 8px}
+ .bar{padding:8px;flex-wrap:wrap}
+ #play{min-width:60px}
+ output{font-size:12px;margin-right:auto}
+ #seek{order:5;flex-basis:100%;height:16px}
+ section{grid-template-columns:1fr;gap:6px;padding:10px 12px}
+ .choice button{padding:6px 4px}
+ aside{font-size:13px;padding:10px 6px}
+}
+</style>
+<main>
+<header><div>
+<svg viewBox="-18 -18 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path id="crystal" d="M0-16V16M-5-12L0-7L5-12M-5 12L0 7L5 12"/><use href="#crystal" transform="rotate(60)"/><use href="#crystal" transform="rotate(120)"/></svg>
+<h1>山谷落雪</h1><small>W05</small></div>
+<nav><button id="reset">重置</button><button id="clean">只看雪景</button></nav></header>
+<article>
+<canvas width="2000" height="960" role="img" aria-label="月下山谷，雪从远山、松树、亮灯的小屋和栅栏之间飘落"></canvas>
+<div class="bar">
+<button id="play">播放</button><input id="seek" aria-label="回放时间（秒）" type="range" min="0" max="16" step=".01" value="0">
+<output></output><button id="slow" aria-pressed="false">半速</button><button id="restart">从头看</button>
+</div>
+<section aria-label="逐项对照"></section>
+</article>
+<aside>
+<div id="readout" aria-live="polite"></div>
+<div id="tip">先看松枝旁的小雪点和近处的大雪片，切换「远近速度」后从头看。停在 0 秒，两版重合。</div>
+<details><summary>这场雪是怎样画的？</summary>
+<p>远、中、近三层雪依次画在木屋后、木屋前和栅栏前。切换远近速度时，大小、数量和绘制次序都不变。地面、枝头和屋顶的白雪是固定画稿，空中的雪不会加厚它们。</p>
+<p>中层每秒下落 60 或 120 个设计像素，侧风每秒横移 24 像素。分层后，远、中、近层分别乘 0.5、1、1.5。短线沿运动方向画，长度固定，只比较形状。单片模式取中层速度，金色虚线给出没有轻摆时的路径。</p>
+</details>
+</aside>
+</main>
+<script id="model">
+const defaults={count:360,depth:true,wind:24,speed:60,sway:true,line:false};
+const mod=(x,n)=>((x%n)+n)%n;
+const tau=2*Math.PI;
+function random(seed){
+  return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+}
+function makeFlakes(){
+  const r=random(21375);
+  return Array.from({length:360},(_,i)=>{
+    const layer=[0,1,0,2,1,0][i%6];
+    return {layer,x:r()*1000,y:r()*480,phase:r()*tau,cycles:2+Math.floor(r()*3),
+      amp:5+r()*10,radius:(.68+r()*.64)*[1,1.8,3.1][layer],alpha:(.65+.35*r())*[.6,.88,1][layer]};
+  });
+}
+const flakes=makeFlakes();
+function velocity(layer,o){
+  const scale=o.depth?[.5,1,1.5][layer]:1;
+  return {vx:o.wind*scale,vy:o.speed*scale};
+}
+// Evaluate from height, so the two speed profiles traverse the same curves.
+function position(p,t,o){
+  const {vx,vy}=velocity(p.layer,o);
+  const y=mod(p.y+vy*t,480);
+  const k=tau*p.cycles/480, a=o.sway?p.amp:0;
+  const x=p.x+vx/vy*y+a*(Math.sin(k*y+p.phase)-Math.sin(p.phase));
+  return {x:mod(x,1000),y,dx:vx+vy*a*k*Math.cos(k*y+p.phase),dy:vy};
+}
+function single(t,o){
+  const end=360/o.speed, age=Math.min(t,end);
+  const k=tau*2/360, a=o.sway?14:0;
+  return {x:500+o.wind*age+a*Math.sin(k*o.speed*age),y:60+o.speed*age,
+    dx:o.wind+a*k*o.speed*Math.cos(k*o.speed*age),dy:o.speed,
+    end,landing:500+o.wind*end};
+}
+</script>
+<script>
+const $=q=>document.querySelector(q), canvas=$('canvas'),screenCtx=canvas.getContext('2d');
+screenCtx.scale(2,2);
+let c;
+function layer(fn){
+  const buffer=document.createElement('canvas');
+  buffer.width=canvas.width;buffer.height=canvas.height;
+  c=buffer.getContext('2d');c.scale(2,2);fn();return buffer;
+}
+function path(fill,d){c.fillStyle=fill;c.fill(new Path2D(d))}
+function line(color,width,d){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke(new Path2D(d))}
+function rect(fill,x,y,w,h){c.fillStyle=fill;c.fillRect(x,y,w,h)}
+function dot(fill,x,y,r,h=r){
+  c.fillStyle=fill;c.beginPath();c.ellipse(x,y,r,h,0,0,tau);c.fill();
+}
+function gradient(top,bottom,...colors){
+  const g=c.createLinearGradient(0,top,0,bottom);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+}
+function glow(x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');dot(g,x,y,r);
+}
+const rnd=random(548);
+function fir(x,y,h,level){
+  const ink=['#51688b','#334f73','#1c395b','#10263e'][level];
+  const blue=['#819cbc','#6686ad','#4c6f98','#345277'][level];
+  const snow=['#93acca','#acc5de','#c0d6e9','#adc7e3'][level];
+  c.save();c.translate(x,y);c.scale(h/240,h/240);
+  rect(ink,-5,-191,10,191);
+  for(let i=0;i<10;i++){
+    const w=(76-i*6.7)*(.86+rnd()*.22),b=-17-19*i;
+    c.save();c.translate(0,b);c.scale(w/70,1);
+    path(ink,'M0 -53 Q-21 -24 -52 -18 L-43 -16 Q-58 -5 -77 -2 L-60 1 L-65 6 L-32 2 L-39 9 L-11 4 L-13 11 L16 5 L14 10 L47 2 L42 7 L72 3 L64 -1 L77 0 Q52 -9 40 -20 L50 -18 Q14 -32 0 -53Z');
+    path(blue,'M0 -53 Q-19 -25 -49 -19 L-39 -18 Q-56 -6 -73 -3 Q-63 1 -48 -2 Q-34 -2 -33 -6 Q-14 -5 1 -14 Q9 -9 26 -9 L43 -5 L37 -10 Q57 -4 67 -5 Q36 -18 29 -28Z');
+    path(snow,'M0 -54 Q-10 -32 -36 -24 Q-37 -20 -28 -21 Q-47 -12 -59 -8 Q-56 -4 -42 -8 Q-36 -6 -24 -13 Q-15 -10 -4 -21 Q-4 -16 5 -17 Q11 -14 18 -16 Q33 -11 37 -14 Q16 -24 0 -54Z');
+    if(i<9){
+      const lip=8*Math.sin(x+i*9);
+      path(blue,`M8 -12Q25 -7 39 -15Q49 -11 65 -7L${69+lip} -3Q53 -3 42 0Q30 -2 21 1Z`);
+      path(snow,`M17 -12Q33 -15 40 -18Q48 -14 ${64+lip} -8Q55 -5 45 -8Q31 -5 17 -12Z`);
+    }
+    c.restore();
+  }
+  c.restore();
+}
+function woods(y,n,ink,h){
+  for(let i=0;i<n;i++){
+    const x=rnd()*1020-10,b=y+Math.sin(x*.012)*13;
+    const s=(.25+rnd())*h;
+    for(let j=0;j<4;j++){
+      const a=x-s*(.18-.03*j),v=b-s*j*.18;
+      path(ink,`M${a} ${v} L${x} ${v-s*.55} L${2*x-a} ${v}Z`);
+    }
+  }
+}
+const backdrop=layer(()=>{
+  rect(gradient(0,280,'#101e42','#345582','#b4b8d1'),0,0,1000,480);
+  for(let i=0;i<125;i++)dot('#cbe5ff70',rnd()*1000,rnd()*145,.25+.5*rnd());
+  glow(364,83,137,'#c2e5ff65');glow(364,83,49,'#e9f6ff55');dot('#fff8db',364,83,25);
+  path('#cedaff22','M70 119Q237 88 366 100T618 98Q480 126 344 106T70 119');
+  path('#536d98','M0 160L198 87L267 151L295 133L402 195L545 72L591 117L632 101L714 155L847 68L1000 172V400H0Z');
+  path('#93aacc','M402 195L545 72L591 117L632 101L714 155L644 124L649 135L624 117L564 154L574 122L545 92L529 133L519 122L457 184L469 159Z M716 155L847 68L897 103L840 84L820 128L812 102Z M111 121L198 87L267 151L210 116L215 129L184 101Z');
+  path('#3a557d','M0 110Q151 126 258 198L347 176L476 223L679 138L804 194L1000 95V360H0Z');
+  woods(245,300,'#354f74',37);
+  path(gradient(190,285,'#a3bfda00','#9dbbd8'), 'M0 190H1000V400H0Z');
+  woods(279,220,'#3e6083',50);
+  path('#819fc5','M0 243Q190 228 375 273T745 237T1000 233V480H0Z');
+  for(const [x,h] of [[210,180],[253,132],[305,83],[374,107],[445,66],[756,165],[808,230],[880,185]])fir(x,290,h,1);
+  path(gradient(256,443,'#9fbbd8','#587ca8','#adc5de'),'M0 290Q150 241 391 289T790 264L1000 246V480H0Z');
+});
+function windowLight(x,y,w,h){
+  rect('#251f2b',x-5,y-5,w+10,h+10);rect(gradient(y,y+h,'#ffb451','#fff4ac'),x,y,w,h);
+  rect('#814326',x+w/2-1.6,y,3.2,h);rect('#814326',x,y+h*.46,w,2.6);
+  rect('#c9d7dc',x-5,y+h+2,w+11,4);glow(x+w/2,y+h/2,55,'#ff982754');
+}
+const lodge=layer(()=>{
+  glow(624,261,156,'#ffba705e');
+  rect('#473a42',678,106,25,60);rect('#6a5050',678,106,8,43);
+  rect('#342e39',674,103,33,9);rect('#a1bdda',673,99,35,7);dot('#e5eef5',690,99,18,4);
+  path('#392a30','M503 219L581 152L759 213V293L650 310H503Z');
+  path(gradient(193,310,'#58343a','#995435','#5d3737'),'M503 219L581 152L650 220V310H503Z');
+  for(let i=0;i<10;i++)line('#291f2b80',2,`M504 ${223+9*i}H650L758 ${206+9*i}`);
+  line('#422834',8,'M511 222V305M644 224V306M750 210V291');
+  path('#293144','M478 225L575 128L711 146L786 218L651 233L575 158L496 236Z');
+  path('#7193b9','M475 215L575 122L712 140L787 208Q752 210 733 218L652 224L575 146L494 226Z');
+  path(gradient(122,217,'#e8eff9','#a4bfdb'),'M474 214Q508 178 525 168L559 133Q568 121 582 123L706 137Q716 137 724 148L784 201Q800 216 766 211Q745 217 732 213Q715 223 700 216Q673 229 650 217L576 141L501 218Q466 233 474 214Z');
+  path('#d6e4f6','M478 213L564 127Q580 118 590 133L660 214Q644 207 634 192L575 143L520 197L519 191L500 214Z');
+  windowLight(561,181,25,21);windowLight(521,245,31,38);windowLight(601,245,28,38);
+  windowLight(675,240,26,35);windowLight(716,235,21,33);
+  rect('#392730',561,237,31,71);rect('#633d32',564,240,25,66);rect('#ffcd75',570,247,13,18);dot('#ffcb75',584,277,2);
+  path('#d2e2f3','M437 313Q500 293 555 304L603 303Q691 284 766 280L821 312Z');
+  path(gradient(300,480,'#bacedf','#809fc7','#53799e'),'M0 326Q161 289 386 317Q537 301 621 305Q793 268 1000 314V480H0Z');
+  path(gradient(305,465,'#ffda9cbd','#ffd5a215'),'M554 305Q645 326 509 347Q412 366 581 417L706 480H519Q316 375 475 338Q595 317 537 305Z');
+  glow(560,306,80,'#ffc07566');
+  fir(812,319,204,2);fir(878,340,283,2);fir(260,321,178,2);
+  path('#6c8eb6','M0 320Q103 297 376 352Q195 335 0 383Z M1000 312Q797 320 678 356Q887 339 1000 383Z');
+  for(let i=0;i<14;i++){
+    const u=i<6?i/6:(i-6)/8;
+    const x=i<6?546+102*u-156*u*u:492-204*u+325*u*u;
+    const y=i<6?305+38*u:343+30*u+44*u*u;
+    dot('#4667909c',x+(i%2?6:-6),y,2+i*.28,1+i*.1);
+  }
+});
+const border=layer(()=>{
+  fir(105,394,409,3);fir(184,377,241,3);fir(6,421,310,3);fir(977,412,392,3);
+  path(gradient(350,480,'#abc5e0','#426187'),'M0 357Q99 333 340 388T648 391Q935 299 1000 326V480H0Z');
+  function fence(x,d){
+    c.save();c.translate(x,0);c.scale(d,1);
+    for(const y of [344,384]){
+      const rail=`M0 ${y+36}L391 ${y}`;
+      line('#1a2c44',16,rail);line('#604851',5,rail);
+      line('#7f9ab8',10,`M0 ${y+29}L391 ${y-7}`);
+      line('#d5e4f2',7,`M0 ${y+26}L391 ${y-10}`);
+    }
+    for(let i=0;i<4;i++){
+      const x=i*121+20,y=337-11*i;
+      rect('#17273e',x-12,y,25,113);rect('#473947',x-4,y,16,109);
+      dot('#8fa9c9',x,y,18,8);dot('#e1edf8',x,y-4,17,7);
+    }
+    c.restore();
+  }
+  fence(0,1);fence(1090,-1);
+  const x=383;
+  glow(x,287,100,'#ffb64172');rect('#243043',x-11,269,22,32);
+  rect('#ffe39d',x-8,272,16,23);rect('#8d5536',x-1,272,2,24);
+  path('#222939','M367 271L383 257L399 271Z');line('#fff6df',3,'M371 266L383 257L395 267');
+  glow(x,284,40,'#ffc35ca8');glow(x,343,65,'#ffd39173');
+  path(gradient(389,480,'#b1cbe6','#5176a1'),'M0 397Q92 378 192 404Q327 375 492 457Q731 347 1000 388V480H0Z');
+  for(let i=0;i<88;i++){
+    const x=rnd()*1000,h=(.25+rnd())*(Math.abs(x-500)/500)**2*110;
+    const dx=rnd()*46-23;
+    line('#142a46',2,`M${x} 485l${dx} ${-h}`);
+    dot('#213857',x+dx,485-h,4,7);dot('#dbeaff',x+dx,481-h,4,2);
+  }
+});
+c=screenCtx;
+const o={...defaults};
+const groups=[
+  ['depth','远近速度',[['全部同速',false],['近快远慢',true]]],
+  ['count','雪片数量',[['单片',1],['疏雪',90],['密雪',360]]],
+  ['wind','侧风',[['向左',-24],['无风',0],['向右',24]]],
+  ['speed','下落速度',[['慢',60],['快',120]]],
+  ['sway','横向轻摆',[['关',false],['开',true]]],
+  ['line','形状',[['圆点',false],['短线',true]]]
+];
+function snow(q,r,alpha){
+  c.globalAlpha=alpha;
+  if(o.line){
+    const d=5/Math.hypot(q.dx,q.dy);
+    c.beginPath();c.moveTo(q.x-d*q.dx,q.y-d*q.dy);c.lineTo(q.x+d*q.dx,q.y+d*q.dy);
+    c.strokeStyle='#f3fbff';c.lineCap='round';c.lineWidth=Math.max(1,r*.85);c.stroke();
+  }else{
+    if(r>2.4)glow(q.x,q.y,r*2.6,'#d5eaff88');
+    dot('#f4fbff',q.x,q.y,r);
+  }
+  c.globalAlpha=1;
+}
+function drawSingle(){
+  const q=single(t,o);
+  c.setLineDash([5,6]);line('#ffdb93',2,`M500 60L${q.landing} 420`);c.setLineDash([]);
+  line('#132c48',5,'M325 420H675');line('#ffdf9d',2,'M325 420H675');
+  dot('#ffbf5d',q.landing,420,6);dot('#26374a',q.x,q.y,11);snow(q,4,1);
+  c.beginPath();c.arc(q.x,q.y,14,0,tau);c.lineWidth=2;c.strokeStyle='#ffde96';c.stroke();
+}
+let t=0,playing=false,rate=1,anchor=0,frame;
+const limit=()=>o.count===1?360/o.speed:16;
+function draw(){
+  for(const [i,img] of [backdrop,lodge,border].entries()){
+    c.drawImage(img,0,0,1000,480);
+    if(o.count===1)continue;
+    for(let j=0;j<o.count;j++){
+      const p=flakes[j];
+      if(p.layer!==i)continue;
+      const q=position(p,t,o);
+      snow(q,p.radius,p.alpha*Math.min(1,q.y/14,(480-q.y)/16,q.x/9,(1000-q.x)/9));
+    }
+  }
+  if(o.count===1)drawSingle();
+  $('#seek').value=t;
+  $('output').textContent=t.toFixed(2)+' / '+limit()+' s';
+}
+function ui(){
+  const one=o.count===1;
+  $('#seek').max=limit();
+  for(const b of document.querySelectorAll('.choice button')){
+    b.setAttribute('aria-pressed',String(b.option===o[b.dataset.key]));
+    b.disabled=one&&b.dataset.key==='depth';
+  }
+  $('.choice').style.opacity=one ? .48 : 1;
+  $('#readout').textContent=one?'下落 360 px　·　用时 '+limit()+' s　·　落点横移 '+(o.wind>0?'+':'')+o.wind*limit()+' px':'';
+  $('#tip').textContent=one?'单片使用中层速度。试着只关掉轻摆，观察最后是否落在同一点。':'先看松枝旁的小雪点和近处的大雪片，切换「远近速度」后从头看。停在 0 秒，两版重合。';
+  $('#play').textContent=playing?'Ⅱ　暂停':t===limit()?'↻　重播':'▶　播放';
+  $('#slow').setAttribute('aria-pressed',String(rate===.5));
+}
+function sync(){anchor=performance.now()-t*1000/rate}
+function tick(now){
+  const elapsed=Math.max(0,(now-anchor)*rate/1000);
+  if(o.count===1 && elapsed>=limit()){setTime(limit(),false);return}
+  t=Math.round(mod(elapsed,limit())*100)/100;draw();frame=requestAnimationFrame(tick);
+}
+function setTime(value,run){
+  cancelAnimationFrame(frame);t=value;playing=run;ui();draw();
+  if(playing){sync();frame=requestAnimationFrame(tick)}
+}
+for(const [key,label,options] of groups){
+  const group=document.createElement('div');group.className='choice';
+  group.setAttribute('role','group');group.setAttribute('aria-label',label);
+  group.innerHTML='<span>'+label+'</span>';
+  for(const [name,v] of options){
+    const b=document.createElement('button');b.textContent=name;b.dataset.key=key;b.option=v;
+    b.onclick=()=>{
+      if(o[key]===v)return;
+      const changeMode=key==='count'&&(o.count===1||v===1);
+      o[key]=v;
+      setTime(changeMode?0:Math.min(t,limit()),playing);
+    };
+    group.append(b);
+  }
+  $('section').append(group);
+}
+const auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#seek').oninput=e=>setTime(+e.target.value,false);
+$('#play').onclick=()=>setTime(t===limit()?0:t,!playing);
+$('#restart').onclick=()=>setTime(0,true);
+$('#slow').onclick=()=>{rate=rate===1 ? .5 : 1;sync();ui()};
+$('#reset').onclick=()=>{Object.assign(o,defaults);rate=1;setTime(0,false)};
+$('#clean').onclick=()=>{
+  const clean=document.body.classList.toggle('clean');
+  $('#clean').textContent=clean?'显示控制':'只看雪景';
+};
+setTime(0,auto);
+</script>
+</html>

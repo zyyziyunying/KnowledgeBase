@@ -1,0 +1,160 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.snowfall",
+  "topic_document": "../../../../knowledge/game/shaders/雪怎样落进场景.md",
+  "verified_at": "2026-12-20",
+  "baseline_note": "以 SuperTux v0.6.3 核对同版本的雨雪两条路径。两份会议文献按技术分享记录，用会议首日标记论文集，未确认单篇上线日。山谷实验的轨迹、分层和数值另由本地测试复算。",
+  "claims": [
+    {
+      "id": "snowfall-depth",
+      "section": "1 从画面到实现",
+      "statement": "远近与画面速度的关系、分层滚动的应用和限制。",
+      "source_ids": [
+        "flight",
+        "hybrid"
+      ]
+    },
+    {
+      "id": "snowfall-contact",
+      "section": "1 从画面到实现",
+      "statement": "雪片碰撞附着、雪地形变及植被局部落雪的不同用途。",
+      "source_ids": [
+        "contact",
+        "tracks"
+      ]
+    },
+    {
+      "id": "snowfall-motion",
+      "section": "2 拆开同一款游戏的雨和雪",
+      "statement": "雪的下落、阵风与漂移、绘制回绕和雨滴的另一条更新路径。",
+      "source_ids": [
+        "flakes",
+        "draw",
+        "rain"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "flakes",
+      "source_class": "official_source",
+      "title": "SuperTux v0.6.3 / snow_particle_system.cpp",
+      "publisher": "SuperTux Team",
+      "retrieved_at": "2026-12-20",
+      "license": "GPL-3.0-or-later",
+      "repository_url": "https://github.com/SuperTux/supertux",
+      "revision": "c1ddb4f28c54de77f07aa9965231a91c0ed06708",
+      "path": "src/object/snow_particle_system.cpp",
+      "web_url": "https://github.com/SuperTux/supertux/blob/c1ddb4f28c54de77f07aa9965231a91c0ed06708/src/object/snow_particle_system.cpp",
+      "raw_url": "https://raw.githubusercontent.com/SuperTux/supertux/c1ddb4f28c54de77f07aa9965231a91c0ed06708/src/object/snow_particle_system.cpp",
+      "raw_encoding": "identity",
+      "sha256": "2473f781cb7896c3c211db282f995534fffa037b065392f78f49a025e28b1c2a",
+      "assertions": [
+        "ParticleSystem(reader)",
+        "particle->pos.y += particle->speed * dt_sec * sq_g;",
+        "(gust_current_velocity - particle->drift_speed) / static_cast<float>(particle->flake_size)",
+        "particle->anchorx += particle->drift_speed * dt_sec;",
+        "anchor_delta = (particle->anchorx - particle->pos.x);",
+        "particle->wobble *= SNOW::WOBBLE_DECAY;",
+        "particle->angle += particle->spin_speed * dt_sec;"
+      ]
+    },
+    {
+      "id": "draw",
+      "source_class": "official_source",
+      "title": "SuperTux v0.6.3 / particlesystem.cpp",
+      "publisher": "SuperTux Team",
+      "retrieved_at": "2026-12-20",
+      "license": "GPL-3.0-or-later",
+      "repository_url": "https://github.com/SuperTux/supertux",
+      "revision": "c1ddb4f28c54de77f07aa9965231a91c0ed06708",
+      "path": "src/object/particlesystem.cpp",
+      "web_url": "https://github.com/SuperTux/supertux/blob/c1ddb4f28c54de77f07aa9965231a91c0ed06708/src/object/particlesystem.cpp",
+      "raw_url": "https://raw.githubusercontent.com/SuperTux/supertux/c1ddb4f28c54de77f07aa9965231a91c0ed06708/src/object/particlesystem.cpp",
+      "raw_encoding": "identity",
+      "sha256": "aec006157f3c941dbba7af0bd3ebb9359b19d45be64f5f6addbdc69dd62a1410",
+      "assertions": [
+        "z_pos = reader_get_layer(reader, LAYER_BACKGROUND1);",
+        "pos.x = fmodf(particle->pos.x - scrollx, virtual_width);",
+        "pos.y = fmodf(particle->pos.y - scrolly, virtual_height);",
+        "context.color().draw_surface_batch(surface,",
+        "z_pos);"
+      ]
+    },
+    {
+      "id": "rain",
+      "source_class": "official_source",
+      "title": "SuperTux v0.6.3 / rain_particle_system.cpp",
+      "publisher": "SuperTux Team",
+      "retrieved_at": "2026-12-20",
+      "license": "GPL-3.0-or-later",
+      "repository_url": "https://github.com/SuperTux/supertux",
+      "revision": "c1ddb4f28c54de77f07aa9965231a91c0ed06708",
+      "path": "src/object/rain_particle_system.cpp",
+      "web_url": "https://github.com/SuperTux/supertux/blob/c1ddb4f28c54de77f07aa9965231a91c0ed06708/src/object/rain_particle_system.cpp",
+      "raw_url": "https://raw.githubusercontent.com/SuperTux/supertux/c1ddb4f28c54de77f07aa9965231a91c0ed06708/src/object/rain_particle_system.cpp",
+      "raw_encoding": "identity",
+      "sha256": "f02a70449ed956bb4df66363681d1b0cdf04bdcdc52d481272a5727813c1c4a8",
+      "assertions": [
+        "ParticleSystem_Interactive(reader)",
+        "particle->pos.y += movement * cosf(",
+        "particle->pos.x -= movement * sinf(",
+        "int col = collision(particle, Vector(-movement, movement));",
+        "Sector::get().add<RainSplash>"
+      ]
+    },
+    {
+      "id": "flight",
+      "title": "Rendering Falling Rain and Snow",
+      "source_class": "authoritative_blog",
+      "publisher": "ACM SIGGRAPH 2004 Sketches",
+      "author": "Niniane Wang, Bretton Wade",
+      "published_at": "2004-08-08",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅记录链接与元数据",
+      "url": "https://history.siggraph.org/wp-content/uploads/2022/12/2004-Talks-Wang_Rendering-Falling-Rain-and-Snow.pdf",
+      "applies_to": "Microsoft Flight Simulator 2004，图 2 及正文",
+      "credibility_note": "作者描述已发布游戏的四层纹理方案及轻雪的限制。日期采用 ACM 会议首日，DOI 10.1145/1186223.1186241。"
+    },
+    {
+      "id": "hybrid",
+      "title": "A spectral-particle hybrid method for rendering falling snow",
+      "source_class": "authoritative_blog",
+      "publisher": "Eurographics Symposium on Rendering 2004 / McGill University",
+      "author": "M. S. Langer, L. Zhang, A. W. Klein, A. Bhatia, J. Pereira, D. Rekhi",
+      "published_at": "2004-06-21",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅记录链接与元数据",
+      "url": "https://cim.mcgill.ca/~langer/MY_PAPERS/Langer-EGSR04.pdf",
+      "applies_to": "论文第 3 页的透视条件及图 2 的合成对照",
+      "credibility_note": "作者提供投影推导和低密度粒子、混合方法的画面对照。日期取 EGSR 2004 会议首日，非商业游戏配置。"
+    },
+    {
+      "id": "contact",
+      "title": "Creating the Highly Anticipated ‘The Last of Us Part II’",
+      "source_class": "authoritative_blog",
+      "publisher": "ACM SIGGRAPH Blog",
+      "author": "SIGGRAPH Conferences 采访 Artem Kovalovs（Naughty Dog）",
+      "published_at": "2021-02-11",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅记录链接与元数据",
+      "url": "https://blog.siggraph.org/2021/02/creating-the-highly-anticipated-the-last-of-us-part-ii.html/",
+      "applies_to": "The Last of Us Part II 的 GPU 粒子访谈",
+      "credibility_note": "负责特效技术的程序员披露雪片对角色和环境的屏幕空间碰撞与附着。"
+    },
+    {
+      "id": "tracks",
+      "title": "Ghost of Yōtei – tech deep dive",
+      "source_class": "authoritative_blog",
+      "publisher": "PlayStation.Blog",
+      "author": "Adrian Bentley",
+      "published_at": "2025-10-23",
+      "retrieved_at": "2026-12-20",
+      "license": "版权归原权利人，仅链接原文并记录元数据",
+      "url": "https://blog.playstation.com/2025/10/23/ghost-of-yotei-tech-deep-dive/",
+      "applies_to": "《羊蹄山之魂》深雪交互与树丛落雪",
+      "credibility_note": "程序总监解释运行时位移缓冲，不涉及自定义长椅实验的参数。"
+    }
+  ]
+}
