@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>何时限制玩家的选择，何时允许补救</title>
+  <link rel="stylesheet" href="../_shared/goal.css">
+  <style>.outcome { white-space: pre-wrap; overflow-wrap: anywhere; }</style>
+</head>
+<body>
+  <main>
+    <h1 class="outcome">何时限制玩家的选择，何时允许补救</h1>
+
+    <div class="meta" aria-label="Goal metadata">
+      <div><span class="label">状态</span>done</div>
+      <div><span class="label">创建日期</span>2026-12-21</div>
+    </div>
+
+    <section>
+      <h2>当前状态</h2>
+      <p>T1 已完成（1/1），自审通过，无阻塞。已交付<a href="../../knowledge/game/gameplay-design/何时限制选择何时允许补救.md">玩法设计讲义</a>和复查方法。下一轮候选问题见<a href="../../knowledge/game/ROADMAP.md#下次从这里开始">游戏调研路线</a>。</p>
+      <h3>完成条件</h3>
+      <p class="outcome">对照取珠和客厅，写明四条操作记录、可迁移的干预条件和能推翻体验假设的观察</p>
+      <h3>验收证据</h3>
+      <p>四条记录均包含已知信息、动作、状态变化、反馈和下一步。按地点与宝珠状态枚举，正常取珠可通关。坑底无路时无法完成，补梯子或通往侧室的小路后能完成，只通出口会跳过嵌珠。</p>
+      <p>应用内浏览器复查了正常落座、受阻后撤销和左移茶几四次三条路径。<a href="../../tools/test_free_room.cjs">模型回归</a>核对接近点从三个到零个，再到一个，原指令恢复并完成。未招募玩家，60 秒观察方案尚无试玩数据。</p>
+      <p>自审运行 <code>node --test tools/test_*.cjs tools/test_*.mjs</code>，117 项通过。52 份证据清单离线校验通过。相对链接、章节锚点及 <code>git diff --check</code> 通过。</p>
+      <h3>提交状态</h3>
+      <p>玩法讲义与知识地图已在本地提交 <code>795db50</code>。自由布置原型与回归测试见 <code>583756b</code>。已核对两次提交与通过自审的补丁一致。</p>
+    </section>
+  </main>
+</body>
+</html>
