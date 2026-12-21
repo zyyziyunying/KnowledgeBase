@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>木桌造型实验 · 场景美术</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203d36;--muted:#607169;--line:#d8e0d9;--green:#16654e;--orange:#aa4924;--pale:#e5f2eb}
+body{margin:0;background:#f7f8f4;color:var(--ink);font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:clamp(16px,3vh,32px) clamp(14px,3.8vw,55px)}
+header,.bar,.switch,.title,.caption,.row,button,.legend,.light,.camera,.group{display:flex;align-items:center}
+header,.bar,.caption,.row{justify-content:space-between;gap:12px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.04em;font-weight:750}
+h2{font-size:17px}
+.title{gap:12px}
+.mark{display:grid;place-items:center;color:white;background:var(--green);height:44px;width:44px;border-radius:13px}
+svg.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex:none}
+.mark svg.icon{width:32px;height:32px;stroke-width:1.35}
+.subtitle{margin-left:2px;padding-left:16px;border-left:1px solid var(--line);color:var(--muted)}
+button{font:inherit;line-height:1.4;font-size:14px;font-weight:550;color:var(--ink);border:1px solid var(--line);background:white;border-radius:9px;cursor:pointer;gap:6px;justify-content:center;padding:8px 13px;white-space:nowrap}
+button:hover{border-color:#72a890;background:#eef6f1}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #df9865;outline-offset:3px}
+button[aria-pressed=true]{background:var(--pale);border-color:transparent;color:var(--green);font-weight:650}
+.switch{gap:3px}
+.switch button{background:none;border-color:transparent;color:var(--muted);padding:7px 12px}
+.switch button:hover{background:#edf2ed}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #183c2f1c;color:var(--ink)}
+#material{background:#e8ece7;border-radius:11px;padding:3px}
+.overlays{display:flex;gap:6px;align-items:center}
+.overlays button{padding:7px 10px}
+.overlays button[aria-pressed=true]{background:#e3f0f8;color:#095490;border-color:#98c1d7}
+.overlays button[aria-pressed=true]::after{content:"✓"}
+.overlays [data-overlay="wire"] .icon{color:#435470}
+.overlays [data-overlay="normals"] .icon{color:#076cb3}
+nav.bar{flex-wrap:wrap}
+@media(max-width:945px){
+ .overlays{order:3;flex-basis:100%;justify-content:center}
+ .overlays button{flex:1;padding:5px 8px}
+}
+.swatch{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #142a2320}
+.wood{background:repeating-linear-gradient(158deg,#c68a52 0 3px,#a86c3b 4px,#dca46b 6px)}
+.clay{background:linear-gradient(140deg,white 26%,#c3c8c3)}
+.ink{background:#203d36}
+#lessons{gap:6px}
+#lessons button{font-size:16px;padding:9px 16px;border-radius:10px}
+#lessons small{font-size:12px;opacity:.75;font-weight:600}
+#lessons button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
+nav{margin:22px 0 14px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{position:relative;isolation:isolate;border:1px solid #e2e3da;border-radius:19px;overflow:hidden;background:radial-gradient(ellipse at 55% 41%,#fffef9 0%,#f4f1e8 65%,#eae7dd 110%)}
+.legend{position:absolute;top:16px;left:18px;gap:9px;font-size:16px;font-weight:650;pointer-events:none;z-index:1}
+.letter{background:#45574f;color:white;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:14px}
+figure+figure .letter{background:var(--green)}
+canvas{width:100%;height:clamp(280px,min(32vw,43vh),440px);display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.caption{border-top:1px solid #26312b12;background:#ffffffb8;padding:12px 18px;font-size:14px;color:#52635b;gap:4px}
+.caption b{color:var(--ink)}
+.caption .bad{color:var(--orange)}
+.caption .good{color:var(--green)}
+.tools{margin:14px 0 18px;flex-wrap:wrap}
+.camera,.group,.light{gap:7px}
+.camera button{font-size:13px;padding:7px 12px}
+.hint{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+.light{font-size:14px}
+.light input{width:clamp(105px,14vw,190px)}
+.light output{min-width:64px;text-align:right}
+input[type=range]:disabled{opacity:.42;cursor:default}
+input[type=range]{--value:50%;margin:0;appearance:none;background:transparent;cursor:pointer;height:26px}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(90deg,var(--green) var(--value),#e3e8e3 var(--value))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:white;border:2px solid var(--green);height:17px;width:17px;border-radius:50%;margin-top:-6px;box-shadow:0 1px 3px #1c352b20}
+input[type=range]::-moz-range-thumb{background:white;border:2px solid var(--green);height:14px;width:14px;border-radius:50%}
+input[type=range]::-moz-range-track{height:5px;border-radius:6px;background:linear-gradient(90deg,var(--green) var(--value),#e3e8e3 var(--value))}
+.panel{display:grid;grid-template-columns:1.28fr .85fr 1fr;border-radius:18px;padding:22px 0;background:white;border:1px solid var(--line)}
+.section{padding:0 clamp(16px,2vw,30px);min-width:0}
+.section+.section{border-left:1px solid #e5e9e4}
+#equal{font-size:13px;padding:3px 8px;font-weight:500;color:var(--green);border-color:#cdded5}
+#inputs{margin-top:12px}
+#inputs label{display:grid;align-items:center;grid-template-columns:68px 1fr 50px;gap:10px;margin:7px 0;font-size:14px}
+#inputs input{min-width:0;width:100%}
+#inputs output{text-align:right;font-weight:650;color:var(--green)}
+#presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+#presets button{font-size:13px;padding:6px 10px}
+.diagram{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+#drawing{height:117px;width:100%;max-width:250px}
+#detail{font-size:13px;color:var(--muted);text-align:center}
+.eyebrow{display:flex;align-items:center;color:var(--green);font-size:13px;font-weight:650;gap:5px;margin-bottom:6px}
+#insight{font-size:14px;color:#51655c;margin-top:9px;line-height:1.75}
+#question{line-height:1.45}
+details{color:var(--muted);font-size:13px;margin-top:15px}
+summary{cursor:pointer;width:fit-content}
+details p{max-width:970px;line-height:1.8;margin-top:7px}
+@media(max-height:780px) and (min-width:901px){
+ main{padding-top:14px}nav{margin:12px 0}canvas{height:clamp(245px,40vh,310px)}
+ .tools{margin:10px 0 13px}.panel{padding:15px 0}.caption{padding:9px 14px}
+}
+@media(max-height:745px) and (min-width:961px){
+ .panel:has(#splay) #inputs{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;margin-top:8px}
+ .panel:has(#splay) #inputs label{grid-template-columns:1fr auto;gap:0;margin:0;font-size:13px}
+ .panel:has(#splay) #inputs input{grid-column:1/3;grid-row:2;height:20px}
+ .panel:has(#splay) #presets{margin-top:8px;gap:4px}
+ .panel:has(#splay) #presets button{padding:5px 8px;font-size:12px}
+}
+@media(max-width:960px){
+ .subtitle{display:none}.hint{display:none}.panel{grid-template-columns:1.3fr .86fr 1fr}
+ .section{padding:0 14px}#lessons button{padding:8px 11px;font-size:15px}
+ .caption{font-size:13px;padding:10px 11px}.legend{font-size:14px;top:12px;left:12px}
+ #inputs label{gap:5px;grid-template-columns:62px 1fr 40px}
+ #presets button{font-size:12px;padding:6px 8px}
+}
+@media(max-width:760px){
+ .panel{grid-template-columns:1.25fr 1fr;padding:16px 0}.section:last-child{border:0;grid-column:1/-1;margin:14px 15px 0;border-top:1px solid var(--line);padding:12px 0 0}
+ .eyebrow{display:none}#insight{margin-top:4px}.light{gap:4px}.light input{width:100px}
+ nav{flex-wrap:wrap;margin:14px 0 10px}#material button{padding:6px 8px;font-size:13px}
+ #lessons{gap:0}#lessons button{font-size:14px;padding:7px 9px}
+ .pair{gap:8px}canvas{height:clamp(190px,37vw,276px)}
+ .camera{gap:4px}.camera button{padding:6px 9px}.caption{font-size:12px;flex-wrap:wrap}
+ .tools{margin:10px 0 12px}.caption span{width:100%}.legend{gap:6px}.letter{font-size:12px;width:22px;height:22px}
+}
+@media(max-width:600px){
+ main{padding:14px 10px}.mark{width:35px;height:35px;border-radius:10px}.mark svg.icon{width:26px;height:26px}
+ .title{gap:8px}h1{font-size:22px}header button{padding:6px 9px;font-size:13px}
+ #lessons,#material{width:100%}nav.bar{gap:8px}.switch button{flex:1}
+ #lessons button{font-size:14px;padding:8px 5px}#material button{padding:5px 6px}
+ .legend{top:9px;left:9px;font-size:13px}.caption{padding:8px;gap:2px}.pair{gap:6px}
+ figure{border-radius:13px}.camera,.light{width:100%}.light input{flex:1}.light{gap:9px}
+ .camera button{flex:1;padding:6px 4px}.tools{gap:7px}.panel{grid-template-columns:1fr;padding-top:13px}
+ .section+.section{border:0}.section.diagram{display:grid;grid-template-columns:1fr 1fr;margin:12px 13px 0;padding:7px 0;border-top:1px solid var(--line)}
+ #drawing{height:80px}#detail{font-size:12px}.section:last-child{margin-top:0;border-top:1px solid var(--line)}
+ #inputs label{margin:3px 0}#inputs{margin-top:7px}#presets{margin-top:9px}
+ #presets button{flex:1}h2{font-size:16px}#insight{font-size:13px}details{font-size:12px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="table" viewBox="0 0 32 32"><path d="m3 11 11-6 15 6-11 7zM3 11v3l15 7 11-7v-3M18 18v3M5 15v8l2 1v-8m9 4v7l2 1v-7m9-6v7l-2 1v-7m-12 3v2"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4M12 2v20m-4-4 4 4 4-4M8 6l4-4 4 4"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7m-12-9V7m-3 3h6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="meshIcon" viewBox="0 0 24 24"><path d="M3 6 15 3l6 14-14 4zM3 6l18 11M7 21l8-18"/></symbol>
+<symbol id="normalIcon" viewBox="0 0 24 24"><path d="M2 19h20M12 19V3m-5 5 5-5 5 5"/></symbol>
+</defs></svg>
+<main id="bevel">
+<header>
+<div class="title"><div class="mark"><svg class="icon"><use href="#table"/></svg></div><h1>木桌造型实验</h1><span class="subtitle">同一张桌子，三种造型练习</span></div>
+<button id="reset"><svg class="icon"><use href="#resetIcon"/></svg>重置</button>
+</header>
+<nav class="bar" aria-label="实验和材质">
+<div class="switch" id="lessons" role="group" aria-label="对照因素">
+<button data-mode="0"><small>01</small>比例</button><button data-mode="1"><small>02</small>倒角</button><button data-mode="2"><small>03</small>形状语言</button>
+</div>
+<div class="overlays" role="group" aria-label="两栏同步叠加">
+<button data-overlay="wire" aria-pressed="false" aria-label="显示网格"><svg class="icon"><use href="#meshIcon"/></svg>网格</button>
+<button data-overlay="normals" aria-pressed="false" aria-label="显示法线"><svg class="icon"><use href="#normalIcon"/></svg>法线</button>
+</div>
+<div class="switch" id="material" role="group" aria-label="显示方式">
+<button data-material="0"><i class="swatch wood"></i>木纹</button><button data-material="1"><i class="swatch clay"></i>白模</button><button data-material="2"><i class="swatch ink"></i>剪影</button>
+</div>
+</nav>
+<div class="pair">
+<figure><div class="legend"><b class="letter">A</b><span id="leftTitle"></span></div>
+<canvas id="left" tabindex="0" aria-label="基准木桌，拖动或按方向键同步旋转两张桌子"></canvas>
+<figcaption class="caption" id="leftData"></figcaption></figure>
+<figure><div class="legend"><b class="letter">B</b><span id="rightTitle"></span></div>
+<canvas id="right" tabindex="0" aria-label="对照木桌，拖动或按方向键同步旋转两张桌子"></canvas>
+<figcaption class="caption" id="rightData"></figcaption></figure>
+</div>
+<div class="tools bar">
+<div class="camera" role="group" aria-label="同步相机">
+<button data-view="front">正面</button><button data-view="angle">斜视</button><button data-view="plan">俯视</button>
+<button id="zoom"><svg class="icon"><use href="#lens"/></svg><span>桌沿特写</span></button>
+</div>
+<span class="hint"><svg class="icon"><use href="#move"/></svg>拖动任一画面，同步旋转</span>
+<label class="light" for="sunAngle"><svg class="icon"><use href="#sun"/></svg>灯光仰角<input id="sunAngle" type="range" min="5" max="90" step="1" value="45"><output id="angleVal"></output></label>
+</div>
+<div class="panel">
+<section class="section">
+<div class="row"><h2 id="setting">调整 B</h2><button id="equal">与 A 相同</button></div>
+<div id="inputs"></div>
+<div id="presets"></div>
+</section>
+<section class="section diagram">
+<svg id="drawing" viewBox="0 0 240 124" aria-hidden="true"></svg><div id="detail"></div>
+</section>
+<section class="section" aria-live="polite">
+<div class="eyebrow"><svg class="icon"><use href="#eye"/></svg>观察提示</div>
+<h2 id="question"></h2><p id="insight"></p>
+</section>
+</div>
+<details><summary>操作方法与实验边界</summary>
+<p>网格显示当前可见三角形的边，包括每个四边形里的对角线。蓝箭头抽样显示着色用的单位法线，投影后越短，方向越接近视线，正对相机时显示为点。橙箭头从表面指向光源。转动相机可能让不平行的方向在画面中看起来重合，判断夹角时请看倒角组的正截面。</p>
+<p>倒角截面取桌板前侧长边。单段斜面用固定法线，多段圆角在三角形内插值后归一化。截面图取各段中点，三维视图会跳过太密的箭头。漫反射朝向系数为 max(N·L, 0)，越接近 1，表面越朝向光源。它只表示直射光的朝向因素，最终亮度还会受到材质等影响。</p>
+<p>在任一画面上左右拖动绕转，上下拖动调俯角，也可以聚焦画布后按方向键。两栏始终共用正交相机、灯位、材质和缩放。切换实验会载入该组的相机、材质和参数。点「与 A 相同」后，只拖一根滑杆即可隔离变量。</p>
+<p>桌面宽 120、深 76，总高 72。所有尺寸均为同一假设单位。比例组与讲义的薄板、厚板示例一致。倒角组固定板厚 10，比较板边的截面。形状语言组固定板厚 8、腿宽 12 和板边倒角 1，改变桌角平面轮廓和腿部造型。脚外撇量沿宽、深两个轴分别计算。</p>
+<p>本页用独立的三角网格和软件光栅器绘制。灯从桌前向正上方移动，亮度还包括环境填光和简化的高光。木纹、接触暗部与柔和地影为示意，未做真实木材或光度测量。剪影关闭光照与投影。膝高线只用于正面静态尺寸比较，不能代替角色动作检查。下方图示随 B 更新。</p>
+</details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {PI,min,max,cos,sin,sqrt,abs,round,hypot,pow}=Math;
+const rad=PI/180, clamp=(v,a,b)=>min(b,max(a,v));
+
+// Y points up. A horizontal ring follows a rounded rectangle in the XZ plane.
+// Coincident vertices at a sharp corner keep separate normals for its two faces.
+function makeTable(p,samples=null){
+  const faces=[],h=72-p.thick;
+  function ring(y,hw,hd,r,steps,cx=0,cz=0){
+    const v=[];
+    for(let i=0;i<4;i++){
+      const x=cx+(i===0||i===3?1:-1)*(hw-r),z=cz+(i<2?1:-1)*(hd-r);
+      for(let j=0;j<=steps;j++){
+        const a=PI/2*(i+j/steps),nx=cos(a),nz=sin(a);
+        v.push([x+r*nx,y,z+r*nz,nx,nz]);
+      }
+    }
+    return v;
+  }
+  function connect(a,b,part){
+    for(let i=0;i<a.length;i++){
+      const j=(i+1)%a.length;
+      faces.push([a[i],b[i],a[j],part],[a[j],b[i],b[j],part]);
+      if(!samples||abs(a[i][1]-b[i][1])<1e-8)continue;
+      // Sample at half height on the straight runs and on each corner's bisector.
+      // Rings use the same normals at both ends of a straight run.
+      const span=a.length/4;
+      if(i%span===span-1){
+        for(const t of part?[.5]:[.16,.5,.84]){
+          const mid=a[i].map((x,k)=>((1-t)*(x+b[i][k])+t*(a[j][k]+b[j][k]))/2);
+          samples.push(mid);
+        }
+      }else if(span>2&&i%span===(span-1)/2){
+        samples.push(a[i].map((x,k)=>(x+b[i][k])/2));
+      }
+    }
+  }
+  function cap(v,cx,cz,sign,part){
+    const center=[cx,v[0][1],cz,0,sign,0];
+    const edge=v.map(([x,y,z])=>[x,y,z,0,sign,0]);
+    edge.forEach((a,i)=>faces.push([center,a,edge[(i+1)%edge.length],part]));
+  }
+  const b=p.bevel,R=max(b,p.corner),steps=R?10:1;
+  function rim(a,sign,normalAngle=a){
+    const d=b*(1-cos(a)),y=(sign<0?h+b:72-b)+b*sin(a);
+    return ring(y,60-d,38-d,max(0,R-d),steps).map(([x,y,z,nx,nz])=>
+      [x,y,z,nx*cos(normalAngle),sin(normalAngle),nz*cos(normalAngle)]);
+  }
+  const bottom=rim(-PI/2,-1),top=rim(PI/2,1);
+  cap(bottom,0,0,-1,0);cap(top,0,0,1,0);
+  if(samples)for(const x of [-38,0,38])for(const z of [-21,0,21])samples.push([x,72,z,0,1,0]);
+  // At angle 0 the top and bottom rings need distinct heights.
+  const upper=rim(0,1),lower=rim(0,-1);
+  connect(lower,upper,0);
+  if(b>0)for(const sign of [-1,1]){
+    for(let i=0;i<p.segments;i++){
+      const a=sign*i*PI/2/p.segments,c=sign*(i+1)*PI/2/p.segments;
+      // A one-segment chamfer has a constant 45° normal. Roundovers interpolate.
+      const flat=p.segments===1;
+      connect(rim(a,sign,flat?(a+c)/2:a),rim(c,sign,flat?(a+c)/2:c),0);
+    }
+  }
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const w=p.leg/2,f=w*p.foot/100,x=sx*(54-w-p.inset),z=sz*(32-w-p.inset);
+    const dx=sx*p.splay,dz=sz*p.splay;
+    function legRing(y,size,cx,cz){
+      return ring(y,size,size,size*p.roundness/100,p.roundness?8:1,cx,cz)
+        .map(([x,y,z,nx,nz])=>{
+          const span=(1-p.roundness/100)*(abs(nx)+abs(nz))+p.roundness/100;
+          const ny=((f-w)*span+dx*nx+dz*nz)/h;
+          return [x,y,z,nx,ny,nz];
+        });
+    }
+    const low=legRing(0,f,x+dx,z+dz),high=legRing(h,w,x,z);
+    connect(low,high,1);cap(low,x+dx,z+dz,-1,1);
+  }
+  return faces;
+}
+
+// All pixels use the same procedural wood sample field in model space.
+const grain=new Float32Array(512*512);
+for(let j=0;j<512;j++)for(let i=0;i<512;i++){
+  const a=i*PI/256,q=j*PI/256;
+  const t=q*32+sin(a*2+sin(3*q))*1.7+sin(7*a-5*q)*.32+sin(a+7*q);
+  grain[j*512+i]=.036*sin(t)+.018*sin(t*3)+.012*sin(t*6)+.023*sin(q*5+a);
+}
+function project([x,y,z],{cx,cy,scale,u,v,d}){
+  return [cx+scale*(x*u[0]+z*u[2]),cy-scale*(x*v[0]+y*v[1]+z*v[2]),x*d[0]+y*d[1]+z*d[2]];
+}
+function raster(faces,W,H,camera,material,light,boardHeight,overlay={}){
+  const {d}=camera;
+  const image=new ImageData(W,H),rgba=image.data;
+  const zbuf=new Float32Array(W*H);zbuf.fill(-1e5);
+  const ly=sin(light),lz=cos(light),hx=d[0],hy=d[1]+ly,hz=d[2]+lz,hl=1/hypot(hx,hy,hz);
+  if(overlay.normals)overlay.depth=zbuf;
+  const wire=overlay.wire,ratio=overlay.ratio||1;
+  for(const [a,b,c,leg] of faces){
+    const [ax,ay,az]=project(a,camera),[bx,by,bz]=project(b,camera),[cx1,cy1,cz]=project(c,camera);
+    const x0=max(0,Math.ceil(min(ax,bx,cx1))),x1=min(W-1,Math.floor(max(ax,bx,cx1)));
+    const y0=max(0,Math.ceil(min(ay,by,cy1))),y1=min(H-1,Math.floor(max(ay,by,cy1)));
+    const ex=bx-ax,ey=by-ay,fx=cx1-ax,fy=cy1-ay,det=ex*fy-ey*fx;
+    if(abs(det)<1e-7||x1<x0||y1<y0)continue;
+    const db=fy/det,dc=-ey/det;
+    // Barycentric coordinates times projected altitudes give edge distances in pixels.
+    // Blend only the fragment that wins the depth test, including in silhouette mode.
+    const ha=wire?abs(det)/hypot(ex-fx,ey-fy):0;
+    const hb=wire?abs(det)/hypot(fx,fy):0,hc=wire?abs(det)/hypot(ex,ey):0;
+    for(let py=y0;py<=y1;py++){
+      let wb=(x0-ax)*db-(py-ay)*fx/det,wc=(x0-ax)*dc+(py-ay)*ex/det;
+      for(let px=x0;px<=x1;px++,wb+=db,wc+=dc){
+        const wa=1-wb-wc;
+        if(wa< -1e-7||wb< -1e-7||wc< -1e-7)continue;
+        const k=py*W+px,z=az*wa+bz*wb+cz*wc;
+        if(z<zbuf[k])continue;
+        zbuf[k]=z;
+        const i=4*k;rgba[i+3]=255;
+        if(material===2){rgba[i]=30;rgba[i+1]=54;rgba[i+2]=49}
+        else{
+          const nx=wa*a[3]+wb*b[3]+wc*c[3],ny=wa*a[4]+wb*b[4]+wc*c[4],nz=wa*a[5]+wb*b[5]+wc*c[5];
+          const inv=1/sqrt(nx*nx+ny*ny+nz*nz);
+          const y=wa*a[1]+wb*b[1]+wc*c[1];
+          const lightDot=max(0,(ny*ly+nz*lz)*inv);
+          const spec=pow(max(0,(nx*hx+ny*hy+nz*hz)*inv*hl),36);
+          const contact=leg?1-.23*max(0,1-(boardHeight-y)/16)**2-.14*max(0,1-y/7)**2:1;
+          let brightness=(.57+.46*lightDot+.045*ny-.045*nx)*contact;
+          if(material===0){
+            const x=wa*a[0]+wb*b[0]+wc*c[0],z=wa*a[2]+wb*b[2]+wc*c[2];
+            const s=leg?y:x,t=leg?x+z:z+1.15*y;
+            brightness+=grain[((round(t*5)&511)<<9)+(round(s*2)&511)];
+          }
+          const wood=material===0,glint=spec*(wood?51:26);
+          rgba[i]=(wood?224:243)*brightness+glint;
+          rgba[i+1]=(wood?163:241)*brightness+glint;
+          rgba[i+2]=(wood?103:233)*brightness+glint;
+        }
+        if(wire){
+          const dist=min(wa*ha,wb*hb,wc*hc)/ratio;
+          if(dist<.85){
+            const t=.72*min(1,(.85-dist)*1.65),pale=material===2;
+            rgba[i]+=(pale?182-rgba[i]:17-rgba[i])*t;
+            rgba[i+1]+=(pale?226-rgba[i+1]:51-rgba[i+1])*t;
+            rgba[i+2]+=(pale?255-rgba[i+2]:82-rgba[i+2])*t;
+          }
+        }
+      }
+    }
+  }
+  return image;
+}
+// Orthographic projection shortens an arrow pointing toward the viewer.
+function drawDirections(g,w,h,camera,samples,overlay,light){
+  const {u,v,d,scale}=camera,{ratio,depth}=overlay;
+  const width=w/ratio,placed=[];
+  g.save();g.scale(ratio,ratio);g.lineCap='round';g.lineJoin='round';
+  function arrow(x,y,nx,ny,nz,len,color){
+    const dx=nx*u[0]+nz*u[2],dy=-(nx*v[0]+ny*v[1]+nz*v[2]);
+    const l=hypot(dx,dy)*len;
+    g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+    g.beginPath();
+    if(l<4)g.arc(0,0,1.65,0,2*PI);
+    else{
+      g.moveTo(0,0);g.lineTo(l,0);
+      const s=min(4,l*.42);
+      g.moveTo(l-s,-s*.68);g.lineTo(l,0);g.lineTo(l-s,s*.68);
+    }
+    g.strokeStyle='#ffffffd9';g.lineWidth=3.7;g.stroke();
+    g.strokeStyle=color;g.lineWidth=1.85;g.stroke();
+    g.beginPath();g.arc(0,0,1.8,0,2*PI);g.fillStyle=color;g.fill();g.restore();
+  }
+  const size=clamp(width/18,14,25);
+  for(const pt of samples){
+    const [x,y,z]=project(pt,camera),px=round(x),py=round(y);
+    if(px<0||py<0||px>=w||py>=h)continue;
+    const [,,,nx,ny,nz]=pt,inv=1/hypot(nx,ny,nz);
+    const toward=(nx*d[0]+ny*d[1]+nz*d[2])*inv;
+    if(toward<.045||abs(depth[py*w+px]-z)>.85/(scale*toward))continue;
+    const sx=x/ratio,sy=y/ratio;
+    if(sy<43&&(sx<135||sx>width-90))continue;
+    const gap=state.zoom?10:13;
+    if(placed.some(([x,y])=>(x-sx)**2+(y-sy)**2<gap*gap))continue;
+    placed.push([sx,sy]);
+    arrow(sx,sy,nx*inv,ny*inv,nz*inv,size,'#0068ab');
+  }
+  if(state.material!==2&&width>230){
+    g.fillStyle='#ffffffdf';g.beginPath();g.roundRect(width-88,7,80,43,10);g.fill();
+    arrow(width-62,34,0,sin(light),cos(light),20,'#c64d10');
+    g.fillStyle='#9d3b10';g.font='600 12px system-ui';g.fillText('向光',width-41,33);
+  }
+  g.restore();
+}
+const scratch=document.createElement('canvas');
+function render(canvas,p,fast){
+  const ratio=fast?min(1,470/canvas.clientWidth):min(2.7,1160/canvas.clientWidth);
+  const w=canvas.width=round(canvas.clientWidth*ratio),h=canvas.height=round(canvas.clientHeight*ratio);
+  if(w<1||h<1)return;
+  const g=canvas.getContext('2d'),a=state.yaw*rad,e=state.tilt*rad;
+  const u=[cos(a),0,-sin(a)],v=[-sin(a)*sin(e),cos(e),-cos(a)*sin(e)],d=[sin(a)*cos(e),sin(e),cos(a)*cos(e)];
+  const topGutter=32*ratio;
+  const extent=120*abs(sin(a))+76*abs(cos(a));
+  const projectedHeight=72*cos(e)+extent*sin(e);
+  const scale=state.zoom?min(w/48,(h-topGutter)/34):min(w/158,(h-topGutter)/max(87,projectedHeight+14));
+  const target=state.zoom?[48,68,33]:[0,36,0];
+  const cx=w/2-scale*(target[0]*u[0]+target[2]*u[2]);
+  const cy=(h+topGutter)/2+scale*(target[0]*v[0]+target[1]*v[1]+target[2]*v[2]);
+  const camera={cx,cy,scale,u,v,d};
+  const overlay={ratio,wire:state.wire,normals:state.normals};
+  const samples=state.normals?[]:null,faces=makeTable(p,samples);
+  // Soft ground cues, deliberately independent of the surface lighting model.
+  if(state.material!==2&&!state.zoom&&e>0){
+    function shadow(x,z,r,opacity,stretch){
+      const X=cx+scale*(x*u[0]+z*u[2]),Y=cy-scale*(x*v[0]+z*v[2]);
+      g.save();g.translate(X,Y);g.scale(scale,scale*max(.12,sin(e)));g.rotate(a);g.scale(1,stretch);
+      const fill=g.createRadialGradient(0,0,0,0,0,r);
+      fill.addColorStop(0,'rgba(69,44,21,'+opacity+')');
+      fill.addColorStop(.54,'rgba(69,44,21,'+opacity*.55+')');fill.addColorStop(1,'rgba(69,44,21,0)');
+      g.fillStyle=fill;g.fillRect(-r,-r,2*r,2*r);g.restore();
+    }
+    const offset=cos(state.light*rad);
+    shadow(0,-16*offset,92,.25,.7);
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const x=sx*(54-p.leg/2-p.inset+p.splay),z=sz*(32-p.leg/2-p.inset+p.splay);
+      shadow(x,z-6*offset,p.leg*.8+6,.18,1+offset);
+      shadow(x,z,p.leg*p.foot/100*.95+3,.42,1);
+    }
+  }
+  scratch.width=w;scratch.height=h;
+  scratch.getContext('2d').putImageData(raster(faces,w,h,camera,state.material,state.light*rad,72-p.thick,overlay),0,0);
+  g.drawImage(scratch,0,0);
+  if(samples)drawDirections(g,w,h,camera,samples,overlay,state.light*rad);
+  if(!state.zoom&&state.mode===0&&state.tilt===0&&state.yaw===0){
+    const y=cy-62*scale;
+    g.beginPath();g.setLineDash([5*ratio,4*ratio]);g.strokeStyle='#e36531';g.lineWidth=1.5*ratio;
+    g.moveTo(w*.05,y);g.lineTo(w*.95,y);g.stroke();
+  }
+}
+const defaults={thick:4,leg:5,bevel:0,segments:6,corner:0,foot:100,splay:0,roundness:0,inset:0};
+const modes=[
+  {name:'比例',base:{},material:0,view:'angle',
+   fields:[['thick','板厚',2,16,1],['leg','腿宽',4,20,1]],
+   presets:[['厚板粗腿',12,12],['只改板厚',12,5],['只改腿宽',4,12]]},
+  {name:'倒角',base:{thick:10,leg:12},material:1,view:'angle',
+   fields:[['bevel','切入宽度',0,5,.5],['segments','分段数',1,10,1]],
+   presets:[['圆弧过渡',4,6],['单段斜面',4,1],['微倒角',1,4]]},
+  {name:'形状',base:{thick:8,leg:12,bevel:1,corner:1,inset:3},material:0,view:'angle',
+   fields:[['corner','桌角半径',1,24,1],['roundness','腿部圆度',0,100,5,'%'],['foot','脚宽比例',35,100,5,'%'],['splay','向外撇',0,8,1]],
+   presets:[['圆润收脚',20,100,65,4],['只圆桌角',20,0,100,0],['只收腿脚',1,0,40,0],['只外撇',1,0,100,8]]}
+];
+const views={front:[0,0],angle:[32,24],plan:[0,90]};
+let state,queue=0,settle=0,needFull=true;
+const config=()=>modes[state.mode];
+const current=()=>({...state.base,...state.values});
+function setRange(el,v){
+  el.value=v;el.style.setProperty('--value',(100*(v-Number(el.min))/(Number(el.max)-Number(el.min)))+'%');
+}
+function press(sel,attr,val){
+  for(const b of document.querySelectorAll(sel))b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val)));
+}
+function drawBoth(full){
+  render($('left'),state.base,!full);render($('right'),current(),!full);
+}
+function refresh(fast=false){
+  clearTimeout(settle);
+  if(!fast)needFull=true;
+  if(!queue)queue=requestAnimationFrame(()=>{
+    queue=0;
+    updateInfo();
+    drawBoth(needFull);needFull=false;
+  });
+  if(fast)settle=setTimeout(()=>refresh(),140);
+}
+function setPreset(idx){
+  const mode=config();
+  mode.fields.forEach(([k],i)=>{
+    const v=idx<0?state.base[k]:mode.presets[idx][i+1];
+    state.values[k]=v;setRange($(k),v);
+  });
+  refresh();
+}
+function selectMode(mode,reset=false){
+  const c=modes[mode],[yaw,tilt]=views[c.view];
+  state={mode,base:{...defaults,...c.base},material:c.material,zoom:false,light:45,yaw,tilt,values:{},
+    wire:!reset&&!!state?.wire,normals:!reset&&!!state?.normals};
+  $('setting').textContent='调整 B 的'+c.name;
+  $('inputs').replaceChildren();$('presets').replaceChildren();
+  for(const [k,label,lo,hi,step] of c.fields){
+    const l=document.createElement('label');
+    l.htmlFor=k;
+    l.innerHTML='<span>'+label+'</span><input type="range" id="'+k+'" min="'+lo+'" max="'+hi+'" step="'+step+'"><output id="out-'+k+'" for="'+k+'"></output>';
+    $('inputs').append(l);
+    $(k).oninput=e=>{
+      const value=Number(e.target.value);
+      state.values[k]=value;setRange(e.target,value);refresh(true);
+    };
+  }
+  c.presets.forEach(([label],i)=>{
+    const button=document.createElement('button');button.textContent=label;
+    button.onclick=()=>setPreset(i);$('presets').append(button);
+  });
+  setPreset(0);
+}
+function caption(p){
+  let text,emphasis;
+  if(state.mode===0){
+    const gap=10-p.thick;
+    text='板厚 '+p.thick+'　腿宽 '+p.leg;
+    emphasis='<b class="'+(gap<0?'bad':'good')+'">净高 '+(72-p.thick)+' · '+(gap===0?'刚好贴齐':gap<0?'差 '+(-gap):'余 '+gap)+'</b>';
+  }else if(state.mode===1){
+    text='板厚 10　切入 '+p.bevel;
+    emphasis=p.bevel?'<b>'+p.segments+' 段'+(p.segments===1?' · 45°':' · 圆弧')+'</b>':'<b>直角硬边</b>';
+  }else{
+    text='桌角 R'+p.corner+'　腿宽 12';
+    emphasis='<b>脚宽 '+Number((12*p.foot/100).toFixed(1))+' · 外撇 '+p.splay+'</b>';
+  }
+  return '<span>'+text+'</span>'+emphasis;
+}
+function diagram(p){
+  const dark='#24534a',orange='#cf582b';
+  let svg='',desc='',question='',tip='';
+  function label(x,y,t,color=dark){
+    return '<text x="'+x+'" y="'+y+'" font-size="13" font-weight="600" text-anchor="middle" fill="'+color+'">'+t+'</text>';
+  }
+  function line(x,y,x2,y2,color,dash=''){
+    return '<path stroke="'+color+'" stroke-width="1.8" stroke-dasharray="'+(dash||'none')+'" d="M'+x+' '+y+'L'+x2+' '+y2+'"/>';
+  }
+  if(state.mode===0){
+    const h=72-p.thick,w=p.leg,y=112-h*1.3,r=112-62*1.3;
+    svg='<g transform="translate(19 18.4) scale(1.3)" fill="'+dark+'"><rect width="120" height="'+p.thick+'"/>';
+    for(const x of [6,114-w])svg+='<rect x="'+x+'" y="'+p.thick+'" width="'+w+'" height="'+h+'"/>';
+    svg+='</g>'+line(8,112,185,112,'#c5d3cb')+line(10,r,189,r,orange,'5 3')+label(211,r+4,'膝 62',orange);
+    svg+=label(97,76,'净高 '+h);
+    desc='B 正视图 · 桌面高 72，膝高 62';
+    question=h<62?'桌面没动，膝盖怎么碰到了？':h===62?'刚好贴齐，坐下还够吗？':'小熊的膝盖还有多少空间？';
+    tip='板底高度是 72 − '+p.thick+' = '+h+'。'+(h<62?'膝盖若伸到板下，会重叠 '+(62-h)+' 个单位。':h===62?'静止时没有余量，起身时还得检查。':'比膝盖高 '+(h-62)+' 个单位。')+'选「只改腿宽」，再看腿间开口和板底高度。';
+  }else if(state.mode===1){
+    const b=p.bevel*8,n=p.segments;
+    const path=[];
+    for(let i=0;i<=n;i++){
+      const a=PI/2*i/n;
+      path.push([147-b+b*sin(a),37+b-b*cos(a)]);
+    }
+    svg='<path fill="#e2efe8" stroke="'+dark+'" stroke-width="2.3" d="M24 112V37L'+path.map(pt=>pt.join(' ')).join('L')+'V112Z"/>';
+    if(b>0){
+      svg+='<path d="M'+(147-b)+' 37H147V'+(37+b)+'" fill="none" stroke="#9eaca5" stroke-dasharray="3 3"/>';
+      svg+='<polyline points="'+path.map(pt=>pt.join(',')).join(' ')+'" fill="none" stroke="'+orange+'" stroke-width="3"/>';
+      for(const [x,y] of path)svg+='<circle cx="'+x+'" cy="'+y+'" r="2.3" fill="'+orange+'"/>';
+    }
+    const a=state.light*rad,x=174+44*cos(a),y=84-44*sin(a);
+    if(state.material!==2)svg+=line(174,84,x,y,orange)+'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ed9749"/>';
+    if(state.normals){
+      const normal=(x,y,angle)=>{
+        svg+='<path transform="translate('+x+' '+y+') rotate('+(angle-90)+')" d="M0 0H27M23 -2.6L27 0 23 2.6" stroke="#0068ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>';
+      };
+      normal(66,37,0);
+      if(b<40)normal(147,77,90);
+      if(b>0)for(let i=0;i<n;i++){
+        normal((path[i][0]+path[i+1][0])/2,(path[i][1]+path[i+1][1])/2,(i+.5)*90/n);
+      }
+    }
+    svg+=label(74,70,b?n+' 段':'硬边')+label(74,89,'板厚 10');
+    desc='B 前沿截面'+(state.normals?' · 蓝色法线':'')+(state.material===2?'':' · 橙色向光');
+    question=p.bevel?'亮带总在桌沿上吗？':'直角为什么少了一道亮带？';
+    const face=sin(a),edge=cos(a-PI/4),side=cos(a);
+    if(state.material===2)tip='剪影关闭了受光。切回白模，选「单段斜面」再拖灯光，比较亮度。';
+    else if(state.normals||p.bevel&&n===1){
+      question='哪个方向最迎光？';
+      tip='B 前沿漫反射朝向系数：桌面 '+face.toFixed(2)+
+        (b?'，'+(n===1?'斜面':'圆弧正中')+' '+edge.toFixed(2):'')+
+        (b<40?'，前侧 '+side.toFixed(2):'')+'。'+
+        (state.normals?'拖动灯光，看截面。蓝箭头与橙线的夹角越小，系数越接近 1。':'打开「法线」，把灯从 45° 移到 90°。');
+    }else tip='打开「网格」和「法线」，放大桌沿。切换「单段斜面」和「圆弧过渡」，再把灯从 45° 移到 90°。';
+  }else{
+    const r=p.corner*1.05;
+    svg='<rect x="7" y="21" width="126" height="79.8" rx="'+r+'" fill="#e1eee7" stroke="'+dark+'" stroke-width="2"/>';
+    for(const x of [22.75,117.25])for(const y of [36.75,85.05]){
+      svg+='<rect x="'+(x-6.3)+'" y="'+(y-6.3)+'" width="12.6" height="12.6" rx="'+(6.3*p.roundness/100)+'" fill="'+dark+'"/>';
+    }
+    const foot=17*p.foot/100,center=181+p.splay*2.4;
+    svg+=line(181,19,181,107,orange,'3 3')+'<path d="M164 21H198L'+(center+foot)+' 101H'+(center-foot)+'Z" fill="'+dark+'" opacity=".9"/>';
+    desc='B 桌面俯视与右腿正面示意';
+    question='哪一处让桌子显得更轻巧？';
+    tip='试「只收腿脚」和「只外撇」，比较桌腿之间的留白。切到剪影俯视，再看「只圆桌角」改变了多少轮廓。';
+  }
+  $('drawing').innerHTML=svg;$('detail').textContent=desc;
+  $('question').textContent=question;$('insight').textContent=tip;
+}
+function updateInfo(){
+  const p=current(),c=config();
+  press('[data-mode]','mode',state.mode);press('[data-material]','material',state.material);
+  for(const b of document.querySelectorAll('[data-overlay]'))b.setAttribute('aria-pressed',state[b.dataset.overlay]);
+  const view=Object.keys(views).find(k=>views[k][0]===state.yaw&&views[k][1]===state.tilt);
+  press('[data-view]','view',view);
+  $('zoom').setAttribute('aria-pressed',state.zoom);
+  $('zoom').querySelector('span').textContent=state.zoom?'查看全桌':'桌沿特写';
+  const off=state.material===2;
+  $('sunAngle').disabled=off;$('angleVal').textContent=off?'已关闭':state.light+'°';
+  setRange($('sunAngle'),state.light);
+  c.fields.forEach(([k,,,,,unit])=>$('out-'+k).textContent=String(p[k])+(unit||''));
+  const same=state.mode===1?p.bevel===0:c.fields.every(([k])=>p[k]===state.base[k]);
+  if(state.mode===1)$('segments').disabled=!p.bevel;
+  const idx=c.presets.findIndex(row=>c.fields.every(([k],i)=>p[k]===row[i+1]));
+  [...$('presets').children].forEach((b,i)=>b.setAttribute('aria-pressed',idx===i));
+  $('leftTitle').textContent=['薄板细腿','直角桌沿','方角直腿'][state.mode];
+  $('rightTitle').textContent=same?'与 A 相同':idx>=0?c.presets[idx][0]:['自定比例',p.bevel===0?'直角桌沿':'自定倒角','自定腿形与桌角'][state.mode];
+  $('leftData').innerHTML=caption(state.base);$('rightData').innerHTML=caption(p);
+  diagram(p);
+}
+function switchView(view){
+  [state.yaw,state.tilt]=views[view];state.zoom=false;refresh();
+}
+// Bind the interactive controls.
+for(const b of document.querySelectorAll('[data-overlay]'))b.onclick=()=>{
+  const key=b.dataset.overlay;state[key]=!state[key];refresh();
+};
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>selectMode(+b.dataset.mode);
+for(const b of document.querySelectorAll('[data-material]'))b.onclick=()=>{state.material=+b.dataset.material;refresh()};
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>switchView(b.dataset.view);
+$('zoom').onclick=()=>{
+  state.zoom=!state.zoom;
+  if(state.zoom)[state.yaw,state.tilt]=views.angle;
+  refresh();
+};
+$('sunAngle').oninput=e=>{state.light=+e.target.value;setRange(e.target,state.light);refresh(true)};
+$('equal').onclick=()=>setPreset(-1);
+$('reset').onclick=()=>selectMode(state.mode,true);
+for(const canvas of [$('left'),$('right')]){
+  let start=null;
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,state.yaw,state.tilt];
+  };
+  canvas.onpointermove=e=>{
+    if(!start||!canvas.hasPointerCapture(e.pointerId))return;
+    state.yaw=round(start[2]+(start[0]-e.clientX)*175/canvas.clientWidth);
+    state.tilt=clamp(round(start[3]+(e.clientY-start[1])*95/canvas.clientHeight),0,90);
+    refresh(true);
+  };
+  canvas.onlostpointercapture=()=>{start=null;refresh()};
+  canvas.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    state.yaw+=e.key==='ArrowLeft'?-5:e.key==='ArrowRight'?5:0;
+    state.tilt=clamp(state.tilt+(e.key==='ArrowUp'?5:e.key==='ArrowDown'?-5:0),0,90);
+    refresh(true);
+  };
+}
+window.addEventListener('resize',()=>refresh(true));
+if(location.hash==='#bevel'){
+  selectMode(1);state.zoom=state.wire=state.normals=true;
+}else selectMode(0);
+</script>
+</body>
+</html>
