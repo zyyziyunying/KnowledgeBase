@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雪沿着哪里堆起 · W11</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f2ed;margin:0;color:#183948;font:15px/1.6 system-ui,"PingFang SC",sans-serif}
+main{width:min(96%,1120px);margin:14px auto}
+header,nav,.line,footer,.tools{display:flex;align-items:center;gap:7px}
+header,footer{justify-content:space-between;margin:9px 3px}
+h1{margin:0;font:600 clamp(22px,3vw,32px) "Songti SC",serif;letter-spacing:.05em}
+small,output{font:600 13px ui-monospace,monospace;color:#46687a}
+button,input{cursor:pointer;accent-color:#ab572c}
+button{font:inherit;font-size:14px;color:inherit;border-radius:8px;border:1px solid #cdd9db;background:transparent;padding:6px 13px}
+button:hover{background:#e7edee}
+button[aria-pressed=true]{background:#204c64;color:white;border-color:#204c64}
+button:focus-visible,input:focus-visible{outline:3px solid #c8853c}
+article{background:#fffefa;border-radius:16px;overflow:hidden;border:1px solid #d7dfe0}
+#stage{height:clamp(315px,min(53vw,58dvh),540px);position:relative;background:#cddfe8}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#info{position:absolute;bottom:12px;left:14px;border-radius:7px;padding:5px 11px;font-size:13px;color:white;background:#173b51cf;pointer-events:none}
+.panel{padding:13px 18px;display:grid;gap:13px}
+.line{gap:12px}
+.line label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;white-space:nowrap;font-weight:550}
+input[type=range]{flex:1;min-width:36px}
+output{min-width:4em;font-size:15px;color:#a04f24}
+.tools{justify-content:space-between;flex-wrap:wrap}
+footer,details{font-size:14px;color:#446172}
+a{color:inherit}
+summary{cursor:pointer}
+#wind{position:absolute;right:13px;top:13px;display:flex;align-items:center;gap:7px;background:#fffcf3ed;border-radius:22px;padding:5px 13px;font-size:13px;color:#75441c;pointer-events:none}
+#wind[hidden]{display:none}
+#arrow{display:inline-block;font:700 23px/1.15 system-ui;color:#ad5428}
+#windrow{display:flex;align-items:center;gap:10px}
+#windrow label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap}
+#windrow output{min-width:2.8em}
+#extras{border-top:1px solid #e0e4e2;padding-top:8px}
+#extras .line,#extras nav{margin-top:10px}
+#extras summary{color:#45657a;font-weight:500;font-size:14px}
+#mode{flex-wrap:wrap}
+#mode button{padding:6px 10px}
+@media(max-width:730px){
+  header{flex-wrap:wrap}header nav{width:100%;justify-content:space-between}
+  header nav button{flex:1}
+  .panel{padding:12px;gap:10px}.line{display:grid;gap:8px}
+  button{padding:5px 10px}.tools{gap:10px}footer{flex-wrap:wrap}
+  #stage{height:clamp(285px,83vw,49dvh)}
+  .line{display:flex;gap:6px}
+  .line label{gap:5px;font-size:13px}
+  .panel output{font-size:13px;min-width:3.5em}
+}
+@media(max-width:530px){
+  #mode{width:100%;gap:4px}
+  #mode button{flex:1;font-size:13px;white-space:nowrap;padding:6px 2px}
+  #windrow{gap:5px;flex-wrap:wrap}
+  #windrow label{min-width:135px}
+  #windrow button{padding:5px 8px;font-size:13px}
+  #extras .line{display:grid}
+  #info{font-size:11px;left:8px;bottom:8px}
+  #extras nav{flex-wrap:wrap}
+  .tools{gap:5px}
+}
+</style>
+<main>
+<header><h1>雪沿着哪里堆起</h1><small>W11 ／ 风与积雪</small>
+<nav id="cameras"><button aria-pressed="true">全景</button><button aria-pressed="false">柱脚</button><button aria-pressed="false">俯视</button><button aria-pressed="false">增厚图</button></nav></header>
+<article>
+<div id="stage"><canvas aria-label="拖动画面绕栅栏旋转，或用上方按钮切换镜头"></canvas>
+<div id="wind"><span id="arrow">➜</span>风向</div>
+<div id="info" role="status">正在载入本地 Three.js 模块，请通过 HTTP 打开</div></div>
+<div class="panel">
+<div class="tools">
+<nav id="mode" aria-label="造型对照"><button>A 平铺</button><button>B 对称</button><button>C 顺风</button><button>D 风与草丛</button></nav>
+<label style="display:flex;align-items:center;gap:7px;flex:1;min-width:180px">雪深<input id="depth" type="range" min="0" max="30" value="16"><output for="depth"></output></label>
+</div>
+<div id="windrow">
+<label>风吹向<input id="angle" type="range" min="0" max="359" value="28"><output for="angle"></output></label>
+<button id="reverse">反转风向</button><button id="move" aria-pressed="false">平移草丛</button><button id="reset">复位</button>
+</div>
+<div id="extras"><details style="margin:0"><summary>柱脚坡宽、横移与接地线</summary>
+<div class="line">
+<label>柱脚坡宽<input id="radius" type="range" min="10" max="60" value="36"><output for="radius"></output></label>
+<label>栅栏横移<input id="offset" type="range" min="-48" max="48" step="1" value="0"><output for="offset"></output></label>
+</div>
+<nav><button id="lift" aria-pressed="false">抬起栅栏</button><button id="show" aria-pressed="false">标出接地线</button></nav>
+</details></div>
+</div>
+</article>
+<footer><span>拖动画面旋转。对照 B、C、D，再反转风向，看柱边最高的雪移到了哪里。</span><a href="积雪交界实验.html">回看二维剖面 ↗</a></footer>
+<details><summary>哪些形状由程序生成？</summary><p>地面网格沿木料和草叶与原地面的交线隆起。开启标线会透过物体显示原始交线，橙色为木料，青色为草叶。抬起栅栏 50 cm 后，横木和悬空的柱子都不应触发地面积雪。重算时不保留旧痕迹。</p>
+<p>B 是原来的对称雪坡。C 取上风侧的接地权重，把坡面沿下风方向拉长。D 只改两种坡面的合并方法，草木重叠处增厚。增厚图隐藏物体和阴影，叠加木料与草根接地线，显示超过基础雪深的高度，颜色在 16 cm 封顶。平移草丛会把全部草沿世界 +Z 平移 36 cm。俯视初始角度中，0° 向右，90° 向下。风向表示整场风的假设，反转后立即重建。<br>这是静态形状对照。木料顶部的雪帽另按尺寸造型，远景树木为固定背景。雪量、坡宽和高度均为实验参数，未解算真实气流、降雪过程或雪量守恒。</p></details>
+</main>
+<script type="module">
+import * as T from './vendor/three-r180/three.module.min.js';
+import {contactField, deform, windProfile} from './snow-contact.mjs';
+
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const info = $('info');
+const scene = new T.Scene(), camera = new T.OrthographicCamera(-1,1,1,-1,1,1700);
+scene.background = new T.Color(0xcadfea);
+scene.fog = new T.Fog(0xcadfea, 640, 975);
+const context=canvas.getContext('webgl2',{antialias:true});
+if(!context){
+  info.textContent='此实验需要 WebGL 2，可先打开下方二维剖面。';
+  throw new Error('WebGL 2 unavailable');
+}
+const renderer = new T.WebGLRenderer({canvas,context,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+const sun = new T.DirectionalLight(0xffe7be,2.36);
+sun.position.set(330,275,150);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera,{left:-250,right:250,bottom:-230,top:230,near:10,far:800});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.normalBias=.24;
+sun.shadow.bias=-.00025;
+scene.add(sun,new T.HemisphereLight(0xa7ceff,0xb0b0c0,1.69));
+let seed = 1990;
+function rand(){seed = Math.imul(1664525,seed)+1013904223 >>> 0; return seed / 4294967296}
+const material = color => new T.MeshStandardMaterial({color,roughness:.94});
+function add(parent,geo,mat,x=0,y=0,z=0,casts=true) {
+  const o = new T.Mesh(geo,mat);
+  o.castShadow=casts; o.receiveShadow=true;
+  o.position.set(x,y,z); parent.add(o); return o;
+}
+
+const fence = new T.Group(), timbers=[], caps=[];
+scene.add(fence);
+const snow = material(0xeff8ff), iron = material(0x423939);
+function wood(x,y,z,w,h,d,color) {
+  const post = h>w;
+  const m = add(fence,new T.BoxGeometry(w,h,d),material(color),x,y,z);
+  timbers.push(m);
+  const grain = [], shades = [];
+  function stripe(a,b,length,size) {
+    for (let i=0;i<5;i++) {
+      const along = a + length*i/4;
+      const across = b + .28*Math.sin(along*.12+b);
+      const spread = Math.sin(Math.PI*i/4)*size;
+      for (let side of [-1,1]) {
+        const t=across+side*spread;
+        grain.push(...(post?[t,along,d/2+.035]:[along,t,d/2+.035]));
+      }
+      const n = grain.length/3-2;
+      if(i) shades.push(n-2,n-1,n,n,n-1,n+1);
+    }
+  }
+  for(let i=0;i<(post?20:37);i++){
+    const len=5+rand()*33, l=post?h:w;
+    stripe(-l/2+rand()*(l-len),(rand()-.5)*((post?w:h)-2),len,.06+rand()*.29);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(grain,3));
+  g.setIndex(shades);
+  const grainMat = new T.MeshBasicMaterial({color:0x41231c,side:T.DoubleSide,transparent:true,opacity:.48});
+  add(m,g,grainMat,0,0,0,false);
+  // Decorative snow on the top is independent of the ground contact field.
+  const half = new T.Vector3(w/2+1,d/2*.37,d/2+1.3);
+  const cap = new T.BoxGeometry(half.x*2,half.y*2,half.z*2,post?18:196,10,14);
+  const pos = cap.attributes.position;
+  const r = Math.min(half.y*.95, 3);
+  const inner = half.clone().subScalar(r);
+  const low = inner.clone().negate();
+  for(let i=0;i<pos.count;i++){
+    const p=new T.Vector3().fromBufferAttribute(pos,i);
+    const q=p.clone().clamp(low,inner);
+    p.sub(q).setLength(r).add(q);
+    const ripple=.059*Math.sin(p.x*.32+p.z*.13)+.03*Math.cos(p.x*.7-p.z*.15);
+    pos.setXYZ(i,p.x,p.y/(half.y*2)+.43+ripple,p.z*(1+.29*ripple));
+  }
+  cap.computeVertexNormals();
+  const c=add(m,cap,snow,0,h/2,0);
+  caps.push([c,post?.68:.32]);
+}
+for(const x of [-67,67]) wood(x,51,0,18,108,18,0xa36644);
+for(const y of [56,86]) {
+  wood(0,y,12.5,286,13,7, y===56?0x935634:0xab6c48);
+  for(const x of [-67,67]) {
+    const nail=add(fence,new T.SphereGeometry(1.65,12,8),iron,x,y,16);
+    nail.scale.z=.42;
+  }
+}
+
+const meadow=new T.Group();
+scene.add(meadow);
+const grassPos=[], grassColors=[], grassIndex=[];
+function tuft(x,z,height,count,spread) {
+  for (let j=0;j<count;j++) {
+    const theta=rand()*Math.PI*2, dx=Math.cos(theta), dz=Math.sin(theta);
+    const a=rand()*spread, h=height*(.38+.69*rand()), bend=(.12+.54*rand())*h;
+    const rootX=x+a*dx, rootZ=z+a*dz, width=.37+rand()*.83;
+    const hue=new T.Color([0xb06930,0xffc86c,0xd99645,0xa87139,0xf1b760][j%5]);
+    const turn=theta+rand()*1.8;
+    const stalk = j%6===1;
+    for(let k=0;k<=7;k++) {
+      const t=k/7, b=bend*(stalk?.52:1)*t*t, size=stalk?.26:width*(1-t*t);
+      const cx=rootX+dx*b, cz=rootZ+dz*b, cy=-1+(h+1)*t;
+      const n=grassPos.length/3;
+      for (const sign of [-1,1]) {
+        grassPos.push(cx+sign*size*Math.cos(turn),cy,cz+sign*size*Math.sin(turn));
+        grassColors.push(...hue.clone().multiplyScalar(.42+.63*t).toArray());
+      }
+      if(k)grassIndex.push(n-2,n-1,n,n,n-1,n+1);
+      if(stalk && k===7) {
+        const spike=add(meadow,ear,earMat,cx,cy,cz);
+        spike.quaternion.setFromUnitVectors(up,new T.Vector3(b*2*dx,h,b*2*dz).normalize());
+      }
+    }
+  }
+}
+const up=new T.Vector3(0,1,0),ear=new T.SphereGeometry(1,6,5).scale(.84,3.5,.84), earMat=material(0xeab166);
+for(const args of [[-99,13,40,39,8],[-87,18,28,18,6],[-46,8,34,19,6],[-23,37,45,26,7],[-10,36,24,17,4],[28,-8,31,24,7],[81,16,50,32,7],[94,22,27,19,6],[123,-21,32,20,8],[-107,-54,41,21,7],[48,62,33,18,5]]) tuft(...args);
+const blades=new T.BufferGeometry();
+blades.setAttribute('position',new T.Float32BufferAttribute(grassPos,3));
+blades.setAttribute('color',new T.Float32BufferAttribute(grassColors,3));
+blades.setIndex(grassIndex); blades.computeVertexNormals();
+const grasses=add(meadow,blades,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true}));
+
+const ground=new T.PlaneGeometry(400,260,240,156).rotateX(-Math.PI/2);
+const colors=new T.BufferAttribute(new Float32Array(ground.attributes.position.count*3),3);
+ground.setAttribute('color',colors);
+const lit=new T.MeshStandardMaterial({vertexColors:true});
+const unlit=new T.MeshBasicMaterial({vertexColors:true,fog:false});
+const cover=add(scene,ground,lit,0,0,0,false);
+const ramp=[0xe9f3f8,0x93d6d5,0x4298b6,0x24497c,0x382758].map(c=>new T.Color(c));
+const base=add(scene,new T.PlaneGeometry(2300,2300).rotateX(-Math.PI/2),material(0xffffff),0,0,0,false);
+const needles=material(0x375b62), spruceSnow=material(0xcddfe9), bark=material(0x604339);
+const cone=new T.ConeGeometry(1,1,11), trunk=new T.CylinderGeometry(5,9,100,7);
+const forest=[];
+for(let i=0;i<48;i++) {
+  const tree=new T.Group(); scene.add(tree);forest.push(tree);
+  const a=i*2.4, r=245+rand()*260, x=r*Math.sin(a), z=r*Math.cos(a);
+  tree.position.set(x,0,z);
+  add(tree,trunk,bark,0,50,0,false);
+  const scale= .75+rand()*.85;
+  for(let k=0;k<4;k++){
+    const w=(53-k*8)*scale, h=(97-9*k)*scale, y=42+scale*k*41+h/2;
+    add(tree,cone,needles,0,y,0,false).scale.set(w,h,w);
+    add(tree,cone,spruceSnow,0,y+10,0,false).scale.set(w*.97,h*.98,w*.97);
+  }
+}
+
+let roots, rootLine, feet, shade, mode=3, view=1, yaw=.69, lifted=false, marked=false, moved=false;
+const overlay=new T.Group();
+scene.add(overlay);
+function mark(field,color) {
+  const verts=[];
+  for(const {start:a,end:b} of field.cuts) {
+    const side=new T.Vector3(b.z-a.z,0,a.x-b.x).setLength(.58);
+    const l=a.clone().sub(side), r=a.clone().add(side);
+    const u=b.clone().sub(side), v=b.clone().add(side);
+    verts.push(l,r,v,l,v,u);
+  }
+  const mat=new T.MeshBasicMaterial({color,side:T.DoubleSide,depthTest:false,depthWrite:false,fog:false});
+  const line=new T.Mesh(new T.BufferGeometry().setFromPoints(verts),mat);
+  line.renderOrder=3;
+  overlay.add(line);return line;
+}
+function locateGrass(){
+  meadow.position.z=moved?36:0;
+  roots=contactField(ground,[grasses],13);
+  if(rootLine) {
+    overlay.remove(rootLine);
+    rootLine.geometry.dispose();rootLine.material.dispose();
+  }
+  rootLine=mark(roots,0x008874);
+}
+let postLine;
+function locate(){
+  fence.position.set(+$('offset').value,lifted?50:0,0);
+  feet=contactField(ground,timbers,+$('radius').value);
+  shade=contactField(ground,timbers,12);
+  if(postLine) {
+    overlay.remove(postLine);
+    postLine.geometry.dispose();postLine.material.dispose();
+  }
+  postLine=mark(feet,0xff5723);
+}
+function paint() {
+  const h=+$('depth').value;
+  const wind=mode>=2?windProfile(ground,feet,roots,+$('angle').value,mode===3):null;
+  deform(ground,feet,roots,h,mode,wind);
+  const albedo=new T.Color(0x836640).lerp(snow.color,T.MathUtils.smoothstep(h,0,4));
+  base.position.y=h-.09;
+  const map=view===3;
+  cover.material=map?unlit:lit;
+  meadow.visible=fence.visible=!map;
+  base.visible=!map;
+  scene.background.setHex(map?0xe9f3f8:0xcadfea);
+  base.material.color.copy(albedo);
+  const tint=new T.Color();
+  for(let i=0;i<colors.count;i++){
+    if(map) {
+      const t=T.MathUtils.clamp((ground.attributes.position.getY(i)-h)/4,0,4);
+      const j=Math.min(3,Math.floor(t));
+      tint.copy(ramp[j]).lerp(ramp[j+1],t-j);
+      colors.setXYZ(i,tint.r,tint.g,tint.b);
+      continue;
+    }
+    const contact=Math.max(shade.weights[i],roots.weights[i]*.88);
+    const ao=1-.51*Math.pow(contact,3);
+    colors.setXYZ(i,albedo.r*ao,albedo.g*ao,albedo.b*(.35+.65*ao));
+  }
+  colors.needsUpdate=true;
+  for(const [cap,factor] of caps) {cap.visible=h>0; cap.scale.y=Math.min(h,18)*factor}
+  document.querySelector('output[for=angle]').value=$('angle').value+'°';
+  for(const id of ['depth','radius','offset'])document.querySelector('output[for="'+id+'"]').value=$(id).value+' cm';
+  draw();
+}
+function select(id,v){
+  Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',v===i));
+}
+function draw(){
+  const aspect=canvas.clientWidth/canvas.clientHeight;
+  const near=view===1, high=view>=2, map=view===3;
+  const width=near?Math.max(118,aspect*76):Math.max(269,aspect*(high?176:155));
+  const pitch=map?Math.PI/2-1e-5:high?1.51:.34;
+  const center=new T.Vector3(near?-55+fence.position.x:0,near?27:high?15:48,near?11:0);
+  camera.position.setFromSphericalCoords(550,Math.PI/2-pitch,yaw).add(center);
+  camera.lookAt(center);
+  for(const tree of forest) {
+    tree.visible=!map && tree.position.x*Math.sin(yaw)+tree.position.z*Math.cos(yaw)<-135;
+  }
+  Object.assign(camera,{left:-width/2,right:width/2,top:width/(2*aspect),bottom:-width/(2*aspect)});
+  camera.updateProjectionMatrix();
+  overlay.visible=map||marked;
+  canvas.style.cursor=map?'default':'';
+  $('show').disabled=map;
+  info.textContent=map?'额外雪厚  ·  浅 0　青 4　蓝 8　靛 12　紫 ≥16 cm':marked?'原地面投影  ·  橙线 木料 '+feet.cuts.length+' 段  /  青线 草叶 '+roots.cuts.length+' 段':
+    ['A  平铺','B  对称','C  顺风','D  风与草丛'][mode]+'   ·   '+(lifted?'木柱已离地':moved?'草丛已平移':'木柱接地');
+  $('wind').hidden=mode<2;
+  $('angle').disabled=$('reverse').disabled=mode<2;
+  const a=+$('angle').value*Math.PI/180+yaw;
+  const heading=Math.atan2(Math.sin(pitch)*Math.sin(a),Math.cos(a));
+  $('arrow').style.transform='rotate('+heading+'rad)';
+  $('move').setAttribute('aria-pressed',moved);
+  $('move').textContent=moved?'还原草丛':'平移草丛';
+  select('cameras',view); select('mode',mode);
+  $('lift').setAttribute('aria-pressed',lifted);
+  $('lift').textContent=lifted?'放下栅栏':'抬起栅栏';
+  $('show').setAttribute('aria-pressed',overlay.visible);
+  renderer.render(scene,camera);
+}
+function resize(){renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
+Array.from($('cameras').children).forEach((b,i)=>b.onclick=()=>{view=i;yaw=[-.35,.69,0,0][i];paint()});
+Array.from($('mode').children).forEach((b,i)=>b.onclick=()=>{mode=i;paint()});
+$('depth').oninput=paint;
+$('angle').oninput=paint;
+$('reverse').onclick=()=>{$('angle').value=(+$('angle').value+180)%360;paint()};
+$('move').onclick=()=>{moved=!moved;locateGrass();paint()};
+$('radius').oninput=()=>{locate();paint()};
+$('offset').oninput=()=>{locate();paint()};
+$('lift').onclick=()=>{lifted=!lifted;locate();paint()};
+$('show').onclick=()=>{marked=!marked;draw()};
+$('reset').onclick=()=>{
+  view=1; yaw=.69; mode=3; lifted=marked=moved=false;
+  $('angle').value=28; locateGrass();
+  $('depth').value=16; $('radius').value=36; $('offset').value=0; locate();paint();
+};
+let moving;
+canvas.onpointerdown=e=>{moving=e.clientX;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+  if(moving===undefined || view===3)return;
+  yaw-=(e.clientX-moving)*.008;moving=e.clientX;draw();
+};
+canvas.onlostpointercapture=()=>moving=undefined;
+locateGrass();locate();paint();
+new ResizeObserver(resize).observe(canvas);
+window.addEventListener('pagehide',e=>{
+  if(e.persisted)return;
+  scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+  if(cover.material===lit)unlit.dispose(); else lit.dispose();
+  sun.shadow.dispose();renderer.dispose();
+});
+</script>
+</html>

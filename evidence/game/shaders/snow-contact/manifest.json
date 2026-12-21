@@ -1,0 +1,380 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.shaders.snow-contact",
+  "topic_document": "../../../../knowledge/game/shaders/草根与柱脚的程序化积雪.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "Three.js r187 官方计算示例与本地实验使用的 r180 分开核验。社区项目源码仅说明各自实现。SideFX 仅作为工具工作流参考。接地规则、参数和视觉判断由独立实验负责。",
+  "claims": [
+    {
+      "id": "snow-input",
+      "section": "1 已经有哪些方案",
+      "statement": "俯视碰撞反馈、地面位移及各自的输入。",
+      "source_ids": [
+        "particles",
+        "ground",
+        "model"
+      ]
+    },
+    {
+      "id": "snow-seam",
+      "section": "1 已经有哪些方案",
+      "statement": "地物交界的过渡几何、朝上表面积雪与场景切面筛选的用途。",
+      "source_ids": [
+        "skirt",
+        "buildup",
+        "bvh"
+      ]
+    },
+    {
+      "id": "snow-tools",
+      "section": "2 从接地线生成雪坡",
+      "statement": "依据固定版本核对平面求交、线段最近点、顶点法线和浏览器实际使用的构建文件。",
+      "source_ids": [
+        "plane",
+        "line",
+        "geometry",
+        "module",
+        "core"
+      ]
+    },
+    {
+      "id": "snow-drift",
+      "section": "4 哪些现象需要另一种模型",
+      "statement": "风吹雪在障碍物周围同时产生堆积和沟槽的机制及适用尺度。",
+      "source_ids": [
+        "drifts"
+      ]
+    },
+    {
+      "id": "snow-game-wind",
+      "section": "5 风和邻近物体怎样改变雪形",
+      "statement": "模组雪暴的沿风障碍扫描、游戏环境中的局部雪堆及雪堤的连续外观变化。",
+      "source_ids": [
+        "storm",
+        "wall",
+        "division",
+        "worn"
+      ]
+    },
+    {
+      "id": "snow-shelter",
+      "section": "5 风和邻近物体怎样改变雪形",
+      "statement": "防雪栅栏底部留空、吹蚀与植被边缘的局部雪深变化。",
+      "source_ids": [
+        "drifts",
+        "gap",
+        "canopy"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "particles",
+      "title": "mrdoob/three.js / examples/webgpu_compute_particles_snow.html",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "7e89746a687bb88271253698fa108b1dd59825d0",
+      "path": "examples/webgpu_compute_particles_snow.html",
+      "web_url": "https://github.com/mrdoob/three.js/blob/7e89746a687bb88271253698fa108b1dd59825d0/examples/webgpu_compute_particles_snow.html",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/7e89746a687bb88271253698fa108b1dd59825d0/examples/webgpu_compute_particles_snow.html",
+      "raw_encoding": "identity",
+      "sha256": "5d2ed47859fb8ab158cf665dda8ce7ece28c03cfb76525b76f7d6241d3727d54",
+      "assertions": [
+        "collisionCamera.layers.enable( 1 );",
+        "collisionPosMaterial.colorNode = positionWorld.y;",
+        "staticPositionBuffer.element( instanceIndex ).assign( position );",
+        "const layer = staticParticles ? 1 : 2;",
+        "renderer.render( scene, collisionCamera );",
+        "renderer.compute( computeParticles );"
+      ]
+    },
+    {
+      "id": "ground",
+      "title": "achrefelouafi/SnowSystemThreeJS / src/main.js",
+      "source_class": "official_source",
+      "publisher": "achrefelouafi",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/achrefelouafi/SnowSystemThreeJS",
+      "revision": "c7a3bfbd10c93f8d7b032c322c99b38326edeb80",
+      "path": "src/main.js",
+      "web_url": "https://github.com/achrefelouafi/SnowSystemThreeJS/blob/c7a3bfbd10c93f8d7b032c322c99b38326edeb80/src/main.js",
+      "raw_url": "https://raw.githubusercontent.com/achrefelouafi/SnowSystemThreeJS/c7a3bfbd10c93f8d7b032c322c99b38326edeb80/src/main.js",
+      "raw_encoding": "identity",
+      "sha256": "535d65c21c16890769d376c6b88b6771ba88744a128fe93079317e2bf347bb4b",
+      "assertions": [
+        "float snowMaskAt(vec2 worldXZ) {",
+        "float snowHeightAt(vec2 worldXZ) {",
+        "return uSnowDepth * h * edge.x * edge.y;",
+        "transformed += normalize(objectNormal) * groundHeightAt(groundXZ);"
+      ]
+    },
+    {
+      "id": "bvh",
+      "title": "gkjohnson/three-mesh-bvh / example/clippedEdges.js",
+      "source_class": "official_source",
+      "publisher": "Garrett Johnson",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/gkjohnson/three-mesh-bvh",
+      "revision": "171f9239dc5e393071750333d5591acbc9507160",
+      "path": "example/clippedEdges.js",
+      "web_url": "https://github.com/gkjohnson/three-mesh-bvh/blob/171f9239dc5e393071750333d5591acbc9507160/example/clippedEdges.js",
+      "raw_url": "https://raw.githubusercontent.com/gkjohnson/three-mesh-bvh/171f9239dc5e393071750333d5591acbc9507160/example/clippedEdges.js",
+      "raw_encoding": "identity",
+      "sha256": "1ad7a149f7a9a1d2a0490cf0623d5750e4b81482c1a91073f759a5f607417d49",
+      "assertions": [
+        "colliderBvh.shapecast( {",
+        "intersectsBounds: box => {",
+        "if ( localPlane.intersectLine( tempLine, tempVector ) ) {"
+      ]
+    },
+    {
+      "id": "skirt",
+      "source_class": "official_document",
+      "title": "Labs Dirt Skirt",
+      "publisher": "SideFX",
+      "retrieved_at": "2026-12-21",
+      "license": "© SideFX，仅引用文档链接",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/sop/labs--dirtskirt.html",
+      "last_updated": "2026-12-19",
+      "applies_to": "Houdini 22.0 Labs 节点。日期取 HTTP Last-Modified，首次发布日期未确认。"
+    },
+    {
+      "id": "buildup",
+      "source_class": "official_document",
+      "title": "Labs Snow Buildup 2.0",
+      "publisher": "SideFX",
+      "retrieved_at": "2026-12-21",
+      "license": "© SideFX，仅引用文档链接",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/sop/labs--snow_buildup-2.0.html",
+      "last_updated": "2026-12-19",
+      "applies_to": "Houdini 22.0 Labs 节点。日期取 HTTP Last-Modified，首次发布日期未确认。"
+    },
+    {
+      "id": "plane",
+      "title": "mrdoob/three.js / src/math/Plane.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/math/Plane.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Plane.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Plane.js",
+      "raw_encoding": "identity",
+      "sha256": "1f889231c2fdc3e28fb0efaf683f7a38a8244a70ccc444e38caedf40146e40ec",
+      "assertions": [
+        "intersectLine( line, target ) {",
+        "return target.copy( line.start );",
+        "return target.copy( line.start ).addScaledVector( direction, t );"
+      ]
+    },
+    {
+      "id": "line",
+      "title": "mrdoob/three.js / src/math/Line3.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/math/Line3.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Line3.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Line3.js",
+      "raw_encoding": "identity",
+      "sha256": "9af929ecbeffedb639ef1e97de2c50e2198912f2214a7353cd6f9622b7edc0be",
+      "assertions": [
+        "closestPointToPoint( point, clampToLine, target ) {",
+        "t = clamp( t, 0, 1 );"
+      ]
+    },
+    {
+      "id": "geometry",
+      "title": "mrdoob/three.js / src/core/BufferGeometry.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/core/BufferGeometry.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/BufferGeometry.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/BufferGeometry.js",
+      "raw_encoding": "identity",
+      "sha256": "42cbedbe2b0cf90439570a7e924aed519e4b7302a94a26d5949e36d5bed55f77",
+      "assertions": [
+        "computeVertexNormals() {",
+        "this.normalizeNormals();",
+        "normalAttribute.needsUpdate = true;"
+      ]
+    },
+    {
+      "id": "module",
+      "title": "mrdoob/three.js / build/three.module.min.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "build/three.module.min.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/build/three.module.min.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/build/three.module.min.js",
+      "raw_encoding": "identity",
+      "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6",
+      "assertions": [
+        "./three.core.min.js"
+      ]
+    },
+    {
+      "id": "core",
+      "title": "mrdoob/three.js / build/three.core.min.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "build/three.core.min.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/build/three.core.min.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/build/three.core.min.js",
+      "raw_encoding": "identity",
+      "sha256": "61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de",
+      "assertions": [
+        "SPDX-License-Identifier: MIT"
+      ]
+    },
+    {
+      "id": "model",
+      "title": "achrefelouafi/SnowSystemThreeJS / src/model.js",
+      "source_class": "official_source",
+      "publisher": "achrefelouafi",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/achrefelouafi/SnowSystemThreeJS",
+      "revision": "c7a3bfbd10c93f8d7b032c322c99b38326edeb80",
+      "path": "src/model.js",
+      "web_url": "https://github.com/achrefelouafi/SnowSystemThreeJS/blob/c7a3bfbd10c93f8d7b032c322c99b38326edeb80/src/model.js",
+      "raw_url": "https://raw.githubusercontent.com/achrefelouafi/SnowSystemThreeJS/c7a3bfbd10c93f8d7b032c322c99b38326edeb80/src/model.js",
+      "raw_encoding": "identity",
+      "sha256": "214dc41c6d7519ebe4623dada6780156a2263b3656f9fd22cc913054711d81f4",
+      "assertions": [
+        "float up = clamp(worldNormal.y, 0.0, 1.0);",
+        "transformed += normalize(objectNormal) * (uSnowThickness * accum / ms);"
+      ]
+    },
+    {
+      "id": "drifts",
+      "title": "Modeling the Accumulation of Wind-Driven Snow",
+      "source_class": "authoritative_blog",
+      "publisher": "ACM SIGGRAPH 2002 Technical Sketch / UC Berkeley",
+      "author": "Bryan E. Feldman, James F. O’Brien",
+      "published_at": "2002-07-21",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引用链接与元数据",
+      "url": "https://jamesobrien.com/papers/Feldman-MAW-2002-07/Feldman-MAW-2002-07.pdf",
+      "applies_to": "SIGGRAPH 2002 技术短文，日期按会议首日记录，作者标为 2002 年 7 月。3 m 障碍物的离线试验。",
+      "credibility_note": "以作者直接报告的障碍物流场、吹蚀和稳定坡度作反例，不能推算细栅栏的系数或运行时成本。"
+    },
+    {
+      "id": "storm",
+      "title": "Weather2 1.20 / weathersystem/WeatherManagerServer.java",
+      "source_class": "official_source",
+      "publisher": "Corosauce",
+      "retrieved_at": "2026-12-21",
+      "license": "仓库 LICENSE.txt 为 Forge 的 LGPL 2.1 文本，模组文件许可未单独确认。只核查源码，不复制实现。",
+      "repository_url": "https://github.com/Corosauce/weather2",
+      "revision": "c023f4606218a3e49f66ba91fa4cd982f9aebff6",
+      "path": "src/main/java/weather2/weathersystem/WeatherManagerServer.java",
+      "web_url": "https://github.com/Corosauce/weather2/blob/c023f4606218a3e49f66ba91fa4cd982f9aebff6/src/main/java/weather2/weathersystem/WeatherManagerServer.java",
+      "raw_url": "https://raw.githubusercontent.com/Corosauce/weather2/c023f4606218a3e49f66ba91fa4cd982f9aebff6/src/main/java/weather2/weathersystem/WeatherManagerServer.java",
+      "raw_encoding": "identity",
+      "sha256": "b4c2b568dccf226148c5f5e665f1bf568f26bdce1a839f44efb11db718fb5ab1",
+      "assertions": [
+        "tickStormBlockBuildup(snowstorm, Blocks.SNOW);",
+        "float angle = windMan.getWindAngle(null);",
+        "WeatherUtilBlock.fillAgainstWallSmoothly(world, pos, angle, 15, 2, block, maxStack);"
+      ]
+    },
+    {
+      "id": "wall",
+      "title": "Weather2 1.20 / util/WeatherUtilBlock.java",
+      "source_class": "official_source",
+      "publisher": "Corosauce",
+      "retrieved_at": "2026-12-21",
+      "license": "仓库 LICENSE.txt 为 Forge 的 LGPL 2.1 文本，模组文件许可未单独确认。只核查源码，不复制实现。",
+      "repository_url": "https://github.com/Corosauce/weather2",
+      "revision": "c023f4606218a3e49f66ba91fa4cd982f9aebff6",
+      "path": "src/main/java/weather2/util/WeatherUtilBlock.java",
+      "web_url": "https://github.com/Corosauce/weather2/blob/c023f4606218a3e49f66ba91fa4cd982f9aebff6/src/main/java/weather2/util/WeatherUtilBlock.java",
+      "raw_url": "https://raw.githubusercontent.com/Corosauce/weather2/c023f4606218a3e49f66ba91fa4cd982f9aebff6/src/main/java/weather2/util/WeatherUtilBlock.java",
+      "raw_encoding": "identity",
+      "sha256": "3464b4b80ad3e69268ce02e80dacd9233660059dd4885aa0483f9372b7db0bd9",
+      "assertions": [
+        "double vecX = (-Math.sin(Math.toRadians(directionYaw)) * (i));",
+        "state.getBlock().defaultMapColor() != MapColor.PLANT",
+        "if (height - previousBlockHeight <= heightDiff)",
+        "if (posWall != null)",
+        "amountWeHave = trySpreadOnPos2(world, CoroUtilBlock.blockPos(posLastNonWall.x, posLastNonWall.y, posLastNonWall.z)"
+      ]
+    },
+    {
+      "id": "division",
+      "title": "Optimisation of Content and Levels in The Division",
+      "publisher": "80 Level",
+      "author": "Johannes Böhm（Ubisoft Massive）",
+      "source_class": "authoritative_blog",
+      "published_at": "2017-03-09",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引述机制并链接原文",
+      "url": "https://80.lv/articles/optimisation-of-content-and-levels-in-the-division",
+      "applies_to": "《全境封锁》环境美术流程，原载 Making Games Magazin 06/2016，日期为作者文章再刊日。",
+      "credibility_note": "制作人员解释世界遮罩、局部三维雪堆与避免直角的目的。"
+    },
+    {
+      "id": "worn",
+      "title": "What a plough leaves behind",
+      "publisher": "Plough devlog",
+      "author": "Sascha Heyer",
+      "source_class": "authoritative_blog",
+      "published_at": "2026-11-05",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引述机制并链接原文",
+      "url": "https://www.ploughgame.com/devlog/worn-snow-edges/",
+      "applies_to": "Plough 开发中 Pass 156，铲雪后的雪堤外观。",
+      "credibility_note": "作者复盘了雪边过于整齐及共享顶点防止撕裂的处理。"
+    },
+    {
+      "id": "gap",
+      "title": "Design Criteria and Location of Snow Fences",
+      "publisher": "International Glaciological Society / Cambridge University Press",
+      "author": "Harald Norem",
+      "source_class": "authoritative_blog",
+      "published_at": "2017-01-20",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引述机制并链接原文",
+      "url": "https://www.cambridge.org/core/journals/annals-of-glaciology/article/design-criteria-and-location-of-snow-fences/2F3B1A2547A580114B1684C8D892B402",
+      "applies_to": "Annals of Glaciology 第 6 卷，1985 年，日期为电子版上线日。",
+      "credibility_note": "防雪栅栏模型试验与实地经验说明底部开口会影响近地吹蚀，尺度不可直接外推。"
+    },
+    {
+      "id": "canopy",
+      "title": "Measuring the spatiotemporal variability in snow depth in subarctic environments using UASs – Part 2: Snow processes and snow–canopy interactions",
+      "publisher": "The Cryosphere / Copernicus Publications",
+      "author": "L.-J. Meriö 等",
+      "source_class": "authoritative_blog",
+      "published_at": "2023-10-17",
+      "retrieved_at": "2026-12-21",
+      "license": "版权归原权利人，仅引述机制并链接原文",
+      "url": "https://tc.copernicus.org/articles/17/4363/2023/tc-17-4363-2023.html",
+      "applies_to": "亚北极地区无人机积雪观测，图 4 与讨论中的林缘及过渡植被，未测游戏中的单丛草。",
+      "credibility_note": "以实际观测约束局部峰值与周围植被关系的推断。"
+    }
+  ]
+}
