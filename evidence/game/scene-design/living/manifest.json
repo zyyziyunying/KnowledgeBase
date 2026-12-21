@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.living",
+  "topic_document": "../../../../knowledge/game/scene-design/小人在客厅里的空间关系.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "原创客厅，以同一组三维几何导出二维层、Cycles 彩色背景与实时网格。外部材料用于核对排序、相机和局部坐标。特定相机下的遮挡测量与座位试验由本地脚本验证。",
+  "claims": [
+    {
+      "id": "living-order",
+      "section": "2 同一间房的三种画法",
+      "statement": "对照二维绘制顺序的适用范围、正交镜头下的取景约定。",
+      "source_ids": [
+        "sort",
+        "camera"
+      ]
+    },
+    {
+      "id": "living-pose",
+      "section": "3 从脚底到坐垫",
+      "statement": "对照局部关节与整体位置的变换次序。实验的姿态和坐标由页面独立实现。",
+      "source_ids": [
+        "object3d"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "sort",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/CanvasItem.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT (Godot Engine repository)",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/CanvasItem.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasItem.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/CanvasItem.xml",
+      "raw_encoding": "identity",
+      "sha256": "682f8427f49c6d1014eb9c4da84a175502430fdb9aa4ed95268553f2513ffddd",
+      "assertions": [
+        "name=\"y_sort_enabled\"",
+        "a higher Y position are rendered in front",
+        "only if they are on the same [member z_index]",
+        "the way input events are handled"
+      ]
+    },
+    {
+      "id": "camera",
+      "source_class": "official_document",
+      "title": "Blender 5.2 LTS Manual · Cameras",
+      "publisher": "Blender Foundation",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-21",
+      "license": "CC BY-SA 4.0",
+      "url": "https://docs.blender.org/manual/en/5.2/render/cameras.html",
+      "applies_to": "Blender 5.2 的正交投影与画面范围。日期取自手册页脚。"
+    },
+    {
+      "id": "object3d",
+      "source_class": "official_source",
+      "title": "Three.js · Object3D.updateMatrix / updateMatrixWorld",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/core/Object3D.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Object3D.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Object3D.js",
+      "raw_encoding": "identity",
+      "sha256": "cfed8e6018386737493550ffc71df046538d687843c0ff5a3206eaa5994b07f1",
+      "assertions": [
+        "this.matrix.compose( this.position, this.quaternion, this.scale );",
+        "if ( this.matrixWorldAutoUpdate === true )",
+        "this.matrixWorld.multiplyMatrices( this.parent.matrixWorld, this.matrix );",
+        "child.updateMatrixWorld( force );"
+      ]
+    }
+  ]
+}

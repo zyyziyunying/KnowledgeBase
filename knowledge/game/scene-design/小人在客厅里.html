@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小人在客厅里 · 场景设计</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#293e36;background:#f9f7f1;font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{max-width:1390px;width:96%;margin:18px auto}h1,h2,p{margin:0}h1{font-size:clamp(23px,2.5vw,34px);letter-spacing:.03em}h2{font-size:15px}
+small,a{color:#557264;font-size:13px}small{letter-spacing:.14em}header,.line,nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}header{margin-bottom:12px}
+button{color:inherit;font:inherit;font-size:14px;border:1px solid #d9dcd1;background:#fffef9;border-radius:10px;padding:9px 14px;cursor:pointer}
+button[aria-pressed=true],#play{background:#206456;color:white;border-color:#206456}
+button:hover{border-color:#206456}section{display:grid;grid-template-columns:minmax(0,1fr) 302px;overflow:hidden;background:#fffefa;border:1px solid #e1dfd4;border-radius:21px}
+figure{margin:0;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 40%,#fff9e6,#f0e5d4)}
+canvas{display:block;width:100%;aspect-ratio:5/4;max-height:max(540px,calc(100vh - 160px));object-fit:contain;filter:drop-shadow(0 8px 7px #71462623)}
+aside{padding:21px;display:flex;flex-direction:column;gap:17px;justify-content:center}
+#modeNote{font-size:14px;color:#586f64}
+#story{background:#f3eddb;color:#78512b;padding:12px 14px;border-radius:11px;font-size:14px;min-height:66px}
+#stops{display:grid;grid-template-columns:1fr 1fr;gap:7px}#stops button{padding:7px}input{cursor:pointer;accent-color:#22705c}
+input[type=range]{width:100%;margin:12px 0 0}input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 7px 0 0}
+fieldset{border:0;border-top:1px solid #e6e5dc;padding:13px 0 0;margin:0;display:grid;gap:10px}
+label,output{font-size:14px}output{color:#387261;font-variant-numeric:tabular-nums}
+footer{margin:12px 0;font-size:13px;color:#557264}#reset{border:0;text-decoration:underline;padding:3px 5px}
+@media(min-width:831px) and (max-height:850px){
+main{margin:8px auto}header{margin-bottom:8px}header small{display:none}section{grid-template-columns:minmax(0,1fr) 327px}
+aside{padding:12px 16px;gap:9px}fieldset{grid-template-columns:1fr 1fr;gap:6px;padding-top:9px}
+#stops{grid-template-columns:repeat(4,1fr);gap:5px}#stops button{padding:7px 0;font-size:13px}
+#story{padding:9px 11px;min-height:60px}input[type=range]{margin:6px 0 0}
+canvas{max-height:max(485px,calc(100vh - 111px))}footer{margin:7px 0}
+}
+@media(max-width:830px){section{grid-template-columns:1fr}canvas{max-height:55vh}aside{gap:12px;padding:15px}header{gap:10px}main{margin:10px auto}nav{width:100%}nav button{flex:auto;padding:8px}#stops{grid-template-columns:repeat(4,1fr)}#stops button{font-size:13px;padding:6px 1px}fieldset{grid-template-columns:1fr 1fr}#story{min-height:0}}
+</style>
+<main>
+<header><div><small>场景设计　/　04</small><h1>小人在客厅里</h1></div>
+<nav aria-label="房间画法">
+<button data-method="flat">二维分层</button><button data-method="baked">三维预渲染</button><button data-method="live">实时三维</button>
+</nav></header>
+<section>
+<figure><canvas id="screen" width="1600" height="1280" aria-label="从入户门经过前景柜和茶几，走向窗边沙发的小人"></canvas></figure>
+<aside>
+<p id="modeNote"></p>
+<div><div class="line"><button id="play">▶ 走一圈</button><output id="clock"></output><button id="reset">复位</button></div>
+<input id="time" aria-label="行走进度" type="range" min="0" max="13" step=".01" value="5"></div>
+<div id="stops"><button data-at="0">门口</button><button data-at="2.65">柜后</button><button data-at="5">毯边</button><button data-at="6.8">桌前</button><button data-at="9.7">窗边</button><button data-at="11.85">桌后</button><button data-at="12.45">落座中</button><button data-at="13">沙发上</button></div>
+<p id="story" aria-live="polite"></p>
+<div><div class="line"><label for="scale">小人大小</label><output id="size"></output></div>
+<input type="range" id="scale" min="70" max="125" value="100" step="5"></div>
+<div id="camera" hidden><div class="line"><label for="angle">绕房间转动</label><output id="degrees"></output></div>
+<input type="range" id="angle" min="12" max="65" value="33"></div>
+<fieldset>
+<label><input type="checkbox" id="clear">收起前景柜</label>
+<label><input type="checkbox" id="fade">经过时淡化前景柜</label>
+<label><input type="checkbox" id="route">显示行走路线</label>
+<label><input type="checkbox" id="top">小人始终在最前</label>
+<label><input type="checkbox" id="empty">只看房间</label>
+</fieldset>
+</aside>
+</section>
+<footer><span>切换房间画法会保留动作。先停在柜后，收起前景柜，再看沙发上的坐姿。</span><a href="小人在客厅里的空间关系.md">看场景拆解 ↗</a></footer>
+</main>
+<script src="assets/living/set.js"></script>
+<script src="living-geometry.js"></script>
+<script id="geometry">
+const stages=[
+  [0,2.55,1.92,0],[2.65,2.55,-.84,0],[3.96,1.08,-.84,-90],
+  [5,1.08,-1.99,0],[7.43,-1.74,-1.99,-90],[8.26,-2.46,-1.33,-131],[10.24,-2.46,.51,-180],
+  [11.51,-1.10,.51,-270],[11.88,-1.1,.51,-330],[13,-1.1,1.22,-360]
+];
+function pose(t){
+  const i=stages.findIndex((r,j)=>j>0&&t<=r[0]);
+  const [u,x,y,a]=stages[i-1],[v,b,c,f]=stages[i];
+  const k=(t-u)/(v-u),sit=smooth((t-11.88)/1.12),q=i===9?sit:k;
+  const length=Math.hypot(b-x,c-y);
+  let travel=length*k;
+  for(let j=1;j<i;j++)travel+=Math.hypot(stages[j][1]-stages[j-1][1],stages[j][2]-stages[j-1][2]);
+  let heading=a+(f-a)*smooth((t-u)/(i===8 ? .37 : .33));
+  const weight=smooth(t/.2)*smooth((11.51-t)/.26);
+  const floor=.043*smooth((1.32-(x+(b-x)*q))/.34)*smooth((1.03-(y+(c-y)*q))/.24);
+  return {x:x+(b-x)*q,y:y+(c-y)*q,heading:heading*D,sit,floor,weight,travel};
+}
+
+function roomFrame(mode,deg,clear){
+  const project=projection(deg),depth=new Float32Array(W*H).fill(-Infinity);
+  const rgb=mode==='baked'?null:new Uint8ClampedArray(W*H*4);
+  const spatial=mode==='live'||mode==='baked';
+  const parts=fixed.filter(o=>spatial?(!clear||o.group!=='front'):mode===o.group);
+  drawMeshes(parts,project,[0,0,W,H],depth,rgb,null,mode!=='live');
+  if(rgb){
+    // Screen-space contact shading or a narrow silhouette stroke for the illustration.
+    const samples=mode==='live'?[1,-1,W,-W,5,-5,W*5,-W*5,13,-13,W*13,-W*13]:[2,-2,W*2,-W*2];
+    for(let i=0;i<depth.length;i++){
+      if(!Number.isFinite(depth[i]))continue;
+      let strength=1;
+      for(const step of samples){
+        const delta=depth[i+step]-depth[i];
+        if(mode!=='live'&&delta<-.09){strength=.68;break}
+        if(delta>.04&&delta<.46)strength-=.047;
+      }
+      for(let j=0;j<3;j++)rgb[i*4+j]*=strength;
+    }
+  }
+  return {depth,rgb};
+}
+function fadeOpacity(t){return 1-.83*smooth((t-1)/1.15)*smooth((3.95-t)/.84)}
+function layerOrder(p,clear,top){
+  const order=['room','table'];
+  if(!clear)order.push('front');
+  order.splice(top?order.length:p.y>-.61?1:p.y>-1.60?2:order.length,0,'person');
+  return order;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const ctx=el('screen').getContext('2d');
+const sprite=document.createElement('canvas');
+const controls=['time','angle','scale','clear','fade','empty','route','top'];
+let method='baked',time=5,fromStart=true,moving=false,started=0,pending=0;
+const backgrounds={};
+const cache=new Map();
+function background(mode,angle,clear){
+  const key=mode+angle+clear;
+  if(!cache.has(key)){
+    if(cache.size>=4)cache.delete(cache.keys().next().value);
+    const room=roomFrame(mode,angle,clear);
+    if(room.rgb){
+      const temp=document.createElement('canvas');
+      temp.width=W;temp.height=H;
+      temp.getContext('2d').putImageData(new ImageData(room.rgb,W,H),0,0);
+      room.picture=temp;
+    }else room.picture=backgrounds[clear?'clear':'lounge'];
+    cache.set(key,{depth:room.depth,picture:room.picture});
+  }
+  return cache.get(key);
+}
+function showRoute(p,angle){
+  const project=projection(angle);
+  const line=stages.slice(0,-2).map(([,x,y])=>project([x,y,.07]));
+  ctx.save();
+  ctx.lineWidth=7;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.setLineDash([11,18]);ctx.strokeStyle='#fffcde';
+  ctx.shadowColor='#135649';ctx.shadowBlur=7;
+  ctx.beginPath();line.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke();
+  ctx.setLineDash([]);
+  const [a,b]=project([p.x,p.y,p.sit>.55 ? .53 : p.floor]);
+  ctx.beginPath();ctx.ellipse(a,b,68,33,0,0,2*Math.PI);ctx.stroke();ctx.restore();
+}
+function paint(){
+  pending=0;
+  if(!ready)return;
+  const angle=method==='live'?+el('angle').value:33;
+  const size=el('scale').value/100;
+  const p=pose(time);
+  const empty=el('empty').checked,clear=el('clear').checked,top=el('top').checked;
+  const fading=!empty&&!clear&&el('fade').checked;
+  const opacity=fading?fadeOpacity(time):1;
+  const reveal=clear||opacity<1;
+  ctx.clearRect(0,0,W,H);
+  const room=method==='flat'?null:background(method,angle,reveal);
+  function avatar(){
+    if(empty)return;
+    const frame=personFrame(p,size,method,angle,room?.depth,top);
+    sprite.width=frame.width;sprite.height=frame.height;
+    sprite.getContext('2d').putImageData(new ImageData(frame.rgba,frame.width,frame.height),0,0);
+    ctx.drawImage(sprite,frame.left,frame.y);
+  }
+  if(method==='flat'){
+    for(const key of layerOrder(p,clear,top)){
+      if(key==='person')avatar();
+      else{
+        ctx.globalAlpha=key==='front'?opacity:1;
+        ctx.drawImage(backgrounds[key],0,0);ctx.globalAlpha=1;
+        if(key==='room'&&el('route').checked)showRoute(p,angle);
+      }
+    }
+  }else{
+    ctx.drawImage(room.picture,0,0);
+    if(el('route').checked)showRoute(p,angle);
+    if(opacity<1){
+      // Blend just the cabinet's visible pixels, preserving the rest of the room.
+      const full=background(method,angle,false);
+      if(!full.overlay){
+        const overlay=document.createElement('canvas');
+        overlay.width=W;overlay.height=H;
+        const g=overlay.getContext('2d');
+        g.drawImage(full.picture,0,0);
+        const mask=document.createElement('canvas');mask.width=W;mask.height=H;
+        const m=mask.getContext('2d'),pixels=m.createImageData(W,H);
+        for(let i=0;i<full.depth.length;i++)if(full.depth[i]>room.depth[i]+.002)pixels.data[i*4+3]=255;
+        m.putImageData(pixels,0,0);g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);
+        full.overlay=overlay;
+      }
+      if(!top)avatar();
+      ctx.globalAlpha=opacity;ctx.drawImage(full.overlay,0,0);ctx.globalAlpha=1;
+      if(top)avatar();
+    }else avatar();
+  }
+  el('time').value=time;el('clock').textContent=time.toFixed(2)+' / 13 s';
+  el('degrees').textContent=angle+'°';el('size').textContent=Math.round(100*size)+'%';
+  el('camera').hidden=method!=='live';
+  el('fade').disabled=clear;
+  el('modeNote').textContent={
+    flat:'固定机位 · 茶几和前景柜各一层，整个人物在图层之间切换。',
+    baked:'固定机位 · 房间预先打光，人物与家具逐像素比较远近。',
+    live:'可转动机位 · 根据当前视角重新投影房间与人物。'
+  }[method];
+  el('play').textContent=moving?'Ⅱ 暂停':fromStart||time>=13||time===0?'▶ 走一圈':'▶ 从这里走';
+  for(const b of document.querySelectorAll('[data-at]'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.at-time)<.015);
+  for(const b of document.querySelectorAll('[data-method]'))b.setAttribute('aria-pressed',b.dataset.method===method);
+  const note=empty?'先看空房。门口、茶几和沙发之间，哪些地方足够走过一个人？':
+    top?'现在小人盖在所有物件上。到桌后看看，腿是否像踩在桌面上？':
+    time<1?'从右侧门口出发。先对照门高与身高，再沿地毯外缘观察。':
+    time<3.95?(clear?'收起前景柜后，人物在原来的位置重新露出来了。':fading?'这一段让前景柜逐渐变淡，观察人物和摆件能否同时辨认。':'从柜后经过时，花盆可能挡住脸。试试淡化或收起前景柜。'):
+    time<8?'看脚底与地毯边缘。切换小人大小，比较头部和桌面、柜顶的高度。':
+    time<10.4?'绕过茶几左端，注意窗边花盆与桌角之间的余量。':
+    time<12?'在茶几后面，桌沿会遮住腿。打开「小人始终在最前」做对照。':
+    '坐下时，臀部落在坐垫上，小腿垂到前沿外。调小角色，观察脚离地的距离。';
+  if(el('story').textContent!==note)el('story').textContent=note;
+  if(moving)pending=requestAnimationFrame(tick);
+}
+function tick(now){
+  if(moving){time=Math.min(13,(now-started)/1000);if(time>=13)moving=false}
+  paint();
+}
+function update(){
+  if(!pending)pending=requestAnimationFrame(tick);
+}
+function pause(){moving=false;cancelAnimationFrame(pending);pending=0}
+function seek(t){pause();fromStart=false;time=t;update()}
+for(const b of document.querySelectorAll('[data-at]'))b.onclick=()=>seek(+b.dataset.at);
+for(const b of document.querySelectorAll('[data-method]'))b.onclick=()=>{
+  pause();method=b.dataset.method;update();
+};
+for(const id of controls)el(id).oninput=()=>id==='time'?seek(+el(id).value):update();
+el('play').onclick=()=>{
+  if(moving)pause();
+  else{
+    if(fromStart||time>=13)time=0;
+    fromStart=false;
+    started=performance.now()-time*1000;moving=true;
+  }
+  update();
+};
+el('reset').onclick=()=>{
+  for(const id of controls)el(id).checked=false;
+  el('scale').value=100;el('angle').value=33;method='baked';seek(5);fromStart=true;
+};
+let ready=false;
+el('story').textContent='正在准备房间与小人…';
+Promise.all(['room','front','table','clear','lounge'].map(async name=>{
+  const img=new Image();img.src='assets/living/'+name+'.webp';
+  await img.decode();backgrounds[name]=img;
+})).then(()=>{ready=true;update()}).catch(()=>{el('story').textContent='房间图片加载失败，请保留 assets/living 目录。'});
+</script>
+</html>

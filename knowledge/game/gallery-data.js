@@ -40,6 +40,13 @@ const gallery = [
     evidence: 'scene-design/happy-harvest', test: 'test_pottery.cjs'
   },
   {
+    id: 'living', title: '小人在客厅里', series: '场景设计 04', tags: ['场景设计'],
+    question: '从门口走到沙发，哪里会被挡住，坐下时脚和身体又落在哪里？',
+    keywords: ['角色', '小人', '家具', '整屋', '前景', '预渲染', '遮挡', '走动', '坐姿'],
+    page: 'scene-design/小人在客厅里.html', doc: 'scene-design/小人在客厅里的空间关系.md',
+    evidence: 'scene-design/living', test: 'test_living.cjs'
+  },
+  {
     id: 'room', title: '书房摆放', series: '场景设计 03', tags: ['场景设计'],
     question: '从空房到成品，怎样让花盆随桌子转，也能放进书柜？',
     keywords: ['家具', '道具', '白模', '占地', 'Unpacking', 'House Flipper'],
