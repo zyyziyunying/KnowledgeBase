@@ -47,6 +47,13 @@ const gallery = [
     evidence: 'scene-design/living', test: 'test_living.cjs'
   },
   {
+    id: 'free-room', title: '自由布置客厅（原型）', series: '场景设计 05', tags: ['场景设计'],
+    question: '茶几堵住座位后，撤销搬动能让小人继续去坐下吗？',
+    keywords: ['寻路', '小人', '家具', '受阻', '撤销'],
+    page: 'scene-design/自由布置客厅.html', doc: 'scene-design/小人在客厅里的空间关系.md#5-自由布置原型的边界',
+    review: 'scene-design/小人在客厅里的空间关系.md#5-自由布置原型的边界', test: 'test_free_room.cjs'
+  },
+  {
     id: 'room', title: '书房摆放', series: '场景设计 03', tags: ['场景设计'],
     question: '从空房到成品，怎样让花盆随桌子转，也能放进书柜？',
     keywords: ['家具', '道具', '白模', '占地', 'Unpacking', 'House Flipper'],

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自由布置客厅 · 场景设计 05</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#215f50;--muted:#597064;--paper:#fffef9;--edge:#dedfd3}
+body{margin:0;color:#293d35;background:#f8f6f0;font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{width:min(96%,1390px);margin:18px auto}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(24px,2.4vw,34px);letter-spacing:.04em}h2{font-size:15px}
+header,.row,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+header{margin-bottom:12px}small,a,footer{font-size:13px;color:var(--muted)}small{letter-spacing:.08em}
+button,select{font:inherit;font-size:14px;background:var(--paper);color:inherit;border:1px solid #cdd4ca;border-radius:10px;min-height:39px;padding:7px 12px;cursor:pointer}
+button:enabled:hover,select:hover{border-color:var(--green)}button:disabled{opacity:.48;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+section{display:grid;grid-template-columns:minmax(0,1fr) 314px;background:var(--paper);border-radius:20px;overflow:hidden;border:1px solid var(--edge)}
+figure{display:grid;place-items:center;min-width:0;background:radial-gradient(ellipse at 40% 32%,#fff8e3,#f0e3ce)}
+canvas{display:block;width:100%;height:auto;max-width:max(595px,calc(125vh - 180px));touch-action:none;cursor:crosshair;filter:drop-shadow(0 9px 8px #734e2926)}
+aside{padding:20px;display:flex;flex-direction:column;gap:17px;justify-content:center}
+aside>div{display:grid;gap:8px}
+#tasks,.buttons,.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tasks button{font-weight:550}
+#tasks button[aria-pressed=true]{color:var(--green);background:#e3f0e9;border-color:#79a495}
+#status{padding:12px 14px;border-radius:13px;background:#edf3e9;color:#234f3f;min-height:89px}
+#status.bad{background:#ffebdb;color:#973816}
+#message{font-size:14px}#status strong{font-size:15px}
+hr{margin:0;border:0;border-top:1px solid var(--edge)}
+label{font-size:14px;cursor:pointer}input{width:16px;height:16px;margin:0 5px 0 0;accent-color:var(--green);vertical-align:middle}
+select{min-width:130px}footer{margin-top:10px}#guideText{font-size:13px;color:var(--muted)}
+@media(min-width:841px) and (max-height:820px){
+ main{margin:9px auto}header{margin-bottom:9px}header small{display:none}aside{gap:10px;padding:14px}
+ #status{min-height:77px;padding:10px 12px}button,select{min-height:36px;padding:6px 10px}
+ canvas{max-width:max(590px,calc(125vh - 138px))}
+}
+@media(max-width:840px){
+ main{margin:9px auto}section{grid-template-columns:1fr}header{gap:9px}header small{display:none}
+ nav{gap:5px}button,select{font-size:13px;padding:6px 9px;min-height:35px}
+ canvas{max-width:65vh}aside{padding:11px 14px;gap:10px}#status{min-height:0;padding:8px 11px}
+ #tasks{grid-template-columns:repeat(3,1fr);gap:6px}hr{display:none}#guideText{font-size:12px}
+}
+</style>
+<main>
+<header>
+<div><small>场景设计　/　05</small><h1>自由布置客厅</h1></div>
+<nav><button id="auto" aria-pressed="false">自主生活</button><button id="stop">停下 / 起身</button><button id="undo" disabled>撤销搬动</button><button id="reset">复位</button></nav>
+</header>
+<section>
+<figure><canvas id="room" width="1600" height="1280" aria-label="拖动家具改变摆放，点地板行走，点家具使用"></canvas></figure>
+<aside>
+<div id="status" role="status"><strong id="state">准备房间</strong><p id="message">正在加载家具…</p></div>
+<div>
+<h2>让小人去做</h2>
+<div id="tasks"></div>
+</div>
+<hr>
+<div>
+<div class="row"><h2>布置家具</h2><select id="choice" aria-label="选中家具"></select></div>
+<div class="buttons"><button id="place" aria-pressed="false">点地摆放</button><button id="rotate">旋转 90°</button></div>
+<p id="guideText">直接拖家具，松手放下。轻点家具让小人使用，点地板让他走过去。</p>
+</div>
+<div class="checks">
+<label><input id="route" type="checkbox" checked>显示路线</label>
+<label><input id="guide" type="checkbox">占地与站位</label>
+</div>
+<hr>
+<div>
+<h2>试试挡住沙发</h2>
+<div class="buttons"><button id="detour">茶几挡路</button><button id="block">堵住座位</button></div>
+</div>
+</aside>
+</section>
+<footer><span>绿点可以到达，红点需要让路。用方向键微调选中的家具，按 R 旋转。</span><a href="小人在客厅里的空间关系.md#5-自由布置原型的边界">看实验说明 ↗</a></footer>
+</main>
+<script src="assets/living/set.js"></script>
+<script src="assets/free/parts.js"></script>
+<script src="living-geometry.js"></script>
+<script src="free-room.js"></script>
+<script src="free-view.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const canvas=el('room'),tasks=el('tasks');
+const {Home,spec,inside,limit,entry}=Furnish;
+let home=new Home(),selected='sofa',drag=null,pointer=null,placing=false,view,drawId=0,last=0;
+let notice='',bad=false;
+const images={};
+const label={idle:'休息中',walk:'正在走动',turn:'调整方向',use:'使用家具',blocked:'暂时走不到',sit:'坐下中',rise:'起身中'};
+function update(){
+  if(!drawId&&view)drawId=requestAnimationFrame(paint);
+}
+function paint(now){
+  drawId=0;
+  if(!pointer&&last)home.tick(Math.min(.07,(now-last)/1000));
+  last=now;
+  view.paint(home,{selected,drag,route:el('route').checked,guide:el('guide').checked});
+  const warning=drag?home.check(drag):notice;
+  const state=drag?(warning?'不能放在这里':'松手放下'+spec[selected].name):placing?'点地板放下'+spec[selected].name:
+    (home.auto?'自主生活 · ':'')+label[home.phase];
+  const msg=warning||(drag?'绿色轮廓可以放置，红点表示小人走不到。':placing?'点一次确定中心位置，再按一次「取消摆放」可退出。':home.message);
+  if(el('state').textContent!==state)el('state').textContent=state;
+  if(el('message').textContent!==msg)el('message').textContent=msg;
+  el('status').className=drag?warning?'bad':'':bad||home.phase==='blocked'?'bad':'';
+  el('choice').value=selected;
+  el('place').textContent=placing?'取消摆放':'点地摆放';
+  el('place').setAttribute('aria-pressed',placing);
+  el('auto').setAttribute('aria-pressed',home.auto);
+  el('auto').textContent=home.auto?'自主生活中':'自主生活';
+  el('undo').disabled=!home.history.length||!!home.pending;
+  for(const b of tasks.children)b.setAttribute('aria-pressed',b.dataset.id===home.action);
+  if(!pointer&&(home.auto||!['idle','blocked'].includes(home.phase)&&!(home.phase==='use'&&home.action==='sofa')))update();
+  else last=0;
+}
+function info(text='',error=false){notice=text;bad=error;update()}
+function choose(id){
+  selected=id;placing=false;
+  info('已选'+spec[id].name+'。拖动它，或点「点地摆放」再选位置。');
+}
+function order(target){
+  if(home.pending)return;
+  home.auto=false;placing=false;
+  if(typeof target==='string')selected=target;
+  home.command(target);last=0;info();
+}
+function move(f,undo=false){
+  const error=home.move(f,undo);
+  selected=f.id;
+  placing=!!error&&placing;
+  info(error,!!error);
+}
+const snap=n=>Math.round(n*20)/20;
+function rotate(){
+  const f=drag||home.layout[selected];
+  const rotated={...f,q:(f.q+1)%4};
+  if(drag){drag=rotated;update()}else move(rotated);
+}
+function screen(e){
+  const r=canvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  return {x,y,point:FreeView.floorPoint(x,y)};
+}
+function cancelDrag(){
+  drag=null;pointer=null;last=0;info();
+}
+canvas.onpointerdown=e=>{
+  if(!view||pointer||home.pending||e.button!==0)return;
+  const {x,y,point}=screen(e),id=view.pick(x,y);
+  pointer={id,point,pid:e.pointerId,x:e.clientX,y:e.clientY};
+  canvas.setPointerCapture(e.pointerId);last=0;
+};
+canvas.onpointermove=e=>{
+  if(!view)return;
+  const {x,y,point}=screen(e);
+  if(!pointer){canvas.style.cursor=placing?'copy':view.pick(x,y)?'grab':'crosshair';return}
+  if(e.pointerId!==pointer.pid||placing||!pointer.id)return;
+  if(!drag&&Math.hypot(pointer.x-e.clientX,pointer.y-e.clientY)<4)return;
+  selected=pointer.id;
+  const f=home.layout[selected];
+  drag={...f,q:drag?.q??f.q,x:snap(f.x+point.x-pointer.point.x),y:snap(f.y+point.y-pointer.point.y)};
+  canvas.style.cursor='grabbing';update();
+};
+canvas.onpointerup=e=>{
+  if(!pointer||pointer.pid!==e.pointerId)return;
+  const {point}=screen(e),id=pointer.id,candidate=drag;
+  pointer=null;drag=null;last=0;
+  if(candidate)move(candidate);
+  else if(placing)move({...home.layout[selected],x:snap(point.x),y:snap(point.y)});
+  else if(id)order(id);
+  else if(!inside(limit,point))info('请选择房间内的空地。',true);
+  else order(point);
+  update();
+};
+canvas.onpointercancel=cancelDrag;
+canvas.onlostpointercapture=()=>{if(pointer)cancelDrag()};
+for(const [id,item] of Object.entries(spec)){
+  const b=document.createElement('button');b.textContent=item.verb;b.dataset.id=id;b.onclick=()=>order(id);tasks.append(b);
+  const opt=document.createElement('option');opt.value=id;opt.textContent=item.name;el('choice').append(opt);
+}
+el('choice').onchange=e=>choose(e.target.value);
+el('place').onclick=()=>{placing=!placing;info()};
+el('rotate').onclick=rotate;
+el('undo').onclick=()=>{if(home.history.length)move(home.history.at(-1),true)};
+el('stop').onclick=()=>order(null);
+el('auto').onclick=()=>{
+  if(home.pending)return;
+  placing=false;
+  if(home.auto){order(null);return}
+  home.auto=true;
+  if(home.phase==='idle'||home.phase==='blocked')home.choose();
+  info();
+};
+el('reset').onclick=()=>{
+  home=new Home();selected='sofa';placing=false;el('guide').checked=false;el('route').checked=true;cancelDrag();
+};
+for(const id of ['guide','route'])el(id).onchange=update;
+function example(blocked){
+  home=new Home();placing=false;last=0;
+  if(blocked)home.move({...home.layout.table,x:-.78,y:.48});
+  el('guide').checked=true;el('route').checked=true;order('sofa');
+}
+el('detour').onclick=()=>example(false);
+el('block').onclick=()=>example(true);
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
+  if(e.key==='Escape'){placing=false;cancelDrag();return}
+  if(e.key.toLowerCase()==='r'){rotate();return}
+  const step={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!step||pointer)return;
+  e.preventDefault();
+  const f=home.layout[selected],delta=e.shiftKey?.25:.05;
+  move({...f,x:snap(f.x+delta*step[0]),y:snap(f.y+delta*step[1])});
+});
+Promise.all(['empty','bare',...Object.keys(spec)].map(async id=>{
+  const img=new Image();img.src='assets/free/'+id+'.webp';
+  await img.decode();images[id]=img;
+})).then(()=>{
+  view=FreeView.create(canvas,images,(width,height)=>Object.assign(document.createElement('canvas'),{width,height}));
+  update();
+}).catch(()=>{el('message').textContent='素材加载失败，请保留 assets/free 和 assets/living 文件夹。'});
+</script>
+</html>
