@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>雪落小世界 · Three.js 小型雪景观摩</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a6bacb;--ice:#b9e8ed;--line:#2d4256}
+body{margin:0;background:#0e1927;color:#f1f5f8;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{width:min(1450px,96%);margin:0 auto 24px}
+header,.row,.links,nav button,footer{display:flex;align-items:center;gap:10px}
+header,.row,footer{justify-content:space-between}
+header{padding:16px 0}
+h1,h2,p{margin:0}
+h1{font:600 29px/1.35 "Songti SC",serif;letter-spacing:.09em}
+h1 span{color:var(--ice);font:600 12px/1.3 ui-monospace,monospace;letter-spacing:.05em;display:block}
+h2{font-size:clamp(18px,2.1vw,24px);line-height:1.35}
+a{color:var(--ice);text-decoration:none}
+a:hover{text-decoration:underline}
+small,footer,summary{color:var(--muted);font-size:13px}
+button,.links a{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:9px;background:#172638;color:inherit;padding:6px 12px;white-space:nowrap}
+button:hover,.links a:hover{background:#263c4f;text-decoration:none}
+:focus-visible{outline:3px solid #edb477;outline-offset:2px}
+.links .primary{background:var(--ice);color:#102c36;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 256px;gap:18px}
+nav{display:grid;align-content:start;gap:5px;grid-column:2;grid-row:1}
+nav button{width:100%;text-align:left;background:transparent;border-color:transparent;line-height:1.35;white-space:normal;padding:7px 12px}
+nav button span{font-size:15px;font-weight:550}
+nav small{display:block;font-size:12px;font-weight:400;margin-top:2px}
+b{font:500 13px ui-monospace,monospace;color:#86bcca}
+nav button[aria-current=true]{border-color:#416478;background:#213c4e;color:var(--ice)}
+section{grid-column:1;grid-row:1;min-width:0}
+#stage{height:clamp(390px,65dvh,810px);background:#172438;border-radius:14px;overflow:hidden;position:relative}
+iframe{display:block;width:100%;height:100%;border:0;background:#101c2b}
+@media(max-width:1090px){
+  iframe.wide{width:180%;height:180%;transform:scale(.55555556);transform-origin:top left}
+}
+@media(max-width:520px){
+  iframe.wide{width:245%;height:245%;transform:scale(.40816327)}
+}
+#waiting{position:absolute;inset:43% 5% auto;text-align:center;color:var(--muted);pointer-events:none}
+.row{margin:14px 0 8px;flex-wrap:wrap}
+.links{gap:7px;font-size:14px}
+#how{color:#ffdda7;margin-bottom:5px}
+#note{color:#d2deea}
+footer{margin-top:15px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+summary{cursor:pointer}
+details{font-size:13px;color:var(--muted)}
+@media(max-width:930px){
+  .layout{display:flex;flex-direction:column;gap:10px}
+  nav{display:flex;overflow-x:auto;scrollbar-width:thin;gap:4px;padding:3px}
+  nav button{flex:none;width:auto;white-space:nowrap;padding:6px 10px;border-color:var(--line)}
+  nav button span{font-size:14px}
+  header{padding:10px 0 4px}
+  h1{font-size:24px}
+  #stage{height:clamp(330px,58dvh,680px)}
+  .row{margin-top:10px}
+}
+@media(max-width:580px){
+  #stage{height:clamp(295px,50dvh,530px)}
+  header button,.links a{font-size:13px;padding:6px 9px}
+  .row{gap:6px}
+  #note,#how{font-size:14px}
+  .links{width:100%;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>雪落小世界<span>THREE.JS　/　雪景观摩</span></h1>
+<div class="links"><button id="prev" aria-label="上一个案例">←</button><b id="count"></b><button id="next" aria-label="下一个案例">→</button></div></header>
+<div class="layout">
+<nav aria-label="雪景案例"></nav>
+<section>
+<div id="stage"><div id="player"></div><span id="waiting">正在打开作者的演示…</span></div>
+<div class="row"><div><h2 id="name"></h2><small id="author"></small></div>
+<div class="links">
+<a class="primary" id="demo" target="_blank" rel="noopener noreferrer">单独体验 ↗</a>
+<a id="repo" target="_blank" rel="noopener noreferrer">源码 ↗</a>
+<a id="revision" target="_blank" rel="noopener noreferrer">核对版本 ↗</a>
+</div></div>
+<p id="how"></p><p id="note"></p>
+</section>
+</div>
+<footer><span>每次只载入一个作者原站。若画面空白、控件挤在一起或按键无效，请点「单独体验」。</span>
+<a href="根部积雪生成实验.html">回看根部积雪实验 ↗</a></footer>
+<details><summary>观摩范围与许可</summary>
+<p>2026 年 12 月 21 日按作者演示画面记录。第 9 例只看局部冬季植被，第 10 例用于回看对比。所有案例需要联网，切换会重置当前演示。独立打开部分项目时可能播放声音。</p>
+<p>源码与演示由各作者维护，线上版本可能不同。许可标注只对应核对时的项目声明，第三方模型、贴图、音乐等需另查。未托管第三方作品。仅凭画面无法确认程序化积雪机制或移动端性能。</p></details>
+</main>
+<script>
+const works=[
+  {
+    "name": "冬日小屋",
+    "topic": "院子与栅栏",
+    "how": "先选「黃昏」，再切「黑夜」。点底部旋转图标暂停，拖到栅栏正面。",
+    "note": "厚屋檐、柱顶的小雪帽和露出的石板路都能从远处认出来。院子中间留了大片空地。看看开大雪后，窗光会不会盖住雪人。",
+    "url": "https://caronyang.github.io/winter-cabin/",
+    "repo": "caronyang/winter-cabin",
+    "commit": "e0ced0db81ebb67c23da181d2511d4ec1cf99501",
+    "license": "许可未确认"
+  },
+  {
+    "name": "四季浮岛",
+    "topic": "草尖与雪面",
+    "how": "按下方的「冬」，或点入画面后按 4。滚轮拉近，按 H 隐藏界面。",
+    "note": "先看木屋前的暗色草尖，再看雪地和石头的交界。切一次秋冬，比较同一丛草在两季的轮廓。",
+    "url": "https://kang340.github.io/isle-of-seasons/",
+    "repo": "kang340/isle-of-seasons",
+    "commit": "ee87ff0c9b3a3c297b0d543aeed770b1071dad04",
+    "license": "MIT"
+  },
+  {
+    "name": "Elemental Serenity",
+    "topic": "营地与白草",
+    "how": "资源较多。选 Explore in Silence，等营地出现后，点右侧雪花和太阳。再把太阳换成月亮。",
+    "note": "留意桥脚、帐篷前的高草和灌木上缘。这里的草整体偏白，和上一例露出深色草尖的做法很不一样。",
+    "url": "https://elemental-serenity.vercel.app",
+    "repo": "SahilK-027/Elemental-Serenity",
+    "commit": "6b8cebefa0ee10e1bdd081dd342a01b3fe753e09",
+    "license": "MIT"
+  },
+  {
+    "name": "Boreal Drift",
+    "topic": "树根与树冠",
+    "how": "看近处的大树根，再按左下角的随机按钮换一片树林。",
+    "note": "针叶树分层留绿，树干底部有小块隆起。对照不同树根，观察重复的几何形状在近景和远景里有多显眼。",
+    "url": "https://komed3.github.io/boreal-drift/",
+    "repo": "komed3/boreal-drift",
+    "commit": "7e58543648ba18eb083956c54266867d9bfa7871eadd4e62d433b874daa8f285",
+    "license": "MIT"
+  },
+  {
+    "name": "Boo-christmas",
+    "topic": "角色与雪地",
+    "how": "点 Start haunting，移动鼠标或用方向键，让灯串绕树一圈。游戏有声音。",
+    "note": "小白角色也在白色雪地上。注意脚边的影子、暖光和红帽子，移动时最容易凭哪一项找到它？",
+    "url": "https://opzywl.github.io/boo-christmas/",
+    "repo": "opZywl/boo-christmas",
+    "commit": "817168428bdbd19358cbf61b2609f2e40282d861",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "name": "Snow Globe Atelier",
+    "topic": "雪量与视线",
+    "how": "按中间的蓝色雪花按钮摇动雪景球，再拖动球体旋转。",
+    "note": "看雪片升起和落回时，小屋的暖窗还能不能看清。竖屏布局适合比较小画面中的雪花大小。",
+    "url": "https://tanuu5.github.io/snow-globe-atelier/",
+    "repo": "tanuu5/snow-globe-atelier",
+    "commit": "a633ebc95816a3a83fb5e5459c471e5b4b243163",
+    "license": "MIT"
+  },
+  {
+    "name": "Santa Is Coming",
+    "topic": "积木村庄",
+    "how": "等待资源载入。用底部镜头栏从 Villaggio 切到 Grande Albero，再回看村庄全貌。",
+    "note": "地面、屋顶和树上的雪都带积木特征。关注暖窗、道路、冰面如何把一大片白色分开。",
+    "url": "https://puppo.github.io/santa-is-coming/",
+    "repo": "Puppo/santa-is-coming",
+    "commit": "905c6fc43456d01bcc376d7aeaf875dda7703b68",
+    "license": "MIT"
+  },
+  {
+    "name": "The Christmas Paper World",
+    "topic": "纸艺小镇",
+    "how": "等纸面印好、建筑折起，再试下方的 Night 和 Walk。开场需要一点时间。",
+    "note": "屋顶和地面都大面积留白，石板路、树下阴影和屋檐的锯齿让空间仍然清楚。可用来判断哪些厚度细节可以省略。",
+    "url": "https://souranyp-stack.github.io/paper-world/",
+    "repo": "souranyp-stack/paper-world",
+    "commit": "bb7f50af060fecca195221b8828d9305966d6ae8",
+    "license": "MIT"
+  },
+  {
+    "name": "四季之屿",
+    "topic": "局部雪松",
+    "how": "拖到木屋后方看雪松，滚轮靠近，点树冠对焦。试试「萤火深夜」。",
+    "note": "同一个玻璃球里并置了不同季节。只看松枝上的白色断面与绿叶间隔，这里没有全场切换冬季的按钮。",
+    "url": "https://seasons-in-glass.helo060228.chatgpt.site/",
+    "repo": "helo060228/seasons-in-glass",
+    "commit": "02e7c1505298b706d962b91ba6e99d9ef5826248",
+    "license": "MIT"
+  },
+  {
+    "name": "A Cozy Little Christmas",
+    "topic": "上轮回看",
+    "how": "拖动小岛看树下的礼物和雪人，再靠近路灯。",
+    "note": "上轮看过的简化参照。地面相对平整，树脚与礼物靠暗部落在雪上。比较它和第一例的空地，哪种更适合角色活动？",
+    "url": "https://christmas-scene.vercel.app/",
+    "repo": "cconsta1/christmas-scene",
+    "commit": "58530f3a005478d29afa0ee6ace243f5dbcdbc30",
+    "license": "MIT"
+  }
+];
+const byId=id=>document.getElementById(id);
+const nav=document.querySelector('nav');
+const num=i=>String(i+1).padStart(2,'0');
+const buttons=works.map((work,i)=>{
+  const button=document.createElement('button');
+  const index=document.createElement('b'), title=document.createElement('span'), key=document.createElement('small');
+  index.textContent=num(i);
+  title.textContent=work.name;
+  key.textContent=work.topic;
+  title.append(key);button.append(index,title);nav.append(button);
+  button.onclick=()=>select(i);
+  return button;
+});
+let selected=-1;
+function select(n){
+  const i=(n+works.length)%works.length;
+  if(i===selected)return;
+  selected=i;
+  const w=works[i];
+  buttons.forEach((button,k)=>button.setAttribute('aria-current',i===k?'true':'false'));
+  const btn=buttons[i];
+  if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=btn.offsetLeft-nav.offsetLeft+(btn.offsetWidth-nav.clientWidth)/2;
+  byId('count').textContent=num(i)+' / '+works.length;
+  byId('name').textContent=w.name;
+  byId('author').textContent=w.repo.split('/')[0]+'　·　'+w.license;
+  byId('how').textContent=w.how;
+  byId('note').textContent=w.note;
+  byId('demo').href=w.url;
+  byId('repo').href='https://github.com/'+w.repo;
+  byId('revision').href=byId('repo').href+'/tree/'+w.commit;
+  const frame=document.createElement('iframe');
+  if(i===1)frame.className='wide';
+  frame.title=w.name+' · 原站演示';
+  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock');
+  frame.referrerPolicy='no-referrer';
+  frame.src=w.url;
+  byId('waiting').hidden=false;
+  frame.onload=()=>{if(frame.isConnected)byId('waiting').hidden=true};
+  byId('stage').firstElementChild.replaceWith(frame);
+  history.replaceState(null,'','#'+num(i));
+}
+function fromHash(){
+  const index=Number(location.hash.slice(1))-1;
+  select(Number.isInteger(index) && index>=0 && index<works.length ? index : 0);
+}
+byId('prev').onclick=()=>select(selected-1);
+byId('next').onclick=()=>select(selected+1);
+window.addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>
