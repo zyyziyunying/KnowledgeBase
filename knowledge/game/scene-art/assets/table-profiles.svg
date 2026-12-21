@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270" role="img" aria-labelledby="title desc">
+  <title id="title">三张同高同宽的桌子，正面剪影与膝盖高度</title>
+  <desc id="desc">桌面高 72，虚线高 62。左侧桌下净高 68，中间 60，右侧 64。中间的桌板和膝盖高度线重叠。</desc>
+  <rect width="900" height="270" rx="16" fill="#f8f6ef"/>
+  <g fill="#203b40" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" font-weight="600">
+    <text x="150" y="36">A　薄板细腿</text>
+    <text x="450" y="36">B　厚板粗腿</text>
+    <text x="750" y="36">C　圆边收脚</text>
+    <g transform="translate(30 60) scale(2)">
+      <rect width="120" height="4"/>
+      <rect x="6" y="4" width="5" height="68"/>
+      <rect x="109" y="4" width="5" height="68"/>
+    </g>
+    <g transform="translate(330 60) scale(2)">
+      <rect width="120" height="12"/>
+      <rect x="6" y="12" width="12" height="60"/>
+      <rect x="102" y="12" width="12" height="60"/>
+    </g>
+    <g transform="translate(630 60) scale(2)">
+      <rect width="120" height="8" rx="3"/>
+      <path d="M6 8H18L16 70Q16 72 14 72H10Q8 72 8 70Z M102 8H114L112 70Q112 72 110 72H106Q104 72 104 70Z"/>
+    </g>
+    <path d="M24 204H876" stroke="#8d9e9b" stroke-width="1.5"/>
+    <path d="M24 80H876" stroke="#ed7543" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <g font-size="16">
+      <text x="150" y="242">净高 68　余 6</text>
+      <text x="450" y="242" fill="#ad421f">净高 60　差 2</text>
+      <text x="750" y="242">净高 64　余 2</text>
+    </g>
+  </g>
+</svg>

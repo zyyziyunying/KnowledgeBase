@@ -1,0 +1,185 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-art.geometry",
+  "topic_document": "../../../../knowledge/game/scene-art/从白模到成品的造型取舍.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "固定 Three.js r180 的盒子、圆角、光照与 LOD 实现。烘焙工作流参考 Blender 4.5 LTS。木桌尺寸、剪影、形状联想和练习均为教学设计，未作风格感知或设备性能测试。",
+  "claims": [
+    {
+      "id": "geometry-box",
+      "section": "2 一个盒子到底有几个顶点",
+      "statement": "从每面生成的属性记录和三角形索引推导默认盒子的计数，核对顶点位移的作用对象。",
+      "source_ids": [
+        "box",
+        "displacement"
+      ]
+    },
+    {
+      "id": "geometry-edge",
+      "section": "3 为什么桌沿多出一条亮边",
+      "statement": "对照圆角盒子的顶点、法线生成和直射光点积。单段倒角亮度为另设条件的手算。",
+      "source_ids": [
+        "rounded",
+        "lambert"
+      ]
+    },
+    {
+      "id": "geometry-bake",
+      "section": "4 哪些细节可以烘进贴图",
+      "statement": "核对高低模投射、法线空间、片元法线解码和顶点位移之间的分工。",
+      "source_ids": [
+        "bake",
+        "normal",
+        "displacement"
+      ]
+    },
+    {
+      "id": "geometry-lod",
+      "section": "6 相机拉远后树该保留哪些细节",
+      "statement": "核对 LOD 更新时的距离、缩放、滞回和可见性切换。",
+      "source_ids": [
+        "lod"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "box",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/geometries/BoxGeometry.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/geometries/BoxGeometry.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/geometries/BoxGeometry.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/geometries/BoxGeometry.js",
+      "raw_encoding": "identity",
+      "sha256": "8d8bf529b49a15fc647fadd5cc6cb813f40cd96bf51c0e26d6e700bbe6956195",
+      "assertions": [
+        "widthSegments = 1, heightSegments = 1, depthSegments = 1",
+        "const gridX1 = gridX + 1;",
+        "const gridY1 = gridY + 1;",
+        "vertices.push( vector.x, vector.y, vector.z );",
+        "vector[ w ] = depth > 0 ? 1 : - 1;",
+        "uvs.push( ix / gridX );",
+        "indices.push( a, b, d );",
+        "indices.push( b, c, d );",
+        "numberOfVertices += vertexCounter;"
+      ]
+    },
+    {
+      "id": "rounded",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / examples/jsm/geometries/RoundedBoxGeometry.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "examples/jsm/geometries/RoundedBoxGeometry.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/geometries/RoundedBoxGeometry.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/jsm/geometries/RoundedBoxGeometry.js",
+      "raw_encoding": "identity",
+      "sha256": "c1b7c9bd2cddff2e3f3a0723f618a3d364a47450e3d25771d21faed88410bec8",
+      "assertions": [
+        "const totalSegments = segments * 2 + 1;",
+        "radius = Math.min( width / 2, height / 2, depth / 2, radius );",
+        "positions[ i + 0 ] = box.x * Math.sign( position.x ) + normal.x * radius;",
+        "normals[ i + 0 ] = normal.x;"
+      ]
+    },
+    {
+      "id": "lod",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/objects/LOD.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/objects/LOD.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/LOD.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/LOD.js",
+      "raw_encoding": "identity",
+      "sha256": "f79f369aa420520d666ff463de33ea1dacec0430c00efac16a81619fe359942c",
+      "assertions": [
+        "const distance = _v1.distanceTo( _v2 ) / camera.zoom;",
+        "levelDistance -= levelDistance * levels[ i ].hysteresis;",
+        "if ( distance >= levelDistance )",
+        "levels[ i - 1 ].object.visible = false;",
+        "levels[ i ].object.visible = true;"
+      ]
+    },
+    {
+      "id": "displacement",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/displacementmap_vertex.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "bcb7ce41aca931d9bc13bf34d5d010d07c772a27ec5c779d2d910b1c3b3589ec",
+      "assertions": [
+        "transformed += normalize( objectNormal ) * ( texture2D( displacementMap, vDisplacementMapUv ).x * displacementScale + displacementBias );"
+      ]
+    },
+    {
+      "id": "normal",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/normal_fragment_maps.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "12e259e9fc6cc918cc9d981b0626106bd486255d888755ea4076d9156d7adcbf",
+      "assertions": [
+        "vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;",
+        "normal = normalize( tbn * mapN );"
+      ]
+    },
+    {
+      "id": "lambert",
+      "source_class": "official_source",
+      "title": "mrdoob/three.js / src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "1b4146e447c9fc15356058907f2bc544da644b5db6c6693e17d86ca67a4acce8",
+      "assertions": [
+        "float dotNL = saturate( dot( geometryNormal, directLight.direction ) );",
+        "vec3 irradiance = dotNL * directLight.color;",
+        "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );"
+      ]
+    },
+    {
+      "id": "bake",
+      "source_class": "official_document",
+      "publisher": "Blender Foundation",
+      "title": "Blender 4.5 LTS Manual · Render Baking",
+      "url": "https://docs.blender.org/manual/en/4.5/render/cycles/baking.html",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-21",
+      "license": "CC BY-SA 4.0",
+      "applies_to": "Blender 4.5 LTS，Cycles 的 Normal、Selected to Active 与投射范围设置。日期取自手册页脚。"
+    }
+  ]
+}
