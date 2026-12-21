@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实时渲染实验画廊 · 游戏知识库</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162e32;--muted:#536869;--line:#d7dfda;--accent:#07665d;--paper:#f7f8f4}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{width:min(1200px,91%);margin:auto;padding-bottom:42px}
+h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a:hover,button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #bf5e20;outline-offset:3px}
+svg{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header,nav,.intro,.filters,.links,.dialogbar,.meta,footer{display:flex;align-items:center;gap:20px}
+header,.intro,.meta,.dialogbar,footer{justify-content:space-between}
+header{height:76px;border-bottom:1px solid var(--line)}
+.brand{font-weight:670;letter-spacing:.05em;display:flex;align-items:center;gap:10px}
+.brand svg{color:var(--accent);width:32px;height:32px}
+nav,footer{color:var(--muted);font-size:14px}
+.intro{margin:40px 0 26px;align-items:end}
+h1{font-size:clamp(30px,3.1vw,45px);line-height:1.32;letter-spacing:.035em;font-weight:720}
+#count{font:500 15px ui-monospace,monospace;color:var(--accent);letter-spacing:0;vertical-align:top;margin-left:10px}
+.intro p{color:var(--muted);margin-top:10px}
+.search{display:flex;align-items:center;gap:9px;padding:0 14px;border:1px solid #cbd6d1;border-radius:10px;background:white;width:min(300px,100%);color:var(--muted)}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px #07665d21}
+input:focus-visible{outline:none}
+input{width:100%;min-width:0;border:0;outline:none;background:transparent;padding:11px 0;font-size:15px}
+.filters{flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.filters button,#reset{border-radius:100px;border:1px solid var(--line);padding:6px 16px;font-size:14px;background:#fff}
+.filters button:hover{border-color:var(--accent);text-decoration:none}
+.filters [aria-pressed=true],#reset{background:var(--accent);border-color:var(--accent);color:white}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}
+article{border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px #18363015,0 4px 12px #18363004;display:flex;flex-direction:column}
+.cover{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;background:#e5edea}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.cover:hover img{transform:scale(1.035)}
+.cover:focus-visible{outline-offset:-4px}
+.cover span{position:absolute;top:13px;left:13px;background:#102b33dc;color:white;border-radius:6px;padding:4px 9px;font:530 12px/1.45 ui-monospace,monospace;letter-spacing:.04em}
+.caption{padding:17px 20px 19px;display:flex;flex-direction:column;flex:1}
+h2{font-size:21px;font-weight:670;line-height:1.5}
+.meta{gap:6px}
+.meta small{font-size:13px;color:var(--accent);white-space:nowrap}
+.caption p{color:var(--muted);margin:6px 0 17px;font-size:14px;flex:1}
+.links{border-top:1px solid #e6ebe7;padding-top:14px;gap:16px;font-size:14px;color:var(--muted)}
+.links a:first-child{color:var(--accent);font-weight:640;margin-right:auto}
+#empty{text-align:center;padding:80px 0}
+#reset{margin:12px}
+footer{margin-top:38px;border-top:1px solid var(--line);padding-top:20px}
+aside{padding:12px 15px;background:#fff4dc;border-radius:10px;margin:18px 0;color:#6d4d24;overflow-wrap:anywhere}
+dialog{padding:0;border:0;border-radius:14px;width:min(1060px,95vw);color:inherit}
+dialog::backdrop{background:#0d242db0}
+.dialogbar{padding:16px 20px;flex-wrap:wrap;gap:10px;font-size:14px}
+.dialogbar button{font-size:22px;line-height:1.3;padding:4px 8px}
+.dialogbar a{color:var(--accent);margin-left:auto}
+select{max-width:100%;border:1px solid var(--line);border-radius:6px;background:white;padding:5px}
+pre{margin:0;height:70vh;overflow:auto;padding:20px;background:#14272e;color:#e6f4ef;font:14px/1.7 ui-monospace,monospace;tab-size:2}
+pre.prose a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+pre.prose strong{font-size:1.2em}
+pre.prose{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7f5;color:var(--ink);font:16px/1.85 system-ui,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+[hidden]{display:none!important}
+@media(max-width:1030px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{flex-wrap:wrap}}
+@media(max-width:700px){
+  header{height:62px;gap:6px}nav{gap:14px;font-size:13px}.brand{font-size:14px;gap:6px}.brand svg{width:25px}
+  .intro{margin:26px 0 18px;gap:16px}.intro p{font-size:14px}.search{width:100%}
+  .filters{gap:7px;margin-bottom:20px}.filters button{padding:6px 11px;font-size:13px}
+  #cards{grid-template-columns:minmax(0,1fr);gap:20px}.caption{padding:14px 16px 16px}
+  .links{gap:12px}.meta{flex-wrap:wrap}h2{font-size:19px}footer{flex-wrap:wrap;gap:10px}
+  .dialogbar{padding:10px}.dialogbar strong{width:100%}select{max-width:62%}pre{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.cover:hover img{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="README.md"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 10 16 3l14 7-14 7z" fill="#b7e5ce"/><path d="m2 16 14 7 14-7m-28 6 14 7 14-7"/></svg>游戏知识库</a>
+  <nav aria-label="专题"><a href="shaders/README.md">Shader</a><a href="weather/README.md">天气系统</a><a href="ROADMAP.md">调研路线</a></nav>
+</header>
+<div class="intro">
+  <div><h1>实时渲染实验画廊<span id="count" role="status"></span></h1>
+  <p>选一幅画面，改变一个条件，再对照原理与实现。</p></div>
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" placeholder="搜索效果、关键词或编号" aria-label="搜索效果、关键词或编号"></label>
+</div>
+<aside hidden>直接打开文件可以浏览缩略图。运行三维实验和查看源码，请在仓库根目录执行
+<code>python3 -m http.server 8849 --bind 127.0.0.1</code>，再<a href="http://127.0.0.1:8849/knowledge/game/gallery.html"><u>打开本机画廊</u></a>。</aside>
+<div class="filters" role="group" aria-label="按效果筛选"></div>
+<section id="cards" aria-label="实验与观摩页"></section>
+<div id="empty" hidden>没有找到匹配的画面。<button id="reset">清除筛选</button></div>
+<noscript>启用 JavaScript 浏览画廊，或从上方专题索引进入实验。</noscript>
+<footer><span>三维实验需要 WebGL 2。选景参考中的作者原站需要联网。</span><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<dialog aria-labelledby="heading">
+  <div class="dialogbar"><strong id="heading"></strong><select aria-label="选择源码或测试文件"></select>
+    <a id="file" target="_blank" rel="noopener">原文件 ↗</a><button title="关闭" aria-label="关闭">×</button></div>
+  <pre tabindex="0"></pre>
+</dialog>
+<script src="gallery-data.js"></script>
+<script>
+const $ = selector => document.querySelector(selector);
+const input = $('input'), grid = $('#cards'), filters = $('.filters');
+const dialog = $('dialog'), select = $('select'), content = $('pre');
+const local = location.protocol === 'file:';
+$('aside').hidden = !local;
+const categories = ['全部','基础渲染','材质','形变','风','天光与雾','天气联动','降雪','积雪','地表交互','选景参考'];
+const params = new URLSearchParams(location.search);
+let category = categories.includes(params.get('tag')) ? params.get('tag') : '全部';
+input.value = params.get('q') || '';
+for (const tag of categories) {
+  const button = document.createElement('button');
+  button.textContent = tag;
+  button.onclick = () => { category = tag; filter(); };
+  filters.append(button);
+}
+for (const item of gallery) {
+  const card = document.createElement('article');
+  const open = item.reference ? '打开观摩' : '打开实验';
+  const evidence = evidenceFile(item);
+  card.innerHTML = `
+    <a class="cover" href="${item.page}" aria-label="${open} · ${item.title}">
+      <img src="previews/${item.id}.webp" width="720" height="405" alt="${item.title}预览">
+      <span>${item.series}</span>
+    </a>
+    <div class="caption">
+      <div class="meta"><h2><a href="${item.page}">${item.title}</a></h2><small>${item.tags[0]}</small></div>
+      <p>${item.question}</p>
+      <div class="links">
+        <a href="${item.page}">${open} ↗</a>
+        <a href="${item.doc}">原理</a>
+        <button aria-label="查看${item.title}源码">源码</button>
+        <a href="${evidence}">证据</a>
+      </div>
+    </div>`;
+  card.querySelector('button').onclick = () => showFiles(item.title,sourceFiles(item));
+  grid.append(card);
+}
+function filter() {
+  const query = input.value.trim().toLowerCase();
+  let count = 0;
+  gallery.forEach((item,i) => {
+    const search = [item.title,item.series,item.question,item.doc,item.id,...item.tags,...(item.modules||[])].join(' ').toLowerCase();
+    const visible = (category==='全部'||item.tags.includes(category)) && query.split(/\s+/).every(word => search.includes(word));
+    grid.children[i].hidden = !visible;
+    if (visible) count++;
+  });
+  for (const button of filters.children) button.setAttribute('aria-pressed',button.textContent===category);
+  $('#count').textContent = count+' 项';
+  $('#empty').hidden = count!==0;
+  if (!local) {
+    const url = new URL(location.href);
+    if (category==='全部') url.searchParams.delete('tag'); else url.searchParams.set('tag',category);
+    if (query) url.searchParams.set('q',input.value); else url.searchParams.delete('q');
+    history.replaceState(null,'',url);
+  }
+}
+input.oninput = filter;
+$('#reset').onclick = () => { category='全部'; input.value=''; filter(); input.focus(); };
+filter();
+
+// 只作为文本展示，禁止把实验 HTML 或讲义内容插入画廊 DOM。
+function showFiles(title,files) {
+  $('#heading').textContent = title;
+  select.replaceChildren(...files.map(path => new Option(path.split('/').pop().split('#')[0],path)));
+  select.hidden = files.length===1;
+  dialog.showModal();
+  loadFile();
+}
+async function loadFile() {
+  const path = select.value;
+  const [file,section] = path.split('#');
+  $('#file').href = path;
+  $('#file').textContent = file.endsWith('.html') ? '下载源码' : '原文件 ↗';
+  $('#file').toggleAttribute('download',file.endsWith('.html'));
+  content.classList.toggle('prose',file.endsWith('.md'));
+  content.textContent = '正在读取…';
+  try {
+    if (local) throw Error();
+    const response = await fetch(file);
+    if (!response.ok) throw Error();
+    const text = await response.text();
+    if (path!==select.value) return;
+    content.scrollTo(0,0);
+    if (!file.endsWith('.md')) { content.textContent = text; return; }
+    showNotes(text,file,section);
+  } catch {
+    if (path===select.value) content.textContent = '无法读取，请用仓库根目录的本地 HTTP 服务打开画廊，或点击上方链接直接查看文件。';
+  }
+}
+// 讲义保留 Markdown 排版，仅处理章节定位和资料链接。
+function showNotes(text,file,section) {
+  const fragment = document.createDocumentFragment();
+  const pattern = /^#{1,6} (.+)$|!?\[([^\]\n]+)\]\(([^\s()]+)\)/gm;
+  let end = 0, target;
+  for (const match of text.matchAll(pattern)) {
+    fragment.append(text.slice(end,match.index));
+    const [,heading,label,path] = match;
+    if (heading) {
+      const title = document.createElement('strong');
+      title.textContent = heading;
+      if (heading.trim().replaceAll(' ','-')===section) target = title;
+      fragment.append(title);
+    } else {
+      const url = new URL(path,new URL(file,location.href));
+      if (url.protocol==='https:' || url.origin===location.origin) {
+        const link = document.createElement('a');
+        link.textContent = label;
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        fragment.append(link);
+      } else fragment.append(label);
+    }
+    end = match.index + match[0].length;
+  }
+  fragment.append(text.slice(end));
+  content.replaceChildren(fragment);
+  content.scrollTop = target ? target.getBoundingClientRect().top-content.getBoundingClientRect().top-12 : 0;
+}
+select.onchange = loadFile;
+$('.dialogbar button').onclick = () => dialog.close();
+dialog.onclick = e => { if (e.target===dialog) dialog.close(); };
+document.addEventListener('click',e => {
+  const a = e.target.closest('main a');
+  if (!a || local || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const href = a.getAttribute('href');
+  if (!/\.(md|json)(#|$)/.test(href)) return;
+  e.preventDefault();
+  showFiles(a.closest('article')?.querySelector('h2').textContent || a.textContent,[href]);
+});
+</script>
+</body>
+</html>
