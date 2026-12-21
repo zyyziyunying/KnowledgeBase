@@ -1,4 +1,4 @@
-// A periodic, cell-centred snow depth field in metres on a level substrate.
+// Periodic, cell-centred snow depth and ground elevation in metres.
 export const SIZE=16, N=320, STEP=SIZE/N;
 export const REST=.14, RATE=.19;
 const {floor,min,max}=Math;
@@ -38,7 +38,30 @@ export function stats(field){
   return {low,high,mean:sum/field.length};
 }
 
-// The large-scale landscape and wind-shaped bands are independent of depth.
+// Fixed hypothetical site. Cosine lobes meet across the tile boundary.
+// Keep the layout independent of both seed and snow depth.
+function makeSite(){
+  const ground=new Float64Array(N*N),weight=new Float64Array(N*N);
+  const wave=x=>Math.cos(2*Math.PI*x/SIZE);
+  for(let j=0,k=0;j<N;j++){
+    for(let i=0;i<N;i++,k++){
+      const x=(i+.5)*STEP-SIZE/2,z=(j+.5)*STEP-SIZE/2;
+      const west=Math.exp(3.4*(wave(x+3.65-.95*wave(z-1))-1)+1.12*(wave(z-.45)-1));
+      const east=Math.exp(4.3*(wave(x-3.2+.92*wave(z-3))-1)+2.1*(wave(z-2.6)-1));
+      const back=Math.exp(.8*(wave(x-2)-1)+2*(wave(z+5.6)-1));
+      ground[k]=.28*west+.21*east+.14*back-.035*wave(z-.8);
+      weight[k]=min(1,west+east+.72*back);
+    }
+  }
+  return {ground,weight};
+}
+const site=makeSite();
+
+export function surfaceHeight(depths,terrain){
+  return terrain?depths.map((d,k)=>d+site.ground[k]):depths;
+}
+
+// The large-scale snow shapes and wind-shaped bands are independent of depth.
 export function makePatterns(seed){
   const noise=noiseSource(seed);
   const broad=new Float64Array(N*N),drift=new Float64Array(N*N);
@@ -66,7 +89,19 @@ export function makePatterns(seed){
     const {mean}=stats(layer);
     for(let i=0;i<layer.length;i++)layer[i]/=mean;
   }
-  return {broad,drift};
+  // Preserve fine grain in the clearing. Stronger drifts occur in patches.
+  const local=broad.map((v,k)=>{
+    const u=(k%N+.5)/N,w=(floor(k/N)+.5)/N;
+    const edge=site.weight[k];
+    const patch=.63+.28*noise(u,w,4,5);
+    // A shallow, broken bank along part of the slope, with a soft toe.
+    const bank=.34*edge*edge*(1+.65*noise(u,w,6,8));
+    return max(.10,1+(.39+.26*edge)*(v-1)+(.065+edge*patch)*(drift[k]-v)
+      +bank+.035*noise(u,w,15,17));
+  });
+  const {mean}=stats(local);
+  for(let i=0;i<local.length;i++)local[i]/=mean;
+  return {broad,drift,local};
 }
 
 // Visit each undirected edge once. Read only the old state for this step.
@@ -96,8 +131,9 @@ export function settle(field,steps,n=N,dx=STEP){
 }
 
 export function buildField(patterns,depth,mode,steps){
-  const field=(mode==='A'?patterns.broad:patterns.drift).map(v=>depth*v);
-  return mode==='C'?settle(field,steps):field;
+  const pattern=mode==='A'?patterns.broad:mode==='D'?patterns.local:patterns.drift;
+  const field=pattern.map(v=>depth*v);
+  return mode==='C'||mode==='D'?settle(field,steps):field;
 }
 
 export function maxChange(field,pattern,depth){

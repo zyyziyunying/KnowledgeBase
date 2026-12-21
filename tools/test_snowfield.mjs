@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SIZE,N,STEP,REST,RATE,stats,makePatterns,buildField,settle,maxChange} from '../knowledge/game/shaders/snowfield.mjs';
+import {SIZE,N,STEP,REST,RATE,stats,makePatterns,buildField,surfaceHeight,settle,maxChange} from '../knowledge/game/shaders/snowfield.mjs';
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' vs '+b);
 const p=makePatterns(127);
@@ -13,13 +13,51 @@ test('中央区域每格 5 cm，换形和复位可复现',()=>{
 });
 
 test('相同平均厚度下各阶段与深度边界均保持非负且总量一致',()=>{
-  for(const depth of [.1,.55,.9]){
-    for(const mode of ['A','B','C']){
+  for(const depth of [.1,.2,.55,.9]){
+    for(const mode of ['A','B','C','D']){
       const field=buildField(p,depth,mode,120);
       assert.ok(field.every(v=>Number.isFinite(v)&&v>=0));
       close(stats(field).mean,depth);
     }
   }
+});
+
+test('切换底面不改变雪厚，换雪形或雪量不改变地势',()=>{
+  const ground=surfaceHeight(new Float64Array(N*N),true);
+  const {low,high}=stats(ground);
+  assert.ok(high-low>.2);
+  for(const f of [buildField(p,.2,'D',50),buildField(makePatterns(264),.55,'C',50)]){
+    const copy=f.slice();
+    const surface=surfaceHeight(f,true);
+    assert.deepEqual(surfaceHeight(f,false),copy);
+    assert.deepEqual(f,copy);
+    assert.ok(surface.every((h,i)=>Math.abs(h-copy[i]-ground[i])<1e-12));
+  }
+});
+
+// Both endpoints must lie inside the sampled square. Exclude wraparound pairs.
+function metreMedian(f,span=SIZE){
+  const start=(N-span/STEP)/2,end=N-start,stride=1/STEP;
+  const deltas=[];
+  for(let j=start;j<end;j++)for(let i=start;i<end;i++){
+    const k=j*N+i;
+    if(i+stride<end)deltas.push(Math.abs(f[k]-f[k+stride]));
+    if(j+stride<end)deltas.push(Math.abs(f[k]-f[k+stride*N]));
+  }
+  deltas.sort((a,b)=>a-b);
+  const middle=deltas.length/2;
+  return 50*(deltas[middle-1]+deltas[middle]); // cm
+}
+
+test('固定种子下分别复查减小平均雪深、调整雪形和加入地势的效果',()=>{
+  const deep=buildField(p,.55,'C',50),shallow=buildField(p,.2,'C',50);
+  const yard=buildField(p,.2,'D',50);
+  assert.deepEqual(yard,settle(buildField(p,.2,'D',0),50));
+  const cm=f=>metreMedian(f).toFixed(2);
+  assert.deepEqual([deep,shallow,yard,surfaceHeight(yard,true)].map(cm),
+    ['13.56','5.14','1.32','1.99']);
+  assert.ok(metreMedian(yard,4)<metreMedian(shallow,4)/2);
+  assert.ok(maxChange(yard,p.local,.2)>.01);
 });
 
 test('单格峰的四邻转移、边界回绕与同步更新可手算',()=>{

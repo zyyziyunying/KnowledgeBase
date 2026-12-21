@@ -1,5 +1,5 @@
 import * as T from './vendor/three-r180/three.module.min.js';
-import {SIZE,N,STEP,makePatterns,buildField,stats,maxChange} from './snowfield.mjs';
+import {SIZE,N,STEP,makePatterns,buildField,surfaceHeight,stats,maxChange} from './snowfield.mjs';
 
 const $=s=>document.querySelector(s);
 const canvas=$('canvas');
@@ -10,8 +10,8 @@ const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(44,1,.035,125);
 const top=new T.OrthographicCamera(-8,8,8,-8,.1,60);
 top.position.set(0,15,0);top.up.set(0,0,-1);top.lookAt(0,0,0);
-let seed=127,mode='C',view='slope',highLight=false,map=false,holding=false;
-let pitch,yaw,distance,patterns,field,scale,depth;
+let seed=127,mode='D',view='slope',highLight=false,map=false,holding=false;
+let pitch,yaw,distance,patterns,field,heights,terrain=true,scale,depth;
 const presets={slope:[.264,.02,5.1],low:[.115,.12,4.3],top:[Math.PI/2,0,16]};
 const $depth=$('#depth'),$steps=$('#steps');
 
@@ -26,7 +26,7 @@ const axis=Int32Array.from({length:side},(_,i)=>{
 const geometry=new T.PlaneGeometry(SIZE,SIZE,side-1,side-1);
 geometry.deleteAttribute('uv');
 const pos=geometry.attributes.position,norm=geometry.attributes.normal;
-const shade=new T.BufferAttribute(new Float32Array(side*side*2),2);
+const shade=new T.BufferAttribute(new Float32Array(side*side*3),3);
 geometry.setAttribute('shade',shade);
 const source=new Uint32Array(side*side);
 const wrap=i=>(i%N+N)%N;
@@ -40,13 +40,15 @@ for(let z=0,k=0;z<side;z++){
 const material=new T.ShaderMaterial({
   uniforms:{lightDir:{value:new T.Vector3()},heat:{value:false},ceiling:{value:1},zenith:{value:0}},
   vertexShader:`
-    attribute vec2 shade;
+    attribute vec3 shade;
     varying vec3 wp, wn;
     varying vec2 illumination;
+    varying float snowDepth;
     void main(){
       wp=position;
       wn=normal;
-      illumination=shade;
+      illumination=shade.xy;
+      snowDepth=shade.z;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }
   `,
@@ -56,6 +58,7 @@ const material=new T.ShaderMaterial({
     uniform float ceiling,zenith;
     varying vec3 wp,wn;
     varying vec2 illumination;
+    varying float snowDepth;
     float hash(vec2 p){
       vec3 v=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
       v+=dot(v,v.yzx+19.19);
@@ -68,10 +71,10 @@ const material=new T.ShaderMaterial({
                  mix(hash(q+vec2(0,1)),hash(q+1.),f.x),f.y);
     }
     vec3 thickness(){
-      float u=clamp(wp.y/ceiling,0.,1.);
+      float u=clamp(snowDepth/ceiling,0.,1.);
       vec3 a=mix(vec3(.011,.036,.127),vec3(.104,.54,.59),min(1.,2.*u));
       vec3 col=mix(a,vec3(1.,.897,.632),max(0.,2.*u-1.));
-      float h=wp.y*10.;
+      float h=snowDepth*10.;
       float slope=max(fwidth(h),.0001);
       float line=1.-smoothstep(.2,1.1,abs(fract(h+.5)-.5)/slope);
       col*=1.-.26*line*(1.-smoothstep(.15,.55,slope));
@@ -134,19 +137,19 @@ function upload(){
   for(let j=0,k=0;j<N;j++){
     const up=wrap(j-1)*N,down=wrap(j+1)*N;
     for(let i=0;i<N;i++,k++){
-      const h=field[k],a=field[j*N+wrap(i-1)],b=field[j*N+wrap(i+1)],c=field[up+i],d=field[down+i];
+      const h=heights[k],a=heights[j*N+wrap(i-1)],b=heights[j*N+wrap(i+1)],c=heights[up+i],d=heights[down+i];
       data[4*k]=(a-b)/(2*STEP);
       data[4*k+1]=(c-d)/(2*STEP);
       let horizon=-1;
       for(let m=0;m<along.length;m++){
         const dx=along[m],z=j-dx*.48,z0=Math.floor(z),dz=z-z0;
-        const col=wrap(i-dx),lo=field[wrap(z0)*N+col],hi=field[wrap(z0+1)*N+col];
+        const col=wrap(i-dx),lo=heights[wrap(z0)*N+col],hi=heights[wrap(z0+1)*N+col];
         horizon=Math.max(horizon,(lo+(hi-lo)*dz-h-.009)/(dx*STEP));
       }
       data[4*k+2]=T.MathUtils.smoothstep(altitude-horizon,-.105,.085);
       let concavity=0;
       for(const r of [4,11,25]){
-        const diff=field[j*N+wrap(i-r)]+field[j*N+wrap(i+r)]+field[wrap(j-r)*N+i]+field[wrap(j+r)*N+i]-4*h;
+        const diff=heights[j*N+wrap(i-r)]+heights[j*N+wrap(i+r)]+heights[wrap(j-r)*N+i]+heights[wrap(j+r)*N+i]-4*h;
         concavity+=Math.max(0,diff)/(4*r*STEP);
       }
       data[4*k+3]=Math.min(1,concavity*1.6);
@@ -154,8 +157,8 @@ function upload(){
   }
   for(let k=0;k<source.length;k++){
     const s=source[k],i=4*s;
-    pos.setY(k,field[s]);norm.setXYZ(k,data[i],1,data[i+1]);
-    shade.setXY(k,data[i+2],data[i+3]);
+    pos.setY(k,heights[s]);norm.setXYZ(k,data[i],1,data[i+1]);
+    shade.setXYZ(k,data[i+2],data[i+3],field[s]);
   }
   pos.needsUpdate=norm.needsUpdate=shade.needsUpdate=true;
   geometry.computeBoundingBox();geometry.computeBoundingSphere();
@@ -179,7 +182,7 @@ function render(){
   }
   const r=distance*Math.cos(pitch);
   const x=r*Math.sin(yaw),z=r*Math.cos(yaw);
-  const here=field[wrap(Math.floor((z+SIZE/2)/STEP))*N+wrap(Math.floor((x+SIZE/2)/STEP))];
+  const here=heights[wrap(Math.floor((z+SIZE/2)/STEP))*N+wrap(Math.floor((x+SIZE/2)/STEP))];
   const level=Math.max(depth+distance*Math.sin(pitch),here+.29);
   camera.position.set(x,level,z);
   camera.lookAt(0,depth,0);
@@ -190,23 +193,36 @@ function render(){
   canvas.style.background='linear-gradient('+blue+',#d6e4f3 '+horizon*.56+'%,#f8eae3 '+horizon+'%)';
   renderer.render(scene,camera);
 }
+function updateHint(){
+  const compare=mode==='D'?' · 按住空格看 C':mode==='C'?' · 按住空格看沉降前':'';
+  $('#hint').textContent=map?'只看雪厚 · 等厚线间隔 10 cm':'拖动环视 · 滚轮缩放'+compare;
+}
 function refresh(){
   depth=Number($depth.value)*.01;
   const steps=Number($steps.value);
-  const stage=holding?'B':mode;
+  const stage=holding?(mode==='D'?'C':'B'):mode;
   field=buildField(patterns,depth,stage,steps);
-  scale=Math.ceil(depth*Math.max(stats(patterns.drift).high,stats(patterns.broad).high)*10)/10;
+  scale=Math.ceil(depth*Math.max(stats(patterns.drift).high,stats(patterns.broad).high,stats(patterns.local).high)*10)/10;
   material.uniforms.ceiling.value=scale;
   $('#high').textContent=Math.round(scale*100)+' cm';
   $('#depthOut').value=$depth.value+' cm';
   $('#stepsOut').value=steps;
-  $steps.disabled=mode!=='C';
+  $steps.disabled=mode!=='C'&&mode!=='D';
   const {low,high}=stats(field);
   $('#stats').textContent='最薄 '+(100*low).toFixed(1)+'　最厚 '+(100*high).toFixed(1)+' cm';
-  if(stage==='C')$('#stats').textContent+='　局部最大变化 '+(100*maxChange(field,patterns.drift,depth)).toFixed(1)+' cm';
-  $('#caption').textContent=holding?'沉降前':({A:'基础缓坡',B:'风积雪脊',C:'雪坡沉降'})[mode];
+  if(stage==='C'||stage==='D'){
+    const before=stage==='D'?patterns.local:patterns.drift;
+    $('#stats').textContent+='　沉降最大变化 '+(100*maxChange(field,before,depth)).toFixed(1)+' cm';
+  }
+  $('#caption').textContent=({A:'基础缓坡',B:'风积雪脊',C:'雪坡沉降',D:'庭院积雪'})[stage];
+  updateHint();
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',stage===b.dataset.mode);
   $('#light').textContent=highLight?'换低位光':'换高位光';
+  updateSurface();
+}
+function updateSurface(){
+  $('#terrain').setAttribute('aria-pressed',terrain);
+  heights=surfaceHeight(field,terrain);
   upload();render();
 }
 function selectView(name){
@@ -219,7 +235,7 @@ function selectView(name){
   $('#map').setAttribute('aria-pressed',map);
   $('#legend').hidden=!map;
   $('#light').disabled=map;
-  $('#hint').textContent=map?'16 × 16 米 · 每条等厚线相差 10 cm':'拖动环视 · 滚轮缩放 · 按住空格看沉降前';
+  updateHint();
   render();
 }
 function resize(){
@@ -229,8 +245,8 @@ function resize(){
 }
 function reset(){
   seed=127;patterns=makePatterns(seed);
-  mode='C';holding=false;highLight=false;
-  $depth.value=55;$steps.value=50;
+  mode='D';holding=false;highLight=false;
+  terrain=true;$depth.value=20;$steps.value=50;
   selectView('slope');refresh();
 }
 function clean(on){
@@ -241,6 +257,7 @@ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>selectView
 $('#map').onclick=()=>selectView(map?view:'map');
 $('#seed').onclick=()=>{seed+=137;patterns=makePatterns(seed);refresh();};
 $('#light').onclick=()=>{highLight=!highLight;refresh();};
+$('#terrain').onclick=()=>{terrain=!terrain;updateSurface();};
 $('#reset').onclick=reset;
 $('#hide').onclick=()=>clean(true);
 $('#restore').onclick=()=>clean(false);
@@ -270,9 +287,9 @@ function release(){if(holding){holding=false;refresh();}}
 window.onkeydown=e=>{
   if(e.key==='Escape')clean(false);
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.code==='Space'&&mode==='C'){
+  if(e.code==='Space'&&(mode==='C'||mode==='D')){
     e.preventDefault();if(!holding){holding=true;refresh();}
-  }else if(['a','b','c'].includes(e.key)&&!e.repeat){mode=e.key.toUpperCase();holding=false;refresh();}
+  }else if(['a','b','c','d'].includes(e.key)&&!e.repeat){mode=e.key.toUpperCase();holding=false;refresh();}
 };
 window.onkeyup=e=>{if(e.code==='Space')release();};
 window.onblur=release;
