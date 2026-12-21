@@ -1,0 +1,222 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.character-action",
+  "topic_document": "../../../../knowledge/game/game-runtime/小人怎样走到家具前并使用它.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "Godot 4.5-stable 的二维导航、BehaviorTree.CPP 4.6.2 的执行控制和 Epic 的 Smart Objects 文档分别解释不同环节。没有混用三套运行库。距离、具体路径、操作步号与决策均取自本地复跑。",
+  "claims": [
+    {
+      "id": "actor-plan",
+      "section": "3 找到路线以后怎样走",
+      "statement": "对读导航点、重算条件、地图库同步与局部避障。客厅的可见图是独立教学实现。",
+      "source_ids": [
+        "agent",
+        "agent-api",
+        "obstacle",
+        "sync"
+      ]
+    },
+    {
+      "id": "actor-arrive",
+      "section": "3 找到路线以后怎样走",
+      "statement": "区分路径可达性、到达目标与导航完成，核对空路径与不可达末点的分支。",
+      "source_ids": [
+        "agent",
+        "agent-api"
+      ]
+    },
+    {
+      "id": "actor-use",
+      "section": "4 什么时候能坐下",
+      "statement": "核对使用点的预订、实际占用和中断清理责任。",
+      "source_ids": [
+        "slots"
+      ]
+    },
+    {
+      "id": "actor-interrupt",
+      "section": "5 继续、等待还是放弃",
+      "statement": "对照条件重新检查、运行中动作的中止回调和超时处理。等待步数是本地实验设定。",
+      "source_ids": [
+        "reactive",
+        "action",
+        "timeout"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "agent",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / scene/2d/navigation/navigation_agent_2d.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/2d/navigation/navigation_agent_2d.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/2d/navigation/navigation_agent_2d.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/2d/navigation/navigation_agent_2d.cpp",
+      "raw_encoding": "identity",
+      "sha256": "7b8ce1e297b1ccc416f0636f912281633fd1334b0914b40d4fbe7bc81fbb1a48",
+      "assertions": [
+        "target_position_submitted = true;",
+        "_request_repath();",
+        "Vector2 NavigationAgent2D::get_next_path_position()",
+        "return agent_parent->get_global_position();",
+        "agent_is_map_changed(agent)",
+        "origin.distance_to(p) >= path_max_distance",
+        "target_desired_distance >= _get_final_position().distance_to(target_position)",
+        "if (_is_within_target_distance(origin))",
+        "_transition_to_target_reached();",
+        "last_waypoint_reached && !_is_target_reachable()",
+        "_transition_to_navigation_finished();"
+      ]
+    },
+    {
+      "id": "agent-api",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / doc/classes/NavigationAgent2D.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/NavigationAgent2D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/NavigationAgent2D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/NavigationAgent2D.xml",
+      "raw_encoding": "identity",
+      "sha256": "4cdb01aa665a5368fdbaaa5c9481d0e6325ae1bab0ab4f08a58d80a2627efba0",
+      "assertions": [
+        "once every physics frame",
+        "If the target is unreachable",
+        "name=\"is_target_reachable\"",
+        "name=\"is_target_reached\"",
+        "Does not affect normal pathfinding",
+        "NavigationPolygon.agent_radius",
+        "safe_velocity"
+      ]
+    },
+    {
+      "id": "obstacle",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / doc/classes/NavigationObstacle2D.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/NavigationObstacle2D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/NavigationObstacle2D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/NavigationObstacle2D.xml",
+      "raw_encoding": "identity",
+      "sha256": "0785637525691a7d9d2402787cd139d6e37bc3a6a154d3ffb12cd4fb85cc3af9",
+      "assertions": [
+        "affect_navigation_mesh",
+        "navigation mesh baking process",
+        "constrain the avoidance velocities"
+      ]
+    },
+    {
+      "id": "sync",
+      "source_class": "official_source",
+      "title": "Godot Engine 4.5-stable / doc/classes/NavigationServer2D.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/NavigationServer2D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/NavigationServer2D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/NavigationServer2D.xml",
+      "raw_encoding": "identity",
+      "sha256": "6a0d291ee6be5e54973adffc88b2f20fd43d695ccc433a85a98d1773ec72ea39",
+      "assertions": [
+        "name=\"map_get_iteration_id\"",
+        "navigation map has never synchronized",
+        "at the end of each physics frame"
+      ]
+    },
+    {
+      "id": "reactive",
+      "source_class": "official_source",
+      "title": "BehaviorTree.CPP 4.6.2 / src/controls/reactive_sequence.cpp",
+      "publisher": "BehaviorTree.CPP",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/BehaviorTree/BehaviorTree.CPP",
+      "revision": "2a8a226fbbd99f524f0796e0d8a3145773c61c06",
+      "path": "src/controls/reactive_sequence.cpp",
+      "web_url": "https://github.com/BehaviorTree/BehaviorTree.CPP/blob/2a8a226fbbd99f524f0796e0d8a3145773c61c06/src/controls/reactive_sequence.cpp",
+      "raw_url": "https://raw.githubusercontent.com/BehaviorTree/BehaviorTree.CPP/2a8a226fbbd99f524f0796e0d8a3145773c61c06/src/controls/reactive_sequence.cpp",
+      "raw_encoding": "identity",
+      "sha256": "70032a98f617296bb97350f364dd016796963943aaee835904a8e205e14b43df",
+      "assertions": [
+        "NodeStatus ReactiveSequence::tick()",
+        "size_t index = 0; index < childrenCount(); index++",
+        "current_child_node->executeTick()",
+        "haltChild(i);",
+        "case NodeStatus::FAILURE:",
+        "resetChildren();"
+      ]
+    },
+    {
+      "id": "timeout",
+      "source_class": "official_source",
+      "title": "BehaviorTree.CPP 4.6.2 / src/decorators/timeout_node.cpp",
+      "publisher": "BehaviorTree.CPP",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/BehaviorTree/BehaviorTree.CPP",
+      "revision": "2a8a226fbbd99f524f0796e0d8a3145773c61c06",
+      "path": "src/decorators/timeout_node.cpp",
+      "web_url": "https://github.com/BehaviorTree/BehaviorTree.CPP/blob/2a8a226fbbd99f524f0796e0d8a3145773c61c06/src/decorators/timeout_node.cpp",
+      "raw_url": "https://raw.githubusercontent.com/BehaviorTree/BehaviorTree.CPP/2a8a226fbbd99f524f0796e0d8a3145773c61c06/src/decorators/timeout_node.cpp",
+      "raw_encoding": "identity",
+      "sha256": "a19a0aa7e08397d41f0a40e7cdf4db191384be2a28bd68acc136f03ecda77689",
+      "assertions": [
+        "if(msec_ > 0)",
+        "std::chrono::milliseconds(msec_)",
+        "if(child()->status() == NodeStatus::RUNNING)",
+        "haltChild();",
+        "emitWakeUpSignal();",
+        "if(child_halted_)",
+        "return NodeStatus::FAILURE;"
+      ]
+    },
+    {
+      "id": "action",
+      "source_class": "official_source",
+      "title": "BehaviorTree.CPP 4.6.2 / src/action_node.cpp",
+      "publisher": "BehaviorTree.CPP",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/BehaviorTree/BehaviorTree.CPP",
+      "revision": "2a8a226fbbd99f524f0796e0d8a3145773c61c06",
+      "path": "src/action_node.cpp",
+      "web_url": "https://github.com/BehaviorTree/BehaviorTree.CPP/blob/2a8a226fbbd99f524f0796e0d8a3145773c61c06/src/action_node.cpp",
+      "raw_url": "https://raw.githubusercontent.com/BehaviorTree/BehaviorTree.CPP/2a8a226fbbd99f524f0796e0d8a3145773c61c06/src/action_node.cpp",
+      "raw_encoding": "identity",
+      "sha256": "cd3d7efcb2be7f9fdbebac23136fba42988fe0b6353139387720dfa7eafc8822",
+      "assertions": [
+        "NodeStatus StatefulActionNode::tick()",
+        "onStart();",
+        "onRunning();",
+        "void StatefulActionNode::halt()",
+        "onHalted();"
+      ]
+    },
+    {
+      "id": "slots",
+      "source_class": "official_document",
+      "title": "Smart Objects Overview · Unreal Engine 5.9",
+      "publisher": "Epic Games",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2026-12-18",
+      "license": "Epic Games 官方文档，版权归原权利人，仅链接与概述。",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/smart-objects-in-unreal-engine---overview",
+      "applies_to": "页面元数据 revision_id 5232503，日期来自 updated_at。只对照槽位申请、使用、释放与失效流程，不把概念图当作具体版本的 C++ 调用签名。"
+    }
+  ]
+}

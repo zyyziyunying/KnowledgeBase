@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从目标到动作 · 角色行动回放</title>
+<style>
+:root{--ink:#213d3a;--muted:#506b67;--teal:#006854;--line:#d6dfd8;--paper:#fffefa;--accent:#ae4721}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f2f4ef;font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,94%);margin:22px auto}header,.row,nav,.controls,footer,.legend{display:flex;align-items:center;gap:10px}
+header,footer,.row{justify-content:space-between}small,.muted,footer{color:var(--muted);font-size:13px}small{letter-spacing:.1em;font-weight:650}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.4vw,33px);line-height:1.35;letter-spacing:.02em}h2{font-size:19px}
+button{font:inherit;cursor:pointer;background:none;border:1px solid transparent;padding:7px 13px;border-radius:9px;color:inherit}
+button:hover{background:#e3eee6}button[aria-pressed=true],#play{background:var(--teal);color:white;font-weight:650}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #de8f37;outline-offset:3px}
+#groups{padding:4px;background:#e2e8df;border-radius:12px;gap:0}
+#cases{margin:17px 0 12px;gap:7px;flex-wrap:wrap}
+#cases button,#reset{border-color:#ccd7cf;background:var(--paper)}
+#cases button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#dceee5;box-shadow:inset 0 0 0 1px var(--teal)}
+.grid{display:grid;grid-template-columns:1.42fr 1fr;gap:16px;align-items:stretch}
+section,aside{border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:17px 21px}
+figure{margin:0}svg{display:block;width:100%;max-height:50vh;min-height:260px;margin:8px auto}
+svg text{font-family:inherit;fill:#3c514a;text-anchor:middle;font-weight:600;font-size:17px}
+input{accent-color:var(--teal);vertical-align:middle}label{font-size:13px;cursor:pointer}
+.legend{gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend b{display:inline-block;width:22px;vertical-align:middle;margin-right:5px;border-top:3px dashed var(--teal)}
+.legend .past{border-top:3px solid #c2752f}.legend i{display:inline-block;width:11px;height:11px;vertical-align:middle;background:#ecfff0;border:2px solid var(--teal);border-radius:50%;margin-right:4px}
+.legend strong{color:var(--accent)}.controls{margin-top:13px;border-top:1px solid var(--line);padding-top:14px}
+#bar{flex:1;min-width:60px}#play{min-width:74px}#reset{padding-inline:10px}
+#status{font-size:26px;color:var(--teal)}#status.warn{color:var(--accent)}
+#description{margin:5px 0 11px;color:var(--muted)}
+dl{margin:0 0 14px;border-radius:10px;background:#eff3ed;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;padding:12px 15px;font-size:14px}dt{color:var(--muted)}dd{margin:0;text-align:right;font-weight:600}
+#events{display:grid;gap:3px;margin-top:6px}
+#events button{text-align:left;display:flex;align-items:center;gap:13px;width:100%;padding:7px 10px;font-size:14px}
+#events span{font:600 13px monospace;color:var(--muted);border-right:1px solid #c4cfc6;padding-right:10px}
+#events button[aria-current=step]{background:#faead4;color:#803813;font-weight:600}#events button[aria-current=step] span{color:inherit}
+#events button.future{color:#627571}footer{margin:13px 3px;flex-wrap:wrap}a{color:var(--teal);text-underline-offset:3px}
+@media(max-width:790px){main{margin:13px auto}header{align-items:start;flex-direction:column;gap:12px}.grid{grid-template-columns:1fr;gap:10px}#cases{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}button{font-size:14px;padding:7px}section,aside{padding:12px}svg{min-height:0;max-height:none}.legend{gap:7px;font-size:12px}.legend b{width:15px}.controls{gap:5px;font-size:13px}#play{min-width:58px}#reset{padding-inline:6px}}
+</style>
+<main>
+<header>
+<div><small>游戏运行基础　/　03</small><h1>从目标到动作</h1></div>
+<nav id="groups" aria-label="案例"><button id="room">客厅 · 原型复跑</button><button id="gate">机关 · 教学规则</button></nav>
+</header>
+<nav id="cases" aria-label="选择情境"></nav>
+<div class="grid">
+<section>
+<div class="row"><h2 id="title"></h2><label><input type="checkbox" id="pad">显示身体余量</label></div>
+<figure>
+<svg id="map" viewBox="0 0 580 468" role="img" aria-label="客厅俯视图，显示家具、角色位置、站位和路径"></svg>
+<figcaption class="legend"><span><b class="past"></b>已走</span><span><b></b>计划路线</span><span><i></i>可达站位</span><span><strong>×</strong> 受阻站位</span></figcaption>
+</figure>
+<div class="controls"><button id="play">播放</button><button id="reset">回起点</button><input id="bar" type="range" min="0" max="400" step="1" value="0" aria-label="回放逻辑步"><output id="time"></output></div>
+</section>
+<aside>
+<div class="row"><h2 id="status"></h2><span id="step" class="muted"></span></div>
+<p id="description"></p>
+<dl id="data"></dl>
+<div class="row"><h2>关键时刻</h2><span class="muted">点击跳到当步</span></div>
+<div id="events"></div>
+</aside>
+</div>
+<footer><span id="note"></span><a href="小人怎样走到家具前并使用它.md">阅读讲义 ↗</a></footer>
+</main>
+<script src="../scene-design/free-room.js"></script>
+<script src="action-trace.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const {cases, names, replay, gateCases} = ActionTrace;
+const {limit, rect, navigation, affordances, radius} = Furnish;
+const X=x=>288+(x-.195)*83, Y=y=>234-(y+.065)*83;
+const xy=p=>X(p.x)+','+Y(p.y);
+const colors={sofa:'#b8d7c6',table:'#e7bc85',lamp:'#f9d889',plant:'#b8d5a3',front:'#dab593',shelf:'#dab593'};
+const fmt=p=>p.x.toFixed(2)+'，'+p.y.toFixed(2);
+let run, at=0, animation, origin, id;
+function box(bounds,fill,stroke,r=8,extra=''){
+  const [l,b,x,y]=bounds;
+  return '<rect x="'+X(l)+'" y="'+Y(y)+'" width="'+83*(x-l)+'" height="'+83*(y-b)+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6" '+extra+'/>';
+}
+function line(points,color,w,dashed=false){
+  return '<polyline points="'+points.map(xy).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(dashed?'stroke-dasharray="8 8"':'')+'/>';
+}
+function textAt(p,value){
+  return '<text x="'+X(p.x)+'" y="'+(Y(p.y)+6)+'">'+value+'</text>';
+}
+function draw(f) {
+  const selected=f.target || (id==='auto'?'table':run.target);
+  const furniture=Object.values(f.layout), target=f.layout[selected];
+  const approach=affordances(target), originPoint=f.person.sit>0?f.goal:f.person;
+  const nav=navigation(f.layout), p=f.person;
+  const avail=approach.map(point=>f.valid && !!nav.plan(originPoint,[point]));
+  let pic='<defs><pattern id="tiles" width="41.5" height="41.5" patternUnits="userSpaceOnUse"><rect width="41.5" height="41.5" fill="#f7f3e9"/><path d="M0 41.5V0H41.5" stroke="#e0dbcc" stroke-width="1.3" fill="none"/></pattern></defs>';
+  pic+=box(limit,'url(#tiles)','#a7afa6',10);
+  if(el('pad').checked){
+    for(const obj of furniture)pic+=box(rect(obj,radius),'#c05a2514','#bc7657',0,'stroke-dasharray="4 5"');
+  }
+  for(const obj of furniture){
+    const current=obj.id===selected;
+    const label=run.gate&&current?(f.valid?'机关':'已失效'):Furnish.spec[obj.id].name;
+    pic+=box(rect(obj),colors[obj.id],current?'#227563':'#997857',obj.id==='sofa'?17:9);
+    pic+=textAt({x:obj.x,y:obj.y+(obj.id==='sofa' ? .17 : obj.id==='table' ? -.16 : 0)},label);
+  }
+  if(selected==='sofa'){
+    for(const a of approach)pic+='<circle cx="'+X(a.seat.x)+'" cy="'+Y(a.seat.y)+'" r="5" fill="#44816a"/>';
+  }
+  // Only walking is drawn as a trail. Sitting uses the furniture's own pose.
+  const trail=run.frames.slice(0,at+1).filter(v=>!v.person.sit).map(v=>v.person);
+  pic+=line(trail,'#c2752f',5);
+  if(f.path.length)pic+=line([p,...f.path],'#006854',4,true);
+  if(f.goal?.seat)pic+=line([f.goal,f.goal.seat],'#548c71',2,true);
+  approach.forEach((a,i)=>{
+    pic+='<g transform="translate('+xy(a)+')">';
+    pic+=avail[i]?'<circle r="8" fill="#f2fff7" stroke="#006854" stroke-width="3"/>':'<path d="M-6 -6L6 6M-6 6L6 -6" stroke="#ae4721" stroke-width="4" stroke-linecap="round"/>';
+    if(f.goal && f.goal.x===a.x && f.goal.y===a.y)pic+='<circle r="13" fill="none" stroke="#006854" stroke-width="2"/>';
+    pic+='</g>';
+  });
+  pic+='<g transform="translate('+xy(p)+') rotate('+(-p.heading*180/Math.PI)+')"><path d="M-8 10L0 25L8 10" fill="#233f56"/><circle r="14" fill="#233f56" stroke="white" stroke-width="3"/><circle r="5" fill="white"/></g>';
+  el('map').innerHTML=pic;
+  return avail.filter(Boolean).length;
+}
+function row(key,value){return '<dt>'+key+'</dt><dd>'+value+'</dd>'}
+function show(n){
+  at=n;
+  const f=run.frames[n],count=draw(f);
+  const current=run.events.filter(e=>e.t<=n).at(-1);
+  el('bar').value=n;
+  el('time').textContent=(n/60).toFixed(2)+' 秒';
+  el('step').textContent='第 '+n+' 步 / 400';
+  el('status').textContent=names[f.phase];
+  el('status').className=['failed','blocked','cancelled'].includes(f.phase)?'warn':'';
+  el('description').textContent=cases[id][1];
+  let html=row('当前目标',f.target?(run.gate?'机关 · 嵌珠':f.target==='table'?'茶几 · 喝茶':'沙发 · 休息'):'无');
+  html+=row('可达站位',f.valid?count+(run.gate || f.target==='table' || (id==='auto' && !f.target)?' / 1':' / 3'):'机关已失效');
+  html+=row('选定站位',f.goal?'（'+fmt(f.goal)+'）':'—');
+  html+=row('已走距离',f.person.travel.toFixed(2)+' 米');
+  if(run.gate){
+    html+=row('交互位置',({free:'空闲',claimed:'已预订',occupied:'使用中'})[f.slot]);
+    html+=row('宝珠',f.orb==='embedded'?'已嵌入':'仍携带');
+    html+=row('等待剩余',f.deadline?(f.deadline-n)+' 步':'—');
+  }else if(id==='auto'){
+    html+=row('选择方式','依次尝试可达目标');
+  }else{
+    html+=row('落座进度',Math.round(f.person.sit*100)+'%');
+    html+=row('搬动请求',f.pending?'等角色起身':'无');
+  }
+  el('data').innerHTML=html;
+  for(const b of el('events').children){
+    b.setAttribute('aria-current',Number(b.value)===current.t?'step':'false');
+    b.className=Number(b.value)>n?'future':'';
+  }
+}
+function pause(){
+  cancelAnimationFrame(animation);animation=null;
+  el('play').textContent=at===400?'重播':'播放';
+}
+function seek(n){show(n);pause()}
+function animate(now){
+  const next=Math.min(400,Math.max(at, Math.floor((now-origin)*.06)));
+  if(next!==at)show(next);
+  if(at===400)pause();else animation=requestAnimationFrame(animate);
+}
+function select(key){
+  id=key;
+  run=replay(id);
+  el('room').setAttribute('aria-pressed',!run.gate);
+  el('gate').setAttribute('aria-pressed',run.gate);
+  el('title').textContent=cases[id][0];
+  el('note').textContent=run.gate?'教学扩展 · 沿用书架的占地与朝向。预订、超时和嵌珠仅在本回放中生效。':'原客厅模型 · 俯视图按米绘制，60 步为一秒。双圈标出选中的站位。';
+  el('cases').replaceChildren();
+  for(const [k,info] of Object.entries(cases)){
+    if(gateCases.has(k)!==run.gate)continue;
+    const b=document.createElement('button');
+    b.textContent=info[0];b.setAttribute('aria-pressed',id===k);
+    b.onclick=()=>select(k);el('cases').append(b);
+  }
+  el('events').replaceChildren();
+  for(const e of run.events){
+    const b=document.createElement('button');
+    b.value=e.t;b.innerHTML='<span>'+String(e.t).padStart(3,'0')+'</span>'+e.note;
+    b.onclick=()=>seek(e.t);el('events').append(b);
+  }
+  seek(cases[id][2]);
+}
+el('room').onclick=()=>select('normal');
+el('gate').onclick=()=>select('open');
+el('bar').oninput=e=>seek(+e.target.value);
+el('pad').onchange=()=>show(at);
+el('reset').onclick=()=>seek(0);
+el('play').onclick=()=>{
+  if(animation!=null){pause();return}
+  if(at===400)show(0);
+  origin=performance.now()-at*1000/60;
+  el('play').textContent='暂停';animation=requestAnimationFrame(animate);
+};
+select('normal');
+</script>
+</html>
