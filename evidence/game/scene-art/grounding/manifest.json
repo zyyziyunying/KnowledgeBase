@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-art.grounding",
+  "topic_document": "../../../../knowledge/game/scene-art/精灵角色怎样站稳在三维地面上.md",
+  "verified_at": "2026-12-21",
+  "baseline_note": "引擎接口以 r180 为限。知觉演示限于原刺激。单帧实验的脚点标注、阴影形状、参数与误差推导由本地页面与测试复查。",
+  "claims": [
+    {
+      "id": "pivot",
+      "section": "1 从鞋底找到锚点",
+      "statement": "核对 Sprite 的原点、中心偏移和投影顺序。",
+      "source_ids": [
+        "sprite",
+        "shader"
+      ]
+    },
+    {
+      "id": "surface",
+      "section": "2 把锚点放到支撑面上",
+      "statement": "核对 Raycaster 的命中点空间和排序。",
+      "source_ids": [
+        "ray"
+      ]
+    },
+    {
+      "id": "shadow",
+      "section": "3 分开画两种暗部",
+      "statement": "核对 Sprite 自带投影的限制，以及球轨迹相同、阴影轨迹不同的演示。",
+      "source_ids": [
+        "sprite",
+        "perception"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "sprite",
+      "title": "Three.js r180 / src/objects/Sprite.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/objects/Sprite.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/Sprite.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/Sprite.js",
+      "raw_encoding": "identity",
+      "sha256": "f00f33d026b6c815c40c2506c074f3a4780174b5c16b893b429c1e93affd1f8f",
+      "assertions": [
+        "Sprites do not cast shadows",
+        "lower left corner of the sprite",
+        "this.center = new Vector2( 0.5, 0.5 )"
+      ]
+    },
+    {
+      "id": "shader",
+      "title": "Three.js r180 / src/renderers/shaders/ShaderLib/sprite.glsl.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderLib/sprite.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderLib/sprite.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderLib/sprite.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "ec697ffb9101a43d40ad223f1c692dfab15329353eee7603c4f74b75023f6ef8",
+      "assertions": [
+        "( position.xy - ( center - vec2( 0.5 ) ) ) * scale",
+        "mvPosition.xy += rotatedPosition;",
+        "gl_Position = projectionMatrix * mvPosition;"
+      ]
+    },
+    {
+      "id": "ray",
+      "title": "Three.js r180 / src/core/Raycaster.js",
+      "source_class": "official_source",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-21",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/core/Raycaster.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Raycaster.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/core/Raycaster.js",
+      "raw_encoding": "identity",
+      "sha256": "7e9ca5bcacebd7858609b1b10cefeef020c09a444af544a4103757561cbdfd97",
+      "assertions": [
+        "The intersection point, in world coordinates.",
+        "intersects.sort( ascSort );",
+        "return a.distance - b.distance;"
+      ]
+    },
+    {
+      "id": "perception",
+      "source_class": "official_document",
+      "title": "Cast shadows, motion, and depth",
+      "publisher": "University of Minnesota, Computational Vision Lab",
+      "retrieved_at": "2026-12-21",
+      "last_updated": "2022-03-03",
+      "url": "https://kerstenlab.psych.umn.edu/demos/shadows/",
+      "applies_to": "实验室网页中的 Moving cast shadows induce apparent motion in depth 演示，原研究发表于 1997 年。",
+      "license": "版权归原权利人，仅链接演示和文献。"
+    }
+  ]
+}

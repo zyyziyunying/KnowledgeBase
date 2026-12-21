@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>精灵接地实验 · 场景美术 03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ec;color:#1b392f;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1180px;margin:auto;padding:26px 24px}header,.line,.buttons,.checks{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,nav,output{font-size:13px;font-weight:600;color:#4b705f}small{letter-spacing:.13em}h1{font-size:clamp(24px,3vw,35px);margin:4px 0 0;letter-spacing:.01em}
+p{margin:4px 0 15px;color:#50675d}a{color:#216951;text-underline-offset:4px}
+button,.upload{cursor:pointer;border:1px solid #bccabe;border-radius:8px;color:inherit;background:#fffcf4;padding:7px 15px;font:inherit;font-size:14px}
+.upload{background:#1d594a;color:white;border-color:#1d594a}.upload:focus-within,button:focus-visible{outline:3px solid #dda548}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}button:hover,.upload:hover{filter:brightness(.93)}
+.views,.tools{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+figure{margin:0;position:relative;overflow:hidden;border-radius:15px;background:#dfddc4}
+canvas{display:block;width:100%}figcaption{position:absolute;top:14px;left:14px;color:#fffef1;background:#233b35e8;font-size:14px;font-weight:600;padding:5px 12px;border-radius:7px}
+figure+figure figcaption{background:#165c48}
+.tools{grid-template-columns:1.06fr 1fr}section{border:1px solid #d6dece;background:#fffef8;border-radius:14px;padding:17px 20px}
+h2{font-size:17px;margin:0}input{accent-color:#20735a;margin:0}input[type=checkbox]{width:17px;height:17px}label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.checks{justify-content:flex-start;gap:8px 18px;margin:12px 0 14px}.range{display:grid;grid-template-columns:86px 1fr 68px;margin-top:8px}input[type=range]{width:100%}.range output{text-align:right;font-variant-numeric:tabular-nums}
+.editor{display:flex;align-items:center;gap:18px}.editor p{font-size:14px;margin:5px 0}
+#art{width:36%;max-width:170px;background:repeating-conic-gradient(#dce3d9 0% 25%,#eef1e9 0% 50%) 50%/20px 20px;border-radius:9px;cursor:crosshair;touch-action:none}
+code{display:block;font:13px/1.7 ui-monospace,monospace;color:#165c48}footer{font-size:13px;color:#546e60}
+@media(max-width:880px){.tools{grid-template-columns:1fr}main{padding:16px}.buttons{gap:6px}}
+@media(max-width:620px){.views{gap:5px;margin-inline:-10px}figure{border-radius:9px}figcaption{top:4px;left:4px;font-size:11px;padding:1px 5px}section{padding:12px}.editor{gap:10px}.editor p,code{font-size:12px}.checks{gap:6px 12px}body{font-size:14px}}
+</style>
+<main>
+<nav class="line"><small>场景美术　/　03</small><span><a href="../gallery.html?tag=场景美术">实验画廊</a>　<a href="精灵角色怎样站稳在三维地面上.md">接地讲义</a></span></nav>
+<header><h1>一张精灵图，怎样站稳？</h1>
+<div class="buttons"><label class="upload">换成我的 PNG<input id="file" type="file" accept="image/png"></label><button id="reset">恢复示例</button></div></header>
+<p>先看两只靴子与砖缝的距离。关掉右图的四项处理，再逐一打开，找出哪一步让鞋底贴住了地面。</p>
+<div class="views">
+<figure><canvas id="before" width="1200" height="900" aria-label="使用图框底边的对照画面"></canvas><figcaption>A　图框底边</figcaption></figure>
+<figure><canvas id="after" width="1200" height="900" aria-label="根据开关处理的对照画面"></canvas><figcaption>B　接地调整</figcaption></figure>
+</div>
+<div class="tools">
+<section>
+<div class="line"><h2>右图处理</h2><button id="toggle">全部关闭</button></div>
+<div class="checks">
+<label><input id="align" type="checkbox" checked>按鞋底对齐</label>
+<label><input id="contact" type="checkbox" checked>鞋底暗部</label>
+<label><input id="cast" type="checkbox" checked>身体地影</label>
+<label><input id="grass" type="checkbox" checked>草叶遮挡</label>
+</div>
+<div class="line"><h2>对照参数</h2><label><input id="guide" type="checkbox">标出脚点</label></div>
+<label class="range">镜头俯角<input id="pitch" type="range" min="20" max="65" value="36"><output id="angle"></output></label>
+<label class="range">离地高度<input id="jump" type="range" min="0" max="12" value="0"><output id="height"></output></label>
+<label class="range">暗部半宽<input id="radius" type="range" min="5" max="45" value="15"><output id="size"></output></label>
+</section>
+<section class="editor">
+<canvas width="440" height="480" id="art" aria-label="在精灵原图点选鞋底位置" tabindex="0"></canvas>
+<div><h2>点选原图上的承重点</h2>
+<p>双脚平站选鞋底连线中点。用方向键微调。原图坐标从左上角量起。</p>
+<output id="point"></output><code id="pivot"></code>
+<p id="info" role="status">可换入透明单帧 PNG，仅在本页处理。</p></div>
+</section>
+</div>
+<footer>十字是地面目标，红圈是图中脚点。跳起时两者应当分开。离地高度和每块暗部的半宽均按整张图的显示高度计算。示例每只鞋下各有一块暗部，导入的单帧图共用一块。平地采用正交投影，草叶按前后分层。</footer>
+</main>
+<script>
+'use strict';
+function pivot(w,h,u,v){
+  return [u/w,1-v/h];
+}
+// The garden was laid out in screen coordinates at a 36° camera pitch.
+const layoutSin=Math.sin(36*Math.PI/180);
+function gardenY(layoutY,sin){
+  return 348+(layoutY-348)*sin/layoutSin;
+}
+function pose(w,h,u,v,aligned,angle,jump,radius){
+  const theta=angle*Math.PI/180, sin=Math.sin(theta),cos=Math.cos(theta);
+  const scale=Math.min(310/h,380/w),height=h*scale;
+  const x=300-(aligned?u:w/2)*scale;
+  const y=348-(aligned?v:h)*scale-height*jump/100*cos;
+  return {x,y,scale,height,sin,cos,half:height*radius/100,footX:x+u*scale,footY:y+v*scale,
+          tight:Math.max(0,1-jump/6)**2,broad:.35/(1+jump/16)};
+}
+const get=id=>document.getElementById(id);
+const switches=['align','contact','cast','grass'].map(get);
+const ink='#382e32';
+function oval(c,x,y,a,b,color,line=0,rot=0){
+  c.beginPath();c.ellipse(x,y,a,b,rot,0,Math.PI*2);c.fillStyle=color;c.fill();
+  if(line){c.lineWidth=line;c.strokeStyle=ink;c.stroke()}
+}
+function courier(){
+  const img=document.createElement('canvas');
+  img.width=512;img.height=640;
+  const c=img.getContext('2d');
+  c.scale(2,2);c.lineJoin=c.lineCap='round';
+  function paint(d,color,line=4){
+    const p=new Path2D(d);
+    c.fillStyle=color;c.fill(p);
+    if(line){c.strokeStyle=ink;c.lineWidth=line;c.stroke(p)}
+  }
+  function stroke(d,color,width){
+    c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d));
+  }
+  // One flattened frame with transparent space below both boots.
+  oval(c,73,213,26,24,'#fff4da',4);
+  for(const s of [-1,1]){
+    c.save();c.translate(128,0);c.scale(s,1);
+    stroke('M23 219 L27 257',ink,34);stroke('M23 219 L27 257','#455269',26);
+    paint('M9 246 H42 L43 257 Q60 258 58 274 Q55 280 8 276Z','#965035');
+    stroke('M14 252 L38 252','#f7ae54',6);
+    stroke('M11 272 Q32 274 55 272','#f6bb73',4);
+    oval(c,46,263,5,2,'#ffcb87');
+    c.restore();
+  }
+  paint('M75 174 Q44 168 49 226 Q59 237 83 230 L89 187Z','#a75235');
+  paint('M82 173 Q59 196 68 229 Q131 251 181 227 L163 169Z','#1c6762');
+  paint('M97 178 Q87 196 87 225 Q136 238 171 222 L159 182Z','#339683',0);
+  stroke('M135 188 L135 231','#134e4e',3);
+  for(const y of [204,218])oval(c,143,y,3,3,'#ffd380');
+  for(const x of [78,178]){
+    oval(c,x,207,16,25,'#26796c',4,x<100?.34:-.34);
+    oval(c,x+(x<100?-6:6),223,13,13,'#ffebc5',4);
+  }
+  stroke('M95 192 L161 225',ink,11);stroke('M95 192 L161 225','#b87337',5);
+  paint('M137 216 L172 210 L178 237 L141 243Z','#b76132');
+  paint('M136 214 L173 208 L175 221 L142 229Z','#ed9a45',3);
+  oval(c,157,225,4,4,'#ffe391',2);
+  paint('M87 175 Q57 171 26 203 L45 202 L44 217 Q67 209 93 184Z','#d64526');
+  paint('M72 172 Q84 202 131 201 Q181 200 181 172Z','#ed6933');
+  stroke('M95 190 Q112 197 142 194','#ffb343',5);
+  for(const s of [-1,1]){
+    c.save();c.translate(128,0);c.scale(s,1);
+    paint('M15 84 C7 -4 61 -15 54 36 Q52 81 43 91Z','#fff5d9');
+    paint('M25 76 Q23 39 42 24 Q48 51 36 80Z','#f29172',0);
+    c.restore();
+  }
+  paint('M36 127 C36 37 199 28 211 120 Q229 187 134 185 Q23 192 36 127Z','#246963',5);
+  paint('M42 122 C53 38 203 47 205 125 Q126 83 42 144Z','#339584',0);
+  stroke('M67 85 Q84 70 107 69','#81c59d',6);
+  paint('M55 136 Q57 91 115 99 Q139 106 154 99 Q205 91 206 139 Q213 182 132 180 Q44 183 55 136Z','#fff1ce');
+  for(const x of [98,168]){
+    oval(c,x,136,6,9,ink);oval(c,x+1,133,2,2,'white');
+    oval(c,x+(x<130?-10:10),150,10,5,'#f7a483');
+  }
+  oval(c,134,145,5,3,ink);
+  stroke('M134 147 Q133 156 126 152 M134 147 Q135 156 142 152',ink,2.5);
+  oval(c,62,101,15,15,'#f3aa33',3);
+  paint('M61 90 L65 98 L74 101 L65 104 L62 112 L58 104 L50 101 L58 98Z','#fff6ce',0);
+  return img;
+}
+const sample=courier();
+let img=sample,u=256,v=558;
+function ground(c,sin){
+  let seed=1537;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  c.save();c.translate(300,348);c.scale(1,sin);c.rotate(-.27);
+  c.fillStyle='#888f60';c.fillRect(-900,-1500,1800,2200);
+  const palette=['#e3c594','#efd4a0','#ddbd90','#e8cd9c','#efd6aa'];
+  for(let j=-15;j<=7;j++)for(let i=-6;i<=6;i++){
+    const x=(i-.5+(j%2)*.5)*168,y=(j-.54)*108;
+    const slab=Math.abs(x+84)<330;
+    const color=slab?palette[Math.floor(rand()*5)]:rand()>.4?'#9cba68':'#acbf67';
+    c.beginPath();c.roundRect(x+1,y+2,166,106,7);c.fillStyle=slab?'#b79e78':'#739853';c.fill();
+    c.beginPath();c.roundRect(x+1,y,165,102,7);c.fillStyle=slab?'#ffebbd':'#bcd578';c.fill();
+    c.beginPath();c.roundRect(x+1,y+4,165,98,7);c.fillStyle=color;c.fill();
+    for(let n=0;n<26;n++)oval(c,x+8+rand()*150,y+8+rand()*87,rand()*5+1,rand()*2+.5,n%2?'#844b2417':'#ffffdc4d');
+  }
+  c.restore();
+  const tint=c.createLinearGradient(0,0,0,450);
+  tint.addColorStop(0,'#355e6266');tint.addColorStop(.68,'#fff8ca11');tint.addColorStop(1,'#6347261c');
+  c.fillStyle=tint;c.fillRect(0,0,600,450);
+  for(let i=0;i<68;i++){
+    const x=rand()*680-40,layoutY=rand()*425;
+    if(Math.abs(x-300)<220 && layoutY>95)continue;
+    const y=gardenY(layoutY,sin);
+    oval(c,x+7,gardenY(layoutY+4,sin),33,10*sin/layoutSin,'#30493235');
+    for(let t=0;t<8;t++){
+      const a=rand()*2-1,r=rand()*18+8;
+      oval(c,x+14*a,y-r*.42,7,r, ['#568547','#749b49','#acc458','#d0da6c'][t%4],0,a);
+    }
+    if(i%3===0){
+      for(let k=0;k<5;k++)oval(c,x+7*Math.cos(k*1.257),y-21+6*Math.sin(k*1.257),5,5,'#fff8da');
+      oval(c,x,y-21,4,4,'#f7ad39');
+    }
+  }
+}
+function tuft(c,x,y,cos){
+  c.save();c.translate(x,y);c.scale(1,cos);
+  for(const [dx,h,w,color] of [[-25,25,10,'#698d40'],[-10,34,9,'#60904a'],[15,28,8,'#4b7b43'],[25,16,7,'#9fbf4b'],[4,25,6,'#b6cf51'],[-16,14,7,'#a2b946']]){
+    c.fillStyle=color;c.beginPath();c.moveTo(dx*.35-w,0);c.quadraticCurveTo(dx*.45,-h*.7,dx,-h);
+    c.lineTo(dx*.35+w,0);c.fill();
+  }
+  c.restore();
+}
+function shade(c,x,y,a,b,strength){
+  if(!strength)return;
+  c.save();c.translate(x,y);c.scale(a,b);
+  const g=c.createRadialGradient(0,0,0,0,0,1);
+  for(let i=0;i<=12;i++){
+    const r=i/12;
+    g.addColorStop(r,'rgba(50,30,35,'+strength*(1-r*r)**2+')');
+  }
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+}
+function mark(c,x,y){
+  c.beginPath();c.moveTo(x-14,y);c.lineTo(x+14,y);c.moveTo(x,y-14);c.lineTo(x,y+14);
+  c.strokeStyle='white';c.lineWidth=5;c.stroke();c.strokeStyle='#055e67';c.lineWidth=2.5;c.stroke();
+}
+function scene(id,right){
+  const c=get(id).getContext('2d'),jump=+get('jump').value;
+  const {x,y,scale,height,sin,cos,half,footX,footY,tight,broad}=pose(img.width,img.height,u,v,right&&get('align').checked,+get('pitch').value,jump,+get('radius').value);
+  c.setTransform(2,0,0,2,0,0);
+  ground(c,sin);
+  if(right&&get('cast').checked)shade(c,300+height*.13,348-28*sin,height*.53,height*.31*sin,broad);
+  if(right&&get('contact').checked){
+    // The sample has two known soles. A custom image only supplies one anchor.
+    if(img===sample){
+      for(const side of [-1,1])shade(c,300+side*31,348,half,height*.087*sin,.85*tight);
+    }else shade(c,300,348,half,height*.104*sin,.83*tight);
+  }
+  const front=()=>tuft(c,244,348+12*sin,cos);
+  const occlude=right&&get('grass').checked;
+  if(!occlude)front();
+  c.drawImage(img,x,y,img.width*scale,height);
+  if(occlude)front();
+  if(get('guide').checked){
+    mark(c,300,348);
+    c.beginPath();c.arc(footX,footY,9,0,Math.PI*2);c.strokeStyle='white';c.lineWidth=5;c.stroke();
+    c.strokeStyle='#d53823';c.lineWidth=3;c.stroke();
+  }
+}
+function preview(){
+  const c=get('art').getContext('2d');
+  const s=Math.min(404/img.width,444/img.height);
+  const x=(440-s*img.width)/2,y=(480-s*img.height)/2;
+  c.clearRect(0,0,440,480);c.drawImage(img,x,y,img.width*s,img.height*s);
+  c.strokeStyle='#739a87';c.lineWidth=2;c.strokeRect(x,y,img.width*s,img.height*s);
+  c.save();c.translate(x+u*s,y+v*s);c.scale(1.6,1.6);mark(c,0,0);c.restore();
+  return {x,y,s};
+}
+function render(){
+  scene('before',false);scene('after',true);preview();
+  get('angle').textContent=get('pitch').value+'°';
+  get('height').textContent=get('jump').value+'%';
+  get('size').textContent=get('radius').value+'%';
+  get('toggle').textContent=switches.some(el=>el.checked)?'全部关闭':'全部开启';
+  get('point').textContent=img.width+' × '+img.height+'　脚点 ('+u+', '+v+')';
+  get('pivot').textContent='左下锚点 ('+pivot(img.width,img.height,u,v).map(t=>t.toFixed(4)).join(', ')+')';
+}
+function move(x,y){
+  u=Math.round(Math.max(0,Math.min(img.width,x)));
+  v=Math.round(Math.max(0,Math.min(img.height,y)));
+  render();
+}
+get('art').onpointerdown=e=>{
+  const box=e.currentTarget.getBoundingClientRect(),{x,y,s}=preview();
+  move(((e.clientX-box.left)*440/box.width-x)/s,((e.clientY-box.top)*480/box.height-y)/s);
+};
+get('art').onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(delta){e.preventDefault();move(u+delta[0],v+delta[1])}
+};
+for(const el of document.querySelectorAll('input:not([type=file])'))el.oninput=render;
+get('toggle').onclick=()=>{
+  const enable=!switches.some(el=>el.checked);
+  for(const el of switches)el.checked=enable;
+  render();
+};
+let request=0;
+get('file').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  const id=++request,url=URL.createObjectURL(file);
+  try{
+    if(file.type!=='image/png')throw Error();
+    const image=new Image();image.src=url;await image.decode();
+    if(request!==id)return;
+    img=image;get('align').checked=true;get('guide').checked=true;get('jump').value=0;
+    get('info').textContent='已载入本地图片。请在格纹图上点选鞋底，再关闭脚点标记观察。';
+    u=img.width/2;v=img.height;render();
+  }catch{
+    if(request===id)get('info').textContent='读取失败，请选择有效的单帧 PNG。';
+  }finally{URL.revokeObjectURL(url)}
+};
+get('reset').onclick=()=>{
+  request++;img=sample;
+  for(const el of document.querySelectorAll('input')){
+    if(el.type==='checkbox')el.checked=el.defaultChecked;
+    if(el.type==='range')el.value=el.defaultValue;
+  }
+  get('info').textContent='可换入透明单帧 PNG，仅在本页处理。';
+  move(256,558);
+};
+render();
+</script>
+</html>

@@ -7,10 +7,11 @@
 1. 打开离线的[木桌造型实验](木桌造型实验.html)，跟着[从白模到成品的造型取舍](从白模到成品的造型取舍.md)分别比较比例、倒角和形状语言，再做[给木桌加一个抽屉](从白模到成品的造型取舍.md#7-练习给木桌加一个抽屉)。
 2. 读[从参考图到可换光的木桌](从参考图到可换光的木桌.md)，在 Blender 中校准机位、重建材质，比较原机位和转到另一侧时的投影贴图。
 3. 打开[长椅对照实验](长椅对照实验.html)，跟着[游戏道具如何融入场景 · 从二维精灵到三维模型](游戏道具如何融入场景.md)开头的步骤拆看分层精灵、叠看隐藏简模，再换光、切换坐姿和绕转相机，比较直接换图与相邻方向混合。实验无需联网。
-4. 需要单独观察材质随光变化时，打开[宝珠换光实验](../ai-game-development/宝珠换光实验.html)。绘制顺序与透明叠加见[渲染管线与图层合成](../shaders/basics/渲染管线与图层合成.md)。
-5. 复查[网格、烘焙与 LOD 的来源](../../../evidence/game/scene-art/geometry/manifest.json)、[相机、投影 UV 与 glTF 导出依据](../../../evidence/game/scene-art/table-materials/manifest.json)、[着色器源码与案例出处](../../../evidence/game/scene-art/props/manifest.json)和[长椅实验测量脚本](../../../tools/test_bench_directions.cjs)。
-6. 回顾长椅调研时，先读[阶段总结与问题清单](游戏道具如何融入场景.md#7-阶段总结与问题清单)，再看[后续调研安排](../ROADMAP.md#场景美术的后续调研)。
+4. 打开[精灵接地实验](精灵接地实验.html)，换入一张透明 PNG，跟着[精灵角色怎样站稳在三维地面上](精灵角色怎样站稳在三维地面上.md)排查站立与走动，复查[固定版本与视觉演示](../../../evidence/game/scene-art/grounding/manifest.json)。
+5. 需要单独观察材质随光变化时，打开[宝珠换光实验](../ai-game-development/宝珠换光实验.html)。绘制顺序与透明叠加见[渲染管线与图层合成](../shaders/basics/渲染管线与图层合成.md)。
+6. 复查[网格、烘焙与 LOD 的来源](../../../evidence/game/scene-art/geometry/manifest.json)、[相机、投影 UV 与 glTF 导出依据](../../../evidence/game/scene-art/table-materials/manifest.json)、[着色器源码与案例出处](../../../evidence/game/scene-art/props/manifest.json)和[长椅实验测量脚本](../../../tools/test_bench_directions.cjs)。
+7. 回顾长椅调研时，先读[阶段总结与问题清单](游戏道具如何融入场景.md#7-阶段总结与问题清单)，再看[后续调研安排](../ROADMAP.md#场景美术的后续调研)。
 
-木桌两篇分别讨论造型取舍与材质交付，长椅篇讨论道具进入场景后的显示、交互与验收。
+木桌两篇分别讨论造型取舍与材质交付，长椅篇讨论道具进入场景后的显示、交互与验收，精灵篇讨论整张角色图的脚底定位。
 
 返回[游戏](../README.md)。

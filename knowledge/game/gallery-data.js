@@ -40,6 +40,13 @@ const gallery = [
     evidence: 'scene-art/props', test: 'test_bench_directions.cjs'
   },
   {
+    id: 'grounding', title: '精灵接地', series: '场景 03', tags: ['场景美术', '地表交互'],
+    question: '换入一张自己的 PNG，怎样让鞋底贴住地砖？',
+    keywords: ['2.5D', '精灵图', '脚底', '锚点', '接触阴影', '悬空', '滑步'],
+    page: 'scene-art/精灵接地实验.html', doc: 'scene-art/精灵角色怎样站稳在三维地面上.md',
+    evidence: 'scene-art/grounding', test: 'test_sprite_grounding.cjs'
+  },
+  {
     id: 'walk', title: '自由行走', series: 'W13', tags: ['地表交互'],
     question: '沿原路折返，2D 精灵的双脚能对准雪印吗？',
     page: 'weather/interaction/自由行走实验.html', doc: 'weather/interaction/压草与踩雪.md#6-自由行走与连续接触',

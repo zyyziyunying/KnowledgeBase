@@ -7,6 +7,7 @@
 - Shader 01 · [果冻按压与回弹](shaders/deformation/果冻按压与回弹.md) · [四格对照实验](shaders/deformation/果冻按压实验.html) · [源码证据](../../evidence/game/shaders/jelly/manifest.json)
 - 延伸篇 · [渲染管线与图层合成](shaders/basics/渲染管线与图层合成.md) · [双果冻合成实验](shaders/basics/图层合成实验.html) · [源码证据](../../evidence/game/shaders/compositing/manifest.json)
 - 场景美术 · [游戏道具如何融入场景](scene-art/游戏道具如何融入场景.md) · [长椅对照实验](scene-art/长椅对照实验.html) · [阶段总结与问题清单](scene-art/游戏道具如何融入场景.md#7-阶段总结与问题清单)
+- 场景美术 · [精灵角色怎样站稳在三维地面上](scene-art/精灵角色怎样站稳在三维地面上.md) · [单张精灵接地实验](scene-art/精灵接地实验.html)
 - [实时天气系统](weather/README.md) · [分项进度与下一步](weather/ROADMAP.md#当前计划)
 
 ## 下次从这里开始
@@ -45,7 +46,7 @@
 
 ## 场景美术的后续调研
 
-本专题暂停在长椅对照实验。以下是重新启动时的候选问题，尚未排期，独立于上面的 Shader 编号。编号沿用[问题清单](scene-art/游戏道具如何融入场景.md#7-阶段总结与问题清单)。
+长椅分支暂停在对照实验。以下是重新启动时的候选问题，尚未排期，独立于上面的 Shader 编号。编号沿用[问题清单](scene-art/游戏道具如何融入场景.md#7-阶段总结与问题清单)。
 
 | 何时值得继续 | 候选工作 | 怎样判断这一轮有了答案 |
 | --- | --- | --- |
