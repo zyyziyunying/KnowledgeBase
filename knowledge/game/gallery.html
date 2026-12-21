@@ -66,7 +66,7 @@ body:has(dialog[open]){overflow:hidden}
 [hidden]{display:none!important}
 @media(max-width:1030px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{flex-wrap:wrap}}
 @media(max-width:700px){
-  header{height:62px;gap:6px}nav{gap:14px;font-size:13px}.brand{font-size:14px;gap:6px}.brand svg{width:25px}
+  header{min-height:62px;gap:6px;flex-wrap:wrap;padding:10px 0}nav{gap:14px;font-size:13px}.brand{font-size:14px;gap:6px}.brand svg{width:25px}
   .intro{margin:26px 0 18px;gap:16px}.intro p{font-size:14px}.search{width:100%}
   .filters{gap:7px;margin-bottom:20px}.filters button{padding:6px 11px;font-size:13px}
   #cards{grid-template-columns:minmax(0,1fr);gap:20px}.caption{padding:14px 16px 16px}
@@ -80,7 +80,7 @@ body:has(dialog[open]){overflow:hidden}
 <main>
 <header>
   <a class="brand" href="README.md"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 10 16 3l14 7-14 7z" fill="#b7e5ce"/><path d="m2 16 14 7 14-7m-28 6 14 7 14-7"/></svg>游戏知识库</a>
-  <nav aria-label="专题"><a href="shaders/README.md">Shader</a><a href="weather/README.md">天气系统</a><a href="ROADMAP.md">调研路线</a></nav>
+  <nav aria-label="专题"><a href="shaders/README.md">Shader</a><a href="scene-art/README.md">场景美术</a><a href="weather/README.md">天气系统</a><a href="ROADMAP.md">调研路线</a></nav>
 </header>
 <div class="intro">
   <div><h1>实时渲染实验画廊<span id="count" role="status"></span></h1>
@@ -88,13 +88,13 @@ body:has(dialog[open]){overflow:hidden}
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input type="search" placeholder="搜索效果、关键词或编号" aria-label="搜索效果、关键词或编号"></label>
 </div>
-<aside hidden>直接打开文件可以浏览缩略图。运行三维实验和查看源码，请在仓库根目录执行
+<aside hidden>直接打开文件可以浏览缩略图、运行木桌和长椅对照实验。运行模块化实验和查看源码，请在仓库根目录执行
 <code>python3 -m http.server 8849 --bind 127.0.0.1</code>，再<a href="http://127.0.0.1:8849/knowledge/game/gallery.html"><u>打开本机画廊</u></a>。</aside>
 <div class="filters" role="group" aria-label="按效果筛选"></div>
 <section id="cards" aria-label="实验与观摩页"></section>
 <div id="empty" hidden>没有找到匹配的画面。<button id="reset">清除筛选</button></div>
 <noscript>启用 JavaScript 浏览画廊，或从上方专题索引进入实验。</noscript>
-<footer><span>三维实验需要 WebGL 2。选景参考中的作者原站需要联网。</span><a href="#top">回到顶部 ↑</a></footer>
+<footer><span>部分实验需要 WebGL 2。选景参考中的作者原站需要联网。</span><a href="#top">回到顶部 ↑</a></footer>
 </main>
 <dialog aria-labelledby="heading">
   <div class="dialogbar"><strong id="heading"></strong><select aria-label="选择源码或测试文件"></select>
@@ -108,7 +108,7 @@ const input = $('input'), grid = $('#cards'), filters = $('.filters');
 const dialog = $('dialog'), select = $('select'), content = $('pre');
 const local = location.protocol === 'file:';
 $('aside').hidden = !local;
-const categories = ['全部','基础渲染','材质','形变','风','天光与雾','天气联动','降雪','积雪','地表交互','选景参考'];
+const categories = ['全部','基础渲染','材质','形变','场景美术','风','天光与雾','天气联动','降雪','积雪','地表交互','选景参考'];
 const params = new URLSearchParams(location.search);
 let category = categories.includes(params.get('tag')) ? params.get('tag') : '全部';
 input.value = params.get('q') || '';
@@ -144,7 +144,7 @@ function filter() {
   const query = input.value.trim().toLowerCase();
   let count = 0;
   gallery.forEach((item,i) => {
-    const search = [item.title,item.series,item.question,item.doc,item.id,...item.tags,...(item.modules||[])].join(' ').toLowerCase();
+    const search = [item.title,item.series,item.question,item.doc,item.page,item.id,...item.tags,...(item.keywords||[]),...(item.modules||[])].join(' ').toLowerCase();
     const visible = (category==='全部'||item.tags.includes(category)) && query.split(/\s+/).every(word => search.includes(word));
     grid.children[i].hidden = !visible;
     if (visible) count++;

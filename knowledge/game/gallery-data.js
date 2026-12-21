@@ -26,6 +26,20 @@ const gallery = [
     evidence: 'shaders/jelly', test: 'test_jelly_shader.cjs'
   },
   {
+    id: 'table', title: '木桌造型', series: '场景 01', tags: ['场景美术'],
+    question: '从直角到圆角，倒角怎样改变桌沿的法线和亮带？',
+    keywords: ['网格', '比例', '形状语言', '白模', '剪影'],
+    page: 'scene-art/木桌造型实验.html', doc: 'scene-art/从白模到成品的造型取舍.md',
+    evidence: 'scene-art/geometry', test: 'test_table_geometry.cjs'
+  },
+  {
+    id: 'bench-layers', title: '长椅对照', series: '场景 02', tags: ['场景美术'],
+    question: '小熊坐下时，七种画法怎样让扶手挡住袖口？',
+    keywords: ['遮挡', '分层精灵', '简模', '投影', '重影'],
+    page: 'scene-art/长椅对照实验.html', doc: 'scene-art/游戏道具如何融入场景.md',
+    evidence: 'scene-art/props', test: 'test_bench_directions.cjs'
+  },
+  {
     id: 'walk', title: '自由行走', series: 'W13', tags: ['地表交互'],
     question: '沿原路折返，2D 精灵的双脚能对准雪印吗？',
     page: 'weather/interaction/自由行走实验.html', doc: 'weather/interaction/压草与踩雪.md#6-自由行走与连续接触',
