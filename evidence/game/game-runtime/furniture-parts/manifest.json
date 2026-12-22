@@ -1,0 +1,208 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.furniture-parts",
+  "topic_document": "../../../../knowledge/game/game-runtime/逻辑拆分与组件化.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "分别核对 Godot 4.5-stable 和 Bevy 0.17.3 的源码及仓内测试文本。长凳三种实现的语义来自本地教学脚本，不据此判断引擎性能或选型。",
+  "claims": [
+    {
+      "id": "parts-subtype",
+      "section": "4 从引擎源码核对边界",
+      "statement": "沿 Godot 控件声明核对派生关系和按钮组引用的区别。",
+      "source_ids": [
+        "check-box",
+        "button",
+        "base"
+      ]
+    },
+    {
+      "id": "parts-membership",
+      "section": "4 从引擎源码核对边界",
+      "statement": "追踪切换按钮组与析构的成员清理，另查资源缓存及按场景实例复制的条件。",
+      "source_ids": [
+        "base",
+        "group",
+        "resource"
+      ]
+    },
+    {
+      "id": "parts-requirements",
+      "section": "4 从引擎源码核对边界",
+      "statement": "对照 Bevy 必需组件的插入、已有值保留、取出与连带移除的不同入口。",
+      "source_ids": [
+        "component",
+        "required",
+        "remove"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "check-box",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/gui/check_box.h",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/gui/check_box.h",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/check_box.h",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/check_box.h",
+      "raw_encoding": "identity",
+      "sha256": "6cc6b7f30a14ffe57f587679adf54aaec34d58db4bf6012629006dfa85dd66f3",
+      "assertions": [
+        "class CheckBox : public Button {"
+      ]
+    },
+    {
+      "id": "button",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/gui/button.h",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/gui/button.h",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/button.h",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/button.h",
+      "raw_encoding": "identity",
+      "sha256": "303b81b82e8d016d3747ffbb13a56d046a9f4a7ae0703e4dd5d3bbfce1f11f87",
+      "assertions": [
+        "class Button : public BaseButton {"
+      ]
+    },
+    {
+      "id": "base",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/gui/base_button.h",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/gui/base_button.h",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/base_button.h",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/base_button.h",
+      "raw_encoding": "identity",
+      "sha256": "d74971faf4b2e29b32a6edfc2112d028dd100c5b0956dd5b9ec2fdb543867ebe",
+      "assertions": [
+        "class BaseButton : public Control {",
+        "Ref<ButtonGroup> button_group;",
+        "class ButtonGroup : public Resource {",
+        "HashSet<BaseButton *> buttons;"
+      ]
+    },
+    {
+      "id": "group",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/gui/base_button.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/gui/base_button.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/base_button.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/gui/base_button.cpp",
+      "raw_encoding": "identity",
+      "sha256": "d852b9e9d9524e30325605582d1f0aef180855361b2ef2be55946a7dc12f1719",
+      "assertions": [
+        "void BaseButton::_unpress_group()",
+        "E->set_pressed(false);",
+        "void BaseButton::set_button_group(const Ref<ButtonGroup> &p_group)",
+        "button_group->buttons.erase(this);",
+        "button_group = p_group;",
+        "button_group->buttons.insert(this);",
+        "BaseButton::~BaseButton()"
+      ]
+    },
+    {
+      "id": "resource",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Resource.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Resource.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Resource.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Resource.xml",
+      "raw_encoding": "identity",
+      "sha256": "332bf22d86bffa2976e9d7e848a13894c14a5998ffc3728b3c1e0ce37c02568f",
+      "assertions": [
+        "subsequent loads using its path will return the cached reference",
+        "name=\"resource_local_to_scene\"",
+        "the resource is duplicated for each instance",
+        "no effect on already created duplicate resources"
+      ]
+    },
+    {
+      "id": "component",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/component/mod.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/component/mod.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/component/mod.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/component/mod.rs",
+      "raw_encoding": "identity",
+      "sha256": "90e52b00c4fdd940bf979298e6cc14181920a123f9da64c777f9494ddfdba960",
+      "assertions": [
+        "struct LicensePlate(String);",
+        "#[require(B)]",
+        "world.spawn((A, B(11)));",
+        "pub trait Component: Send + Sync"
+      ]
+    },
+    {
+      "id": "required",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/component/required.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/component/required.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/component/required.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/component/required.rs",
+      "raw_encoding": "identity",
+      "sha256": "b9cf61d9020e64df85904abfd2976bf762b95ed3789167fe65d11933744170ce",
+      "assertions": [
+        "fn required_components_take_leaves_required()",
+        "world.entity_mut(e).take::<X>().unwrap();",
+        "assert!(world.entity_mut(e).contains::<Y>());",
+        "fn required_components_spawn_then_insert_no_overwrite()",
+        "world.spawn((X, Y(10))).id();",
+        "world.entity_mut(id).insert(X);"
+      ]
+    },
+    {
+      "id": "remove",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/world/entity_ref.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/world/entity_ref.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/world/entity_ref.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/world/entity_ref.rs",
+      "raw_encoding": "identity",
+      "sha256": "63a6819dd7e0eac0e9de2a4657752f16fb53c87c3cc1b73186c36b9dcf479ea1",
+      "assertions": [
+        "pub fn remove_with_requires<T: Bundle>",
+        "self.remove_with_requires_with_caller::<T>",
+        "self.world.register_contributed_bundle_info::<T>()"
+      ]
+    }
+  ]
+}
