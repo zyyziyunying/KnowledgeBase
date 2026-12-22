@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.hybrid-motion",
+  "topic_document": "../../../../knowledge/game/scene-design/hybrid/四足、草叶与光.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "类参考只核对接口契约。访谈限于开发团队描述的制作取舍。庭院公式、参数与测试均为自制教学例，不归因于游戏或引擎。",
+  "claims": [
+    {
+      "id": "feet",
+      "section": "1 哪只脚现在能移动",
+      "statement": "核对骨链末端目标、动画混合及节点弃用状态。",
+      "source_ids": [
+        "ik"
+      ]
+    },
+    {
+      "id": "grass",
+      "section": "2 一片草怎样挡住脚",
+      "statement": "核对实例变换及包围体更新责任。",
+      "source_ids": [
+        "instances"
+      ]
+    },
+    {
+      "id": "light",
+      "section": "3 同一束光照到谁",
+      "statement": "核对精灵受光开关、阴影比较和开发者描述的战斗效果。",
+      "source_ids": [
+        "sprite",
+        "shadow",
+        "battle"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ik",
+      "source_class": "official_source",
+      "title": "Godot 4.5 / doc/classes/SkeletonIK3D.xml",
+      "publisher": "Godot",
+      "retrieved_at": "2026-12-22",
+      "license": "Godot 类参考文档，CC BY 3.0",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/SkeletonIK3D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/SkeletonIK3D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/SkeletonIK3D.xml",
+      "raw_encoding": "identity",
+      "sha256": "e50ede63bddf2019f31a4393ddf90c03975b2eb52b6a23befe2f7620c2e393e8",
+      "assertions": [
+        "deprecated=",
+        "tip bone",
+        "FabrikInverseKinematic"
+      ]
+    },
+    {
+      "id": "instances",
+      "source_class": "official_source",
+      "title": "Three.js r180 / src/objects/InstancedMesh.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/objects/InstancedMesh.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/InstancedMesh.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/objects/InstancedMesh.js",
+      "raw_encoding": "identity",
+      "sha256": "f0dfa4a7d1738d5bdc282a8103dcbd051deb0c002277c11da3fb69e4e3b295a3",
+      "assertions": [
+        "setMatrixAt( index, matrix )",
+        "recompute the bounding sphere"
+      ]
+    },
+    {
+      "id": "sprite",
+      "source_class": "official_source",
+      "title": "Godot 4.5 / doc/classes/SpriteBase3D.xml",
+      "publisher": "Godot",
+      "retrieved_at": "2026-12-22",
+      "license": "Godot 类参考文档，CC BY 3.0",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/SpriteBase3D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/SpriteBase3D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/SpriteBase3D.xml",
+      "raw_encoding": "identity",
+      "sha256": "60f89e64461cd70d8b636f3475f808c09b548e59ccb0765e8f5b3c9fcbbc5f30",
+      "assertions": [
+        "name=\"shaded\"",
+        "lights in the environment affect the sprite",
+        "name=\"alpha_cut\""
+      ]
+    },
+    {
+      "id": "shadow",
+      "source_class": "official_source",
+      "title": "Three.js r180 / src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js",
+      "raw_encoding": "identity",
+      "sha256": "7dc71646fc224152f251bb7878660fc7b0d7e99851fbf43c41e84551db1b83b3",
+      "assertions": [
+        "shadowCoord.xyz /= shadowCoord.w",
+        "shadowCoord.z += shadowBias",
+        "texture2DCompare"
+      ]
+    },
+    {
+      "id": "battle",
+      "title": "Octopath Traveler’s HD-2D art style and story make for a JRPG dream come true",
+      "source_class": "authoritative_blog",
+      "publisher": "Epic Games / Unreal Engine",
+      "author": "Daniel Kayser 采访 Acquire",
+      "published_at": "2019-10-25",
+      "retrieved_at": "2026-12-22",
+      "license": "原站版权，仅引用访谈入口",
+      "url": "https://www.unrealengine.com/spotlights/octopath-traveler-s-hd-2d-art-style-and-story-make-for-a-jrpg-dream-come-true",
+      "applies_to": "Octopath Traveler’s HD-2D art style and story make for a JRPG dream come true",
+      "credibility_note": "原作团队讲述战斗特效与点光源的迭代。"
+    }
+  ]
+}

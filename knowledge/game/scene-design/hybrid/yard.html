@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风过石阶 · 2.5D 庭院实验</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2.6vw;max-width:1390px;background:#f5f3ea;color:#233e39;font:15px/1.65 system-ui,sans-serif;accent-color:#206453}
+header,nav,.line,label,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font:700 29px serif;letter-spacing:2px;margin:0}small,footer{font-size:13px;color:#526b62}
+a{color:#296153}nav{margin:18px 0;gap:5px}
+button,select,.file,nav a{font:inherit;border:1px solid #c8d1c3;background:#fffefa;padding:5px 13px;border-radius:8px;color:inherit;cursor:pointer;text-decoration:none}
+button:hover,nav a:hover,.file:hover{background:#e5ecdb}
+nav a.active,#play{background:#204f43;color:white;border-color:#204f43}
+main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:19px}
+aside,article{background:#fffefa;border:1px solid #dbe0d3;border-radius:15px;overflow:hidden;align-self:start}
+aside,section{padding:18px}#params>label{margin:9px 0;justify-content:space-between}
+h2{margin:0;font:700 19px/1.5 system-ui}p{margin:6px 0 17px}
+canvas{width:100%;display:block;aspect-ratio:16/9;touch-action:none}
+input[type=range]{width:115px}input[type=checkbox]{width:18px;height:18px}
+#pos{flex:1;min-width:80px}output{font-variant-numeric:tabular-nums;display:block;margin-top:12px;font-size:14px}
+#probe{color:#86511b}footer{margin-top:14px}hr{border:none;border-top:1px solid #dbe0d3;margin:15px 0}
+@media(max-width:840px){main{grid-template-columns:1fr}#params>label{justify-content:flex-start}section,aside{padding:12px}nav a{padding:4px 9px}}
+</style>
+<header><h1>风过石阶</h1><small>2.5D 场景实验　/　10 × 6 米</small></header>
+<nav><a href="#all">庭院</a><a href="#camera">相机</a><a href="#surface">支撑面</a><a href="#feet">四足</a><a href="#grass">草丛</a><a href="#light">光照</a><a href="#edit">编辑</a></nav>
+<main>
+<article>
+<canvas aria-label="庭院三维预览，点地面读数，在编辑页选笔刷"></canvas>
+<section>
+<div class="line"><button id="play">行走</button><button id="step">+ 5 cm</button><input id="pos" aria-label="行走位置" type="range" min="-4" max="4" step=".001" value="-.6"><button id="zoom">看脚边</button></div>
+<output id="stats">正在装入。请用支持 WebGL 2 的浏览器通过本地 HTTP 服务运行。</output>
+<output id="probe">点地面检查高度、坡度与标记。</output>
+</section></article>
+<aside><h2 id="title"></h2><p id="tip"></p><div id="params"></div>
+<hr><div class="line"><button id="reset">恢复本组参数</button><button id="snap">保存画面</button></div>
+</aside>
+</main>
+<footer><span>切换实验会保留地图，重设观察参数。刷新前请导出编辑结果。</span><a href="../../gallery.html">返回实验画廊</a></footer>
+<script type="module" src="lab.mjs"></script>
+</html>

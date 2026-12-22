@@ -1,0 +1,171 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.hybrid-map",
+  "topic_document": "../../../../knowledge/game/scene-design/hybrid/从原画到支撑面.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "类参考只核对接口契约。访谈限于开发团队描述的制作取舍。庭院公式、参数与测试均为自制教学例，不归因于游戏或引擎。",
+  "claims": [
+    {
+      "id": "lens",
+      "section": "1 先定画幅和参照",
+      "statement": "核对旅行镜头的构图目的和两种投影矩阵的输入。",
+      "source_ids": [
+        "travel",
+        "ortho",
+        "perspective"
+      ]
+    },
+    {
+      "id": "support",
+      "section": "2 把画面拆成可查询的面",
+      "statement": "核对高度场限制、三角形采样原语与物理射线过滤条件。",
+      "source_ids": [
+        "height",
+        "triangle",
+        "ray"
+      ]
+    },
+    {
+      "id": "paint",
+      "section": "3 从笔刷到可交付数据",
+      "statement": "检查图块、图像和对象层能表达什么。",
+      "source_ids": [
+        "layers"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "travel",
+      "title": "Octopath Traveler II builds a bigger, bolder world in its stunning HD-2D style",
+      "source_class": "authoritative_blog",
+      "publisher": "Epic Games / Unreal Engine",
+      "author": "Mike Williams 访谈 Square Enix 与 Acquire",
+      "published_at": "2023-08-22",
+      "retrieved_at": "2026-12-22",
+      "license": "原站版权，仅引用访谈入口",
+      "url": "https://www.unrealengine.com/developer-interviews/octopath-traveler-ii-builds-a-bigger-bolder-world-in-its-stunning-hd-2d-style",
+      "applies_to": "Octopath Traveler II builds a bigger, bolder world in its stunning HD-2D style",
+      "credibility_note": "开发者直接解释旅行镜头、目标构图与昼夜预览。"
+    },
+    {
+      "id": "ortho",
+      "source_class": "official_source",
+      "title": "Three.js r180 / src/cameras/OrthographicCamera.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/cameras/OrthographicCamera.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/cameras/OrthographicCamera.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/cameras/OrthographicCamera.js",
+      "raw_encoding": "identity",
+      "sha256": "d18fb9670ff6cdec485b0af18d268d3c1e136c96bc6aaf9cdbc3ae8236814c75",
+      "assertions": [
+        "makeOrthographic( left, right",
+        "this.zoom"
+      ]
+    },
+    {
+      "id": "perspective",
+      "source_class": "official_source",
+      "title": "Three.js r180 / src/cameras/PerspectiveCamera.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/cameras/PerspectiveCamera.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/cameras/PerspectiveCamera.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/cameras/PerspectiveCamera.js",
+      "raw_encoding": "identity",
+      "sha256": "d320931296a1e5d0c16cea851debc60f9002d4bec9e32b473dad2e564d5460be",
+      "assertions": [
+        "makePerspective( left",
+        "this.fov"
+      ]
+    },
+    {
+      "id": "height",
+      "source_class": "official_source",
+      "title": "Godot 4.5 / doc/classes/HeightMapShape3D.xml",
+      "publisher": "Godot",
+      "retrieved_at": "2026-12-22",
+      "license": "Godot 类参考文档，CC BY 3.0",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/HeightMapShape3D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/HeightMapShape3D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/HeightMapShape3D.xml",
+      "raw_encoding": "identity",
+      "sha256": "e60458fa687088e7c0f9dc92168c1b9f0aee960d87175453c7a44ea43bebee28",
+      "assertions": [
+        "cannot be used to model overhangs or caves",
+        "meshes with their own separate collision"
+      ]
+    },
+    {
+      "id": "triangle",
+      "source_class": "official_source",
+      "title": "Three.js r180 / src/math/Triangle.js",
+      "publisher": "Three.js",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/mrdoob/three.js",
+      "revision": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "path": "src/math/Triangle.js",
+      "web_url": "https://github.com/mrdoob/three.js/blob/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Triangle.js",
+      "raw_url": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/src/math/Triangle.js",
+      "raw_encoding": "identity",
+      "sha256": "b09b9273d63de11f1d29cdc7ba99cc1edca693615e7ea1e37732c51ee3a466d6",
+      "assertions": [
+        "static getBarycoord",
+        "static getNormal"
+      ]
+    },
+    {
+      "id": "ray",
+      "source_class": "official_source",
+      "title": "Godot 4.5 / doc/classes/RayCast3D.xml",
+      "publisher": "Godot",
+      "retrieved_at": "2026-12-22",
+      "license": "Godot 类参考文档，CC BY 3.0",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/RayCast3D.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/RayCast3D.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/RayCast3D.xml",
+      "raw_encoding": "identity",
+      "sha256": "681d83073a66581144eaab360df6606cc0040a541ef3c10f3d39666e3f172f31",
+      "assertions": [
+        "finds the closest object",
+        "get_collision_normal",
+        "get_collision_point",
+        "force_raycast_update"
+      ]
+    },
+    {
+      "id": "layers",
+      "source_class": "official_source",
+      "title": "Tiled 1.12.2 / docs/manual/layers.rst",
+      "publisher": "Tiled",
+      "retrieved_at": "2026-12-21",
+      "license": "文档源文件未单列许可，仅记录定位与核对片段。",
+      "repository_url": "https://github.com/mapeditor/tiled",
+      "revision": "1fd984638f9898af920103799bcd68b467287295",
+      "path": "docs/manual/layers.rst",
+      "web_url": "https://github.com/mapeditor/tiled/blob/1fd984638f9898af920103799bcd68b467287295/docs/manual/layers.rst",
+      "raw_url": "https://raw.githubusercontent.com/mapeditor/tiled/1fd984638f9898af920103799bcd68b467287295/docs/manual/layers.rst",
+      "raw_encoding": "identity",
+      "sha256": "ad16a5e6bc3e451f33068089f0a4c7b97caa4b489e156de7a37f4e07a611181b",
+      "assertions": [
+        "a simple array of tile references",
+        "Objects can be freely",
+        "**Polygon**",
+        "include a single image"
+      ]
+    }
+  ]
+}

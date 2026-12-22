@@ -26,6 +26,13 @@ const gallery = [
     evidence: 'shaders/jelly', test: 'test_jelly_shader.cjs'
   },
   {
+    id: 'hybrid-yard', title: '风过石阶', series: '场景设计 06', tags: ['场景设计', '风', '地表交互'],
+    question: '四只脚站在不同高度时，草叶和影子还对得上吗？',
+    page: 'scene-design/hybrid/yard.html', doc: 'scene-design/hybrid/四足、草叶与光.md',
+    evidence: 'scene-design/hybrid-motion', test: 'test_hybrid_yard.mjs',
+    modules: ['yard','lens','garden','lab'], keywords: ['2.5D','地形','编辑','四足','光照','标定']
+  },
+  {
     id: 'courtyard', title: '小院换景', series: '场景设计 01', tags: ['场景设计'],
     question: '从午后到入夜，把长椅搬到窗边，哪些光影要跟着变？',
     keywords: ['地图', '底图', '素材拆分', '摆放', '昼夜', '窗光'],
