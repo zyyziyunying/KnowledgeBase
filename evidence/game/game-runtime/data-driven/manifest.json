@@ -1,0 +1,212 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.data-driven",
+  "topic_document": "../../../../knowledge/game/game-runtime/数据驱动.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "Godot 4.5-stable 与 Bevy 0.17.3，固定类参考、实现和示例。家具目录、动作限制、存档修订及实验数字由本地 Node.js 模型验证，不属于引擎默认规则。",
+  "claims": [
+    {
+      "id": "catalog-sharing",
+      "section": "5 对照引擎里的资源与加载",
+      "statement": "核对按路径缓存、外部依赖的缓存策略、按场景实例复制的边界。",
+      "source_ids": [
+        "resource",
+        "cache"
+      ]
+    },
+    {
+      "id": "catalog-copy",
+      "section": "5 对照引擎里的资源与加载",
+      "statement": "核对复制子资源时的属性标记、内建资源筛选与同次复制的引用复用。",
+      "source_ids": [
+        "resource",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "catalog-loader",
+      "section": "5 对照引擎里的资源与加载",
+      "statement": "对照 Bevy 的自定义资产反序列化、加载器注册与句柄指向的对象。",
+      "source_ids": [
+        "example",
+        "handle",
+        "loader"
+      ]
+    },
+    {
+      "id": "catalog-ready",
+      "section": "5 对照引擎里的资源与加载",
+      "statement": "检查加载上下文登记依赖与服务器区分本体、直接依赖、递归依赖和失败的入口。",
+      "source_ids": [
+        "server",
+        "loader"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "resource",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Resource.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Resource.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Resource.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Resource.xml",
+      "raw_encoding": "identity",
+      "sha256": "332bf22d86bffa2976e9d7e848a13894c14a5998ffc3728b3c1e0ce37c02568f",
+      "assertions": [
+        "The engine keeps a global cache of all loaded resources, referenced by paths (see [method ResourceLoader.has_cached]). A resource will be cached when loaded for the first time and removed from cache once all references are released. When a resource is cached, subsequent loads using its path will return the cached reference.",
+        "If [param deep] is [code]false[/code], a [b]shallow[/b] copy is returned: nested [Array], [Dictionary], and [Resource] properties are not duplicated and are shared with the original resource.",
+        "If [param deep] is [code]true[/code], a [b]deep[/b] copy is returned: all nested arrays, dictionaries, and packed arrays are also duplicated (recursively). Any [Resource] found inside will only be duplicated if it's local, like [constant DEEP_DUPLICATE_INTERNAL] used with [method duplicate_deep].",
+        "If [code]true[/code], the resource is duplicated for each instance of all scenes using it. At run-time, the resource can be modified in one scene without affecting other instances (see [method PackedScene.instantiate]).",
+        "[b]Note:[/b] Changing this property at run-time has no effect on already created duplicate resources."
+      ]
+    },
+    {
+      "id": "duplicate",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/io/resource.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/io/resource.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/io/resource.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/io/resource.cpp",
+      "raw_encoding": "identity",
+      "sha256": "c2cd4a38b1ed8c9daf7cca9a2db82d3e610c072332a814761fdd082fb3591677",
+      "assertions": [
+        "if ((p_usage & PROPERTY_USAGE_ALWAYS_DUPLICATE)) {",
+        "} else if ((p_usage & PROPERTY_USAGE_NEVER_DUPLICATE)) {",
+        "should_duplicate = sr->is_local_to_scene();",
+        "case RESOURCE_DEEP_DUPLICATE_INTERNAL: {",
+        "should_duplicate = p_params.deep && sr->is_built_in();",
+        "case RESOURCE_DEEP_DUPLICATE_ALL: {",
+        "if (scr.is_valid()) {",
+        "if (thread_duplicate_remap_cache->has(sr)) {",
+        "return thread_duplicate_remap_cache->get(sr);",
+        "thread_duplicate_remap_cache->insert(sr, dupe);",
+        "if (!(E.usage & PROPERTY_USAGE_STORAGE)) {"
+      ]
+    },
+    {
+      "id": "cache",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/ResourceLoader.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/ResourceLoader.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/ResourceLoader.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/ResourceLoader.xml",
+      "raw_encoding": "identity",
+      "sha256": "9dfc0649bfb2539f85dcd210a6c9b9a627fe00210a99948cd8dbc72f3628f4f7",
+      "assertions": [
+        "Neither the main resource (the one requested to be loaded) nor any of its subresources are retrieved from cache nor stored into it. Dependencies (external resources) are loaded with [constant CACHE_MODE_REUSE].",
+        "<constant name=\"CACHE_MODE_REUSE\" value=\"1\" enum=\"CacheMode\">",
+        "The main resource (the one requested to be loaded), its subresources, and its dependencies (external resources) are retrieved from cache if present, instead of loaded. Those not cached are loaded and then stored into the cache. The same rules are propagated recursively down the tree of dependencies (external resources).",
+        "Like [constant CACHE_MODE_REUSE], but the cache is checked for the main resource (the one requested to be loaded) as well as for each of its subresources. Those already in the cache, as long as the loaded and cached types match, have their data refreshed from storage into the already existing instances. Otherwise, they are recreated as completely new objects.",
+        "Like [constant CACHE_MODE_IGNORE], but propagated recursively down the tree of dependencies (external resources)."
+      ]
+    },
+    {
+      "id": "example",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / examples/asset/custom_asset.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "examples/asset/custom_asset.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/examples/asset/custom_asset.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/examples/asset/custom_asset.rs",
+      "raw_encoding": "identity",
+      "sha256": "c38aaa43f2b881ad8a376a879210f44d662d52bdf8d0e22078a9c8bdc39d3e6b",
+      "assertions": [
+        "#[derive(Asset, TypePath, Debug, Deserialize)]",
+        "impl AssetLoader for CustomAssetLoader {",
+        "reader.read_to_end(&mut bytes).await?;",
+        "let custom_asset = ron::de::from_bytes::<CustomAsset>(&bytes)?;",
+        ".init_asset::<CustomAsset>()",
+        ".init_asset_loader::<CustomAssetLoader>()",
+        "state.handle = asset_server.load(\"data/asset.custom\");",
+        "let custom_asset = custom_assets.get(&state.handle);"
+      ]
+    },
+    {
+      "id": "server",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_asset/src/server/mod.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_asset/src/server/mod.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_asset/src/server/mod.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_asset/src/server/mod.rs",
+      "raw_encoding": "identity",
+      "sha256": "6bb934e6917e5acc5bd7739fe7480d78e28a4aed4e148af52448ffe56a6025bf",
+      "assertions": [
+        "pub fn load<'a, A: Asset>(&self, path: impl Into<AssetPath<'a>>) -> Handle<A> {",
+        "pub fn is_loaded(&self, id: impl Into<UntypedAssetId>) -> bool {",
+        "pub fn is_loaded_with_direct_dependencies(&self, id: impl Into<UntypedAssetId>) -> bool {",
+        "pub fn is_loaded_with_dependencies(&self, id: impl Into<UntypedAssetId>) -> bool {",
+        "RecursiveDependencyLoadState::Loaded",
+        "Failed(Arc<AssetLoadError>),"
+      ]
+    },
+    {
+      "id": "handle",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_asset/src/handle.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_asset/src/handle.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_asset/src/handle.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_asset/src/handle.rs",
+      "raw_encoding": "identity",
+      "sha256": "a63dbdb8dd9885a6c42f447ebee78fb879b547ac1c02dc96da9cf5c473aabc75",
+      "assertions": [
+        "pub enum Handle<A: Asset> {",
+        "Strong(Arc<StrongHandle>),",
+        "Uuid(Uuid, #[reflect(ignore, clone)] PhantomData<fn() -> A>),",
+        "Handle::Strong(handle) => Handle::Strong(handle.clone()),",
+        "Handle::Strong(handle) => handle.id.typed_unchecked(),"
+      ]
+    },
+    {
+      "id": "loader",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_asset/src/loader.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_asset/src/loader.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_asset/src/loader.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_asset/src/loader.rs",
+      "raw_encoding": "identity",
+      "sha256": "58c4918d9d72ef710a3b98271ba995bb6c59593f38519b53f35c7761d8f1f198",
+      "assertions": [
+        "pub trait AssetLoader: Send + Sync + 'static {",
+        "/// Retrieves a handle for the asset at the given path and adds that path as a dependency of the asset.",
+        "pub fn load<'b, A: Asset>(&mut self, path: impl Into<AssetPath<'b>>) -> Handle<A> {",
+        "self.loader().load(path)"
+      ]
+    }
+  ]
+}

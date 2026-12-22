@@ -54,7 +54,7 @@ class Furniture {
 // 3. Each part declares its actions. Reject ambiguous ownership up front.
 const parts = {
   seat: {sit:seat},
-  store: {put:storage, take:storage},
+  store: {put:storage, take:storage, peek:storage},
 };
 function assemble(list) {
   const handlers = Object.create(null);
@@ -192,6 +192,18 @@ class Room {
   // involves both actions, so it belongs to the shared interaction rules.
   inspect(id,action) {
     if (!actions.includes(action)) throw Error('未知动作');
+    return this.#check(id,action);
+  }
+
+  // Stage five adds a component query. Never replace a pending command
+  // or apply put/take just to find out whether the box is empty.
+  peek(id) {
+    const result = this.#check(id,'peek');
+    if (result.state !== 'ready') return result;
+    return {...result, state:'viewed', content:this.#items.get(id).box.full ? 'blanket' : null};
+  }
+
+  #check(id,action) {
     const item = this.#items.get(id);
     if (!item) return {state:'gone'};
     const ctx = {

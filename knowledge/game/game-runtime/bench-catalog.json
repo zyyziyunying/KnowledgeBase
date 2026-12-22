@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "revision": "reading-1",
+  "styles": [
+    {"key": "cane", "name": "藤编收纳凳", "locked": false, "actions": ["sit", "put", "take", "peek"]},
+    {"key": "oak", "name": "带锁橡木凳", "locked": true, "actions": ["sit", "put", "take"]}
+  ],
+  "instances": [
+    {"id": 11, "style": "cane", "x": -1.2, "y": 1.1},
+    {"id": 27, "style": "cane", "x": 1.2, "y": 1.1}
+  ]
+}
