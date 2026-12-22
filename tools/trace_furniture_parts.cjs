@@ -105,7 +105,14 @@ class Room {
   }
 
   #hasBlanket() {
-    return !Array.from(this.#items.values()).some(f => f.box?.full);
+    return this.blanketIn === null;
+  }
+
+  // Observers get IDs, never the mutable furniture record.
+  get seatedAt() { return this.#sitting; }
+  get blanketIn() {
+    for (const item of this.#items.values()) if (item.box?.full) return item.id;
+    return null;
   }
 
   #spatial() {
@@ -156,9 +163,11 @@ class Room {
   move(id,x,y) {
     const f = this.#editable(id);
     if (![x,y].every(Number.isFinite)) throw Error('坐标无效');
+    if (f.x === x && f.y === y) return false;
     this.#items.set(id, {...f,x,y});
     try { this.#spatial(); }
     catch (error) { this.#items.set(id,f); throw error; }
+    return true;
   }
 
   remove(id) {

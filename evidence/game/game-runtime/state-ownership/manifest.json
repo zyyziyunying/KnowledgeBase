@@ -1,0 +1,192 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.state-ownership",
+  "topic_document": "../../../../knowledge/game/game-runtime/系统协作与状态所有权.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "Godot 4.5-stable、Bevy 0.17.3 与 Unreal Engine 5.9 分别核对。凭据分层、延迟回调与跨读档试验由 Node.js 模型定义，未执行这些引擎。",
+  "claims": [
+    {
+      "id": "ownership-delivery",
+      "section": "5 沿引擎源码核对职责",
+      "statement": "核对 Godot 发出信号时直接调用和进入队列的分支，以及队列处理调用目标的条件。",
+      "source_ids": [
+        "signal",
+        "queue"
+      ]
+    },
+    {
+      "id": "ownership-commands",
+      "section": "5 沿引擎源码核对职责",
+      "statement": "比较 Bevy 直接触发与通过命令触发观察者的入口，核对命令应用时机。",
+      "source_ids": [
+        "commands",
+        "observer"
+      ]
+    },
+    {
+      "id": "ownership-access",
+      "section": "5 沿引擎源码核对职责",
+      "statement": "区分 Bevy 同一系统参数的资源访问冲突检测与消息读取位置。",
+      "source_ids": [
+        "params",
+        "reader"
+      ]
+    },
+    {
+      "id": "ownership-claim",
+      "section": "5 沿引擎源码核对职责",
+      "statement": "核对 Smart Objects 申请句柄的含义、对象可访问性检查和占用、释放、失效回调的参数。",
+      "source_ids": [
+        "handle",
+        "subsystem"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "signal",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/object/object.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/object/object.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/object.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/object.cpp",
+      "raw_encoding": "identity",
+      "sha256": "fef46db7f9d56bdf9028fe56a4a5352ce283240f1582f6ee95efe36183982bd6",
+      "assertions": [
+        "Error Object::emit_signalp(",
+        "if (flags & CONNECT_DEFERRED)",
+        "MessageQueue::get_singleton()->push_callablep(callable, args, argc, true);",
+        "callable.callp(args, argc, ret, ce);"
+      ]
+    },
+    {
+      "id": "queue",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/object/message_queue.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/object/message_queue.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/message_queue.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/message_queue.cpp",
+      "raw_encoding": "identity",
+      "sha256": "7fc67521b46e1e94003cd60ec0a4909bcda910f91301fdd78823cfe9f49ab1ac",
+      "assertions": [
+        "Error CallQueue::flush()",
+        "Object *target = message->callable.get_object();",
+        "if (target || (message->type & FLAG_NULL_IS_OK))",
+        "_call_function(message->callable, args, message->args, message->type & FLAG_SHOW_ERROR);"
+      ]
+    },
+    {
+      "id": "commands",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/system/commands/mod.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/system/commands/mod.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/system/commands/mod.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/system/commands/mod.rs",
+      "raw_encoding": "identity",
+      "sha256": "c36bce182546c22f62004f4d321f04d89644c25efac21a6fb38f51f6b7ea8a04",
+      "assertions": [
+        "when the `ApplyDeferred` system runs",
+        "self.queue_internal(command.handle_error());",
+        "self.queue(command::trigger(event));"
+      ]
+    },
+    {
+      "id": "observer",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/observer/mod.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/observer/mod.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/observer/mod.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/observer/mod.rs",
+      "raw_encoding": "identity",
+      "sha256": "3c63b4bbc62feeb12f8758eb68b9989c1f9aecd0cc2f815f24363c2602d6e7d9",
+      "assertions": [
+        "pub fn trigger<'a, E: Event<Trigger<'a>: Default>>",
+        "self.trigger_ref_with_caller("
+      ]
+    },
+    {
+      "id": "params",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/system/system_param.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/system/system_param.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/system/system_param.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/system/system_param.rs",
+      "raw_encoding": "identity",
+      "sha256": "91b0479695c64581e83a59cb5505207bf5e5c260e7bc0fd76eac6683538c2006",
+      "assertions": [
+        "if combined_access.has_resource_write(component_id)",
+        "if combined_access.has_resource_read(component_id)",
+        "error[B0002]: ResMut<{}>",
+        "component_access_set.add_unfiltered_resource_write(component_id);"
+      ]
+    },
+    {
+      "id": "reader",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/message/message_reader.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/message/message_reader.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/message/message_reader.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/message/message_reader.rs",
+      "raw_encoding": "identity",
+      "sha256": "0f1259e8b9cca89449099aa98a5f8590b6e5e9477002da3ea31d639e237eec8f",
+      "assertions": [
+        "reader: Local<'s, MessageCursor<E>>",
+        "messages: Res<'w, Messages<E>>",
+        "self.reader.read(&self.messages)"
+      ]
+    },
+    {
+      "id": "handle",
+      "source_class": "official_document",
+      "title": "FSmartObjectClaimHandle · Unreal Engine 5.9",
+      "publisher": "Epic Games",
+      "retrieved_at": "2026-12-22",
+      "last_updated": "2026-12-14",
+      "license": "Epic Games 官方文档，版权归原权利人，仅链接与概述。",
+      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Plugins/SmartObjectsModule/FSmartObjectClaimHandle",
+      "applies_to": "页面元数据 revision_id 5150404，日期取自 updated_at。核对句柄、用户、槽位和 IsValid 的适用范围，不推断底层编号分配方式。"
+    },
+    {
+      "id": "subsystem",
+      "source_class": "official_document",
+      "title": "USmartObjectSubsystem · Unreal Engine 5.9",
+      "publisher": "Epic Games",
+      "retrieved_at": "2026-12-22",
+      "last_updated": "2026-12-14",
+      "license": "Epic Games 官方文档，版权归原权利人，仅链接与概述。",
+      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Plugins/SmartObjectsModule/USmartObjectSubsystem",
+      "applies_to": "页面元数据 revision_id 5150562，日期取自 updated_at。核对接口签名和模拟中的可访问性，不将本地教学模型的凭据或释放判定归给引擎。"
+    }
+  ]
+}
