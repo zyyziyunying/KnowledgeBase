@@ -97,6 +97,73 @@ test('目标移动要更新接近点，已坐下时先起身再搬动', () => {
   assert.equal(rise[367].person.sit,1);
 });
 
+// Characterize the current model. The two resumptions are not a design requirement.
+test('同一步搬沙发、取消和推进：对照到达与刚开始落座的六种顺序', t => {
+  for (const step of [156, 179]) {
+    const resumed = [];
+    for (const order of ['进搬停', '进停搬', '搬进停', '搬停进', '停进搬', '停搬进']) {
+      const h = new Home();
+      h.command('sofa');
+      const advance = () => h.tick(1/60);
+      for (let i=1; i<step; i++) advance();
+      assert.equal(h.phase, step === 156 ? 'walk' : 'sit');
+      assert.equal(h.person.sit, 0);
+      const from = {x:h.person.x, y:h.person.y};
+      const originalGoal = h.goal;
+      let movedGoal;
+      const operations = {
+        进: advance,
+        搬: () => {
+          assert.equal(h.move({...h.layout.sofa, y:1.88}), '');
+          if (order === '搬进停') movedGoal = h.goal;
+        },
+        停: () => h.command(null),
+      };
+      const trace = [];
+      for (const op of order) {
+        operations[op]();
+        trace.push([h.phase, h.pending?.id ?? '-', h.next ?? '-'].join('/'));
+      }
+      if (order.startsWith('进')) {
+        assert.equal(trace[0], step === 156 ? 'turn/-/-' : 'sit/-/-');
+        if (step === 179) {
+          // Distinguish a skipped cancellation from a cleared target written back by move().
+          assert.equal(trace[1], order === '进搬停' ? 'rise/sofa/sofa' : 'rise/-/-');
+          assert.equal(trace[2], 'rise/sofa/sofa');
+        }
+      }
+      for (let i=0; i<180; i++) advance();
+      assert.equal(h.layout.sofa.y, 1.88);
+      assert.ok(!h.pending);
+      const {x, y, sit} = h.person;
+      const position = [x, y].map(n => n.toFixed(4)).join(',');
+      t.diagnostic(`${step} ${order} ${trace.join(' → ')} → ${h.phase} (${position})`);
+      if (sit === 1) {
+        assert.equal(h.phase, 'use');
+        assert.equal(h.action, 'sofa');
+        resumed.push(order);
+      } else {
+        assert.equal(sit, 0);
+        assert.equal(h.phase, 'idle');
+        assert.equal(h.action, null);
+        if (order === '搬进停') {
+          // A single step toward the new approach point, before cancellation.
+          const dx = movedGoal.x - from.x, dy = movedGoal.y - from.y;
+          const fraction = (1.42/60) / Math.hypot(dx, dy);
+          assert.ok(movedGoal.y > originalGoal.y && fraction < 1);
+          near(x, from.x + fraction*dx);
+          near(y, from.y + fraction*dy);
+        } else {
+          const stop = order.startsWith('进') ? originalGoal : from;
+          near(x, stop.x);
+          near(y, stop.y);
+        }
+      }
+    }
+    assert.deepEqual(resumed, step === 156 ? [] : ['进搬停', '进停搬']);
+  }
+});
+
 test('同一条受阻指令，手动持续等，自动按固定顺序切到茶几', () => {
   const autoTrace=frames('auto');
   assert.equal(autoTrace[98].phase,'blocked');

@@ -2,10 +2,18 @@
 
 这里研究玩家的操作怎样进入游戏，哪些对象能修改世界，时间、事件与更新顺序如何影响结果。引擎源码用于查具体机制，教学规则与实际运行结果分别说明。
 
-1. 读[一次操作怎样改变游戏世界](一次操作怎样改变游戏世界.md)。先跟一次跳跃和一次开门，再回到客厅检查指令被保留或替换时的区别。
-2. 在仓库根目录运行 `node tools/trace_game_input.cjs` 看逐步记录。对照[教学模型](../../../tools/trace_game_input.cjs)、[回归测试](../../../tools/test_game_input.cjs)和[引擎源码证据](../../../evidence/game/game-runtime/input-world/manifest.json)。
-3. 读[小人怎样走到家具前并使用它](小人怎样走到家具前并使用它.md)，用[行动回放](角色行动回放.html)对照绕路、等待、换目标与取消。复查[回放规则](action-trace.js)、[回归测试](../../../tools/test_character_action.cjs)与[导航和行为控制证据](../../../evidence/game/game-runtime/character-action/manifest.json)。
-4. 读[玩家离开后世界怎样继续](玩家离开后世界怎样继续.md)。在仓库根目录运行 `node tools/trace_world_restore.cjs` 对照连续游玩、退出重进与写入中断。复查[存档实验](../../../tools/trace_world_restore.cjs)、[回归测试](../../../tools/test_world_restore.cjs)和[世界时钟与存档证据](../../../evidence/game/game-runtime/world-restore/manifest.json)。
-5. 若要调整提前按键的宽容度，见[游戏手感](../game-feel/README.md)。若要决定哪些失败值得阻止，见[玩法设计](../gameplay-design/README.md)。角色和家具如何放在同一个场景里，见[场景设计与制作](../scene-design/README.md)。
+**按架构学习**，先读[游戏系统架构总图](游戏系统架构.md#1-把房间和角色放进同一张图)，再按下表追踪一件事从发出请求到退出重进的过程。最后回到[同一步搬动与取消](游戏系统架构.md#3-取消后为什么又坐下)，检查跨系统的读写顺序。继续研究见[架构研究顺序](../ROADMAP.md#游戏系统架构的研究顺序)。
+
+## 按问题查原文和实验
+
+| 阅读顺序与事实源 | 复查方法 | 代码、测试与证据 |
+| --- | --- | --- |
+| 1 [一次操作怎样改变游戏世界](一次操作怎样改变游戏世界.md) · 请求、事件、状态与游戏循环 | 在仓库根目录运行 `node tools/trace_game_input.cjs`，跟一次跳跃和一次开门 | [教学模型](../../../tools/trace_game_input.cjs) · [输入测试](../../../tools/test_game_input.cjs) · [引擎源码](../../../evidence/game/game-runtime/input-world/manifest.json) |
+| 2 [小人怎样走到家具前并使用它](小人怎样走到家具前并使用它.md) · 目标、站位、占用与中断 | 用[行动回放](角色行动回放.html)对照绕路、等待、换目标与取消 | [回放规则](action-trace.js) · [角色测试](../../../tools/test_character_action.cjs) · [导航和行为控制](../../../evidence/game/game-runtime/character-action/manifest.json) |
+| 3 [玩家离开后世界怎样继续](玩家离开后世界怎样继续.md) · 实例关系、时间与恢复 | 在仓库根目录运行 `node tools/trace_world_restore.cjs`，对照连续游玩、退出重进与写入中断 | [存档实验](../../../tools/trace_world_restore.cjs) · [恢复测试](../../../tools/test_world_restore.cjs) · [世界时钟与存档](../../../evidence/game/game-runtime/world-restore/manifest.json) |
+
+## 跨专题分工
+
+[游戏系统架构](游戏系统架构.md)维护不同机制之间的关系和跨系统对照。单项规则与来源在上表各篇维护。家具的占地和附着见[场景设计与制作](../scene-design/README.md)，定义、配置与第二份内容的复用见[游戏制作与试玩](../production/README.md)。决定哪些失败值得阻止看[玩法设计](../gameplay-design/README.md)，调整按键宽容度看[游戏手感](../game-feel/README.md)。
 
 返回[游戏研发知识地图](../README.md) · [调研路线](../ROADMAP.md)
