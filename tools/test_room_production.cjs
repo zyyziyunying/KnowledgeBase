@@ -142,3 +142,38 @@ test('暖橡木套装相同，移动 0.75 米在两间房的补救方向相反',
     }
   }
 });
+
+test('复审：同一落点先点桌子再搬，区分指令替换与角色占位',()=>{
+  const recoveredAfterDelay={'living/oak':12,'living/cane':23,'reading/oak':4,'reading/cane':13};
+  for(const pair of keys){
+    const pack=R.compile(R.source(...pair));
+    const {rows,seated}=probe(pack);
+    for(const delay of [0,60]){
+      let occupied=0, recovered=0;
+      for(const [r,row] of rows.entries()){
+        for(const [c,cell] of [...row].entries()){
+          if(cell!=='+')continue; // Only offsets already known to restore seating by a single drag.
+          const run=R.session(pack,false), h=run.home, table=pack.obstacle;
+          const destination={...table,x:table.x+(c-4)*.25,y:table.y+(4-r)*.25};
+          run.act(0,'使用','table');
+          for(let i=0;i<delay;i++)h.tick(1/60);
+          const error=run.act(delay*1000/60,'搬动',destination);
+          assert.equal(h.action,'table');
+          if(error){
+            assert.match(error,/小人的位置/);
+            assert.deepEqual(h.layout.table,table);
+            occupied++;
+            continue;
+          }
+          for(let i=0;i<600;i++)h.tick(1/60);
+          assert.equal(h.person.sit,0);
+          run.act(10000+delay*1000/60,'使用','sofa','按钮');
+          assert.notEqual(complete(h),null);
+          recovered++;
+        }
+      }
+      assert.equal(occupied+recovered,seated);
+      assert.equal(recovered,delay===0?seated:recoveredAfterDelay[pack.key]);
+    }
+  }
+});
