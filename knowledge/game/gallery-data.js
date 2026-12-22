@@ -26,6 +26,13 @@ const gallery = [
     evidence: 'shaders/jelly', test: 'test_jelly_shader.cjs'
   },
   {
+    id: 'hybrid-paws', title: '草坪上的一步', series: '场景设计 07', tags: ['场景设计', '风', '地表交互'],
+    question: '整张猫狗精灵换脚时，草叶和足影该留在哪里？',
+    page: 'scene-design/hybrid/paws.html', doc: 'scene-design/hybrid/整图四足.md',
+    evidence: 'scene-design/whole-sprites', test: 'test_whole_sprites.mjs',
+    modules: ['paws','whole-art','meadow','paws-ui'], keywords: ['2.5D','四足','光影','草叶','步态']
+  },
+  {
     id: 'hybrid-yard', title: '风过石阶', series: '场景设计 06', tags: ['场景设计', '风', '地表交互'],
     question: '四只脚站在不同高度时，草叶和影子还对得上吗？',
     page: 'scene-design/hybrid/yard.html', doc: 'scene-design/hybrid/四足、草叶与光.md',

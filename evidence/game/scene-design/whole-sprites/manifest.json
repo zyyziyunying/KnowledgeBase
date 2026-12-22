@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.scene-design.whole-sprites",
+  "topic_document": "../../../../knowledge/game/scene-design/hybrid/整图四足.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "论文和专著按现有 schema 的具名作者出版材料登记，日期取期刊卷期、图书首版或演讲日。图表仅作步序与方法参考。合成样本、逐帧判读、效果和计时由正文所链代码单独验证。",
+  "claims": [
+    {
+      "id": "order",
+      "section": "四条时间线",
+      "statement": "核查狗的模型与个体散点、猫的接触顺序及相位参照脚。",
+      "source_ids": [
+        "dog",
+        "cat"
+      ]
+    },
+    {
+      "id": "authoring",
+      "section": "整图的下限",
+      "statement": "核查逐帧量产和手工修整适用的角色范围。",
+      "source_ids": [
+        "flip"
+      ]
+    },
+    {
+      "id": "tips",
+      "section": "同一次落脚",
+      "statement": "核查草片制作、固定下缘和上缘动画。",
+      "source_ids": [
+        "grass"
+      ]
+    },
+    {
+      "id": "shadow",
+      "section": "同一次落脚",
+      "statement": "核查开发者区分室内外阴影的具体做法。",
+      "source_ids": [
+        "live"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "dog",
+      "title": "Longitudinal quasi-static stability predicts changes in dog gait on rough terrain",
+      "source_class": "authoritative_blog",
+      "publisher": "Journal of Experimental Biology 220, 1864–1874",
+      "author": "Simon Wilshin et al.",
+      "published_at": "2017-05-15",
+      "retrieved_at": "2026-12-22",
+      "license": "原出版方及作者保留权利，仅链接核读",
+      "url": "https://www.birds.eecs.umich.edu/assets/pdf/2017-Wilshin-Revzen-JEB.pdf",
+      "applies_to": "Fig. 1、2、9，六犬与理论模型",
+      "credibility_note": "原作者报告步态分布，明确区分模型占空比。"
+    },
+    {
+      "id": "cat",
+      "title": "Intralimb and Interlimb Cutaneous Reflexes during Locomotion in the Intact Cat",
+      "source_class": "authoritative_blog",
+      "publisher": "Journal of Neuroscience 38(17), 4104–4122",
+      "author": "Marie-France Hurteau et al.",
+      "published_at": "2018-04-25",
+      "retrieved_at": "2026-12-22",
+      "license": "原出版方及作者保留权利，仅链接核读",
+      "url": "https://www.rybak-et-al.net/pdfs/Hurteau_et_al_2018.pdf",
+      "applies_to": "Fig. 1 A–C，跑台猫",
+      "credibility_note": "作者提供接触条带、运动学计时和组均值。"
+    },
+    {
+      "id": "flip",
+      "title": "Nintendo Switch OCTOPATH TRAVELER はこうして作られた",
+      "source_class": "authoritative_blog",
+      "publisher": "Epic Games Japan / UNREAL FEST EAST 2018",
+      "author": "ACQUIRE",
+      "published_at": "2018-10-14",
+      "retrieved_at": "2026-12-22",
+      "license": "原出版方及作者保留权利，仅链接核读",
+      "url": "https://docswell.com/s/EpicGamesJapan/KXPWY5-UE4_UFE2018_ACQUIRE_OCTOPATHTRAVELER",
+      "applies_to": "原作第 27–29 页",
+      "credibility_note": "开发团队披露 Flipbook 角色量产过程。"
+    },
+    {
+      "id": "grass",
+      "title": "GPU Gems 1, ch. 7 Rendering Countless Blades of Waving Grass",
+      "source_class": "authoritative_blog",
+      "publisher": "NVIDIA / Addison-Wesley",
+      "author": "Kurt Pelzer",
+      "published_at": "2004-03-22",
+      "retrieved_at": "2026-12-22",
+      "license": "原出版方及作者保留权利，仅链接核读",
+      "url": "https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass",
+      "applies_to": "§7.3–7.4.1，草片顶点，首版日期见 ISBN 9780321228321",
+      "credibility_note": "作者给出顶点选择和风动画实现，未据此推断踩踏算法或当代设备性能。"
+    },
+    {
+      "id": "live",
+      "title": "ライブアライブ HD-2D ビジュアルコンセプトと実装手法",
+      "source_class": "authoritative_blog",
+      "publisher": "ゲームメーカーズ / UNREAL FEST WEST ’22",
+      "author": "セレナーデ☆ゆうき、神谷 優斗",
+      "published_at": "2023-02-21",
+      "retrieved_at": "2026-12-22",
+      "license": "原出版方及作者保留权利，仅链接核读",
+      "url": "https://gamemakers.jp/article/2023_02_21_30973/",
+      "applies_to": "重制版，接地感を生むための影",
+      "credibility_note": "开发演讲报道，可核对方向光与贴花分别使用的场景。"
+    }
+  ]
+}

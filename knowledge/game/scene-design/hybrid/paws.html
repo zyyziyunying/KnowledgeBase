@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>草坪上的一步 · 整图四足对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edece3;color:#243f33;font:14px/1.55 system-ui,sans-serif}main{display:flex;align-items:flex-start;justify-content:center;gap:28px;margin:0 auto}
+canvas{display:block;max-width:100%;height:auto}aside{padding:26px 15px 40px;width:min(100%,430px)}
+h1{font:600 28px serif;letter-spacing:2px;margin:0 0 6px}p{margin:0 0 16px;color:#526857}
+section{border-top:1px solid #c6cabb;padding:13px 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+b,output,pre{width:100%}pre{font:12px/1.55 monospace;white-space:pre-wrap;margin:4px 0}select,button{font:inherit;border:1px solid #c8cebf;background:#fbfaf4;padding:6px 9px;border-radius:6px;color:inherit;cursor:pointer}
+button:hover,button.on{background:#275747;color:white}input{accent-color:#346443}input[type=range]{width:100%}label{display:flex;align-items:center;gap:2px}
+body.wide main{display:block}body.wide canvas{margin:auto}body.wide aside{margin:auto;width:min(100%,820px)}
+@media(max-width:820px){main{display:block}canvas,aside{margin:auto}}
+[hidden],body.wide [hidden]{display:none}
+#guide{width:min(920px,100%);margin:auto;padding:30px 18px 56px;font-size:17px}
+#guide h1{font:700 clamp(24px,4vw,36px)/1.4 system-ui;letter-spacing:0}
+#guide h2{font-size:21px;margin:0 0 5px}
+#guide article{background:#fffef8;border-radius:18px;padding:22px;margin:20px 0}
+#guide p{color:#43584e;margin-bottom:12px}
+#guide .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#guide figure{margin:0;min-width:0}
+#guide figcaption{font-size:15px;font-weight:600;padding:6px 0}
+#guide canvas{width:100%;border-radius:10px}
+#guide .lesson{margin:14px 0 0;border-left:3px solid #b97c35;padding-left:12px;color:#263d31}
+#guide a{color:#fff;background:#245443;padding:10px 18px;border-radius:9px;display:inline-block;text-decoration:none}
+aside a{color:#275747}
+@media(max-width:560px){#guide{padding:16px 10px;font-size:15px}#guide article{padding:12px;margin:12px 0}#guide .pair{gap:6px}#guide figcaption{font-size:13px}#guide h2{font-size:18px}}
+</style>
+<main>
+<canvas width="390" height="844" aria-label="无标记整图回放，点击画面暂停或继续"></canvas>
+<aside>
+<h1>草坪上的一步</h1>
+<a href="?guide=1">先看三组图，了解该看哪里</a>
+<p>整图四足实验　·　点画面暂停，左右键逐帧</p>
+<section>
+<button id="play">暂停</button><button id="back">−1</button><button id="next">+1</button>
+<select id="speed"><option value="1">原速</option><option value=".25">¼ 速</option></select>
+<select id="view"><option value="phone">手机</option><option value="wide">全院</option><option value="zoom">跟随放大</option></select>
+<input type="range" id="i" max="420" min="0" value="0" aria-label="采样编号">
+<output></output>
+<select id="jump"><option value="">定位动作…</option><option value="0">起步</option><option value="53">抬落</option><option value="90">跨界停步</option><option value="130">受阻</option><option value="157">刚上石</option><option value="223">转身</option><option value="277">折返</option><option value="317">斜走</option><option value="355">迎面</option><option value="375">移镜</option><option value="410">趴卧</option></select>
+<select id="kind"><option value="dog">浅毛犬</option><option value="cat">深毛猫</option></select>
+<label><input id="two" type="checkbox">另一只晚 2 秒</label>
+</section>
+<section>
+<b>01　只换播放方式</b>
+<select id="mode"><option value="marked">距离＋足标</option><option value="distance">距离</option><option value="timer">定时</option></select>
+<button data-p="raw">原图无效果</button><label><input id="marks" type="checkbox">显示点位</label>
+</section>
+<section>
+<b>04　同一步换草叶</b>
+<button data-p="base">脚边暗</button><button data-p="static">固定草</button><button data-p="feet">按脚压</button><button data-p="body">按身体压</button>
+<label><input id="wind" type="checkbox">阵风</label>
+</section>
+<section>
+<b>05　固定草叶换光</b>
+<button data-l="a">原光影</button><button data-l="b">协调光影</button>
+<select id="time"><option value="dawn">08:00</option><option value="noon">12:00</option><option value="late">17:30</option><option value="cloud">正午增云</option><option value="snow">雪暮</option></select>
+<select id="fur"><option value="off">原毛色</option><option value="flat">整图调色</option><option value="ramp">加方向渐变</option></select>
+<select id="contact"><option value="off">无短影</option><option value="base">腹下暗</option><option value="feet">足影</option><option value="double">双影反例</option></select>
+<label><input id="long" type="checkbox">长影</label><label><input id="local" type="checkbox">局部支撑</label>
+</section>
+<section>
+<b>复查记录</b>
+<pre></pre>
+<button id="save">逐帧 JSON</button><button id="sheet">完整原图 PNG</button><button id="preview">画面截取</button><button id="compare">同帧对照图</button><button id="bench">测绘制耗时</button>
+<pre id="result"></pre>
+</section>
+</aside>
+</main>
+<div id="guide" hidden>
+<h1>小狗为什么像在地上滑？</h1>
+<p>把小狗想成一张贴纸。往右推贴纸，身体往右走，脚也会跟着走。看看这只示例狗，就能分清哪些地方可以靠程序改善，哪些需要再画几张图。</p>
+<article>
+<h2>1　看白色前爪有没有离开红线</h2>
+<p>红线标着爪子刚踩到的地方。狗还没抬起这只爪，它应该留在红线上。</p>
+<div class="pair"><figure><figcaption>刚踩下去</figcaption><canvas></canvas></figure><figure><figcaption>0.1 秒后，爪子右滑</figcaption><canvas></canvas></figure></div>
+<p class="lesson"><strong>先让换图跟上走路速度。</strong>狗被挡住就停下。要是同一张图用得太久，白爪仍会滑。这时要多画几个迈步姿势，光加阴影没用。</p>
+</article>
+<article>
+<h2>2　看后爪的白边</h2>
+<p>两张图的狗完全一样。只在右图加了一层挡在脚前的草。</p>
+<div class="pair"><figure><figcaption>脚像贴在草地表面</figcaption><canvas></canvas></figure><figure><figcaption>草尖挡住一部分白爪</figcaption><canvas></canvas></figure></div>
+<p class="lesson"><strong>先让几根草挡住脚。</strong>它们不动也能让狗看起来站在草丛里。近看还想让草压弯、弹回，才需要知道哪只爪踩在哪里。</p>
+</article>
+<article>
+<h2>3　看长椅和狗的影子</h2>
+<p>阳光从左边照过来。找一下椅子腿右边的影子，再看狗前爪右边那块浅色石头。</p>
+<div class="pair"><figure><figcaption>只有长椅向右投影</figcaption><canvas></canvas></figure><figure><figcaption>狗和椅子的影子都朝右</figcaption><canvas></canvas></figure></div>
+<p class="lesson"><strong>让狗和家具共用一个太阳方向。</strong>长影告诉你光从哪边来，脚下那小块暗色告诉你爪子踩在哪里。阴天长影变淡，脚下仍可以留一点暗色。</p>
+</article>
+<p>这三组是放大的自制示例。想看正常大小，打开回放即可。点画面暂停，再点继续。</p>
+<a href="?mode=marked&grass=static&contact=feet&long=1&fur=flat">看小狗走一圈 →</a>
+</div>
+<script type="module" src="./paws-ui.mjs"></script>
+</html>
