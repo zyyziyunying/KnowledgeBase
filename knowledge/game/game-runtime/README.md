@@ -2,15 +2,16 @@
 
 这里研究玩家的操作怎样进入游戏，哪些对象能修改世界，时间、事件与更新顺序如何影响结果。引擎源码用于查具体机制，教学规则与实际运行结果分别说明。
 
-**按架构学习**，先读[游戏系统架构总图](游戏系统架构.md#1-把房间和角色放进同一张图)，再按下表追踪一件事从发出请求到退出重进的过程。最后回到[同一步搬动与取消](游戏系统架构.md#3-取消后为什么又坐下)，检查跨系统的读写顺序。继续研究见[架构研究顺序](../ROADMAP.md#游戏系统架构的研究顺序)。
+**按架构学习**，先读[游戏系统架构总图](游戏系统架构.md#1-把房间和角色放进同一张图)，再从[游戏世界与实体](游戏世界与实体.md)辨认行动对象，按下表追踪一次操作直到退出重进。最后回到[同一步搬动与取消](游戏系统架构.md#3-取消后为什么又坐下)，检查跨系统的读写顺序。继续研究见[架构研究顺序](../ROADMAP.md#游戏系统架构的研究顺序)。
 
 ## 按问题查原文和实验
 
 | 阅读顺序与事实源 | 复查方法 | 代码、测试与证据 |
 | --- | --- | --- |
-| 1 [一次操作怎样改变游戏世界](一次操作怎样改变游戏世界.md) · 请求、事件、状态与游戏循环 | 在仓库根目录运行 `node tools/trace_game_input.cjs`，跟一次跳跃和一次开门 | [教学模型](../../../tools/trace_game_input.cjs) · [输入测试](../../../tools/test_game_input.cjs) · [引擎源码](../../../evidence/game/game-runtime/input-world/manifest.json) |
-| 2 [小人怎样走到家具前并使用它](小人怎样走到家具前并使用它.md) · 目标、站位、占用与中断 | 用[行动回放](角色行动回放.html)对照绕路、等待、换目标与取消 | [回放规则](action-trace.js) · [角色测试](../../../tools/test_character_action.cjs) · [导航和行为控制](../../../evidence/game/game-runtime/character-action/manifest.json) |
-| 3 [玩家离开后世界怎样继续](玩家离开后世界怎样继续.md) · 实例关系、时间与恢复 | 在仓库根目录运行 `node tools/trace_world_restore.cjs`，对照连续游玩、退出重进与写入中断 | [存档实验](../../../tools/trace_world_restore.cjs) · [恢复测试](../../../tools/test_world_restore.cjs) · [世界时钟与存档](../../../evidence/game/game-runtime/world-restore/manifest.json) |
+| 1 [游戏世界与实体](游戏世界与实体.md) · 定义、实例、引用与生命周期 | 在仓库根目录运行 `node tools/trace_world_entities.cjs`，比较搬动、移除与同款替换 | [世界模型](../../../tools/trace_world_entities.cjs) · [身份测试](../../../tools/test_world_entities.cjs) · [引擎对象和实体引用](../../../evidence/game/game-runtime/world-entities/manifest.json) |
+| 2 [一次操作怎样改变游戏世界](一次操作怎样改变游戏世界.md) · 请求、事件、状态与游戏循环 | 在仓库根目录运行 `node tools/trace_game_input.cjs`，跟一次跳跃和一次开门 | [教学模型](../../../tools/trace_game_input.cjs) · [输入测试](../../../tools/test_game_input.cjs) · [引擎源码](../../../evidence/game/game-runtime/input-world/manifest.json) |
+| 3 [小人怎样走到家具前并使用它](小人怎样走到家具前并使用它.md) · 目标、站位、占用与中断 | 用[行动回放](角色行动回放.html)对照绕路、等待、换目标与取消 | [回放规则](action-trace.js) · [角色测试](../../../tools/test_character_action.cjs) · [导航和行为控制](../../../evidence/game/game-runtime/character-action/manifest.json) |
+| 4 [玩家离开后世界怎样继续](玩家离开后世界怎样继续.md) · 实例关系、时间与恢复 | 在仓库根目录运行 `node tools/trace_world_restore.cjs`，对照连续游玩、退出重进与写入中断 | [存档实验](../../../tools/trace_world_restore.cjs) · [恢复测试](../../../tools/test_world_restore.cjs) · [世界时钟与存档](../../../evidence/game/game-runtime/world-restore/manifest.json) |
 
 ## 跨专题分工
 

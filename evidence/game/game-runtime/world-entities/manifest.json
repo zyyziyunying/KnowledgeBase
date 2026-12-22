@@ -1,0 +1,243 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.world-entities",
+  "topic_document": "../../../../knowledge/game/game-runtime/游戏世界与实体.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "Godot 4.5-stable 与 Bevy 0.17.3 分开核对。两把藤椅的选择策略、存档格式与运行结果由本地 Node 教学模型和回归测试给出。",
+  "claims": [
+    {
+      "id": "entity-scope",
+      "section": "1 世界里什么需要独立身份",
+      "statement": "对读项目资源引用和对象实例编号各自的有效范围。",
+      "source_ids": [
+        "resource",
+        "object-api"
+      ]
+    },
+    {
+      "id": "entity-lifetime",
+      "section": "2 离开房间和结束生命",
+      "statement": "跟踪节点脱离父子关系、请求删除与清空删除队列的时机。",
+      "source_ids": [
+        "node-api",
+        "node",
+        "tree"
+      ]
+    },
+    {
+      "id": "entity-handle",
+      "section": "3 旧引用为什么不能只存一个下标",
+      "statement": "追踪 ObjectDB 分配、释放、查找时的校验字段及 Bevy 释放实体时的代际变化。",
+      "source_ids": [
+        "object-db",
+        "lookup",
+        "entity"
+      ]
+    },
+    {
+      "id": "entity-remap",
+      "section": "4 读档怎样把关系接回去",
+      "statement": "核对跨 World 引用的限制和映射接口，区分实体的位表示和另设的持久标识。",
+      "source_ids": [
+        "entity",
+        "remap",
+        "object-api"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "resource",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/ResourceUID.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/ResourceUID.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/ResourceUID.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/ResourceUID.xml",
+      "raw_encoding": "identity",
+      "sha256": "f5add1a04d0218144f5cde0490e3e90fc3cccff95a0a6cd6fae22d06984efabf",
+      "assertions": [
+        "keep references between resources intact",
+        "uid://"
+      ]
+    },
+    {
+      "id": "object-api",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Object.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Object.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Object.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Object.xml",
+      "raw_encoding": "identity",
+      "sha256": "9ab8ef36d88bbe518358586ef95cc69794ba3333dad957494ad655a97ea7f739",
+      "assertions": [
+        "name=\"get_instance_id\"",
+        "only useful during the current session"
+      ]
+    },
+    {
+      "id": "node-api",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Node.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Node.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_encoding": "identity",
+      "sha256": "7dcf98da8b8dd19bc839521a410481fa4f847aa59c9cb3ab198c06bf7cda9925",
+      "assertions": [
+        "name=\"remove_child\"",
+        "are [b]not[/b] deleted",
+        "name=\"queue_free\"",
+        "not deleted instantly"
+      ]
+    },
+    {
+      "id": "node",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/node.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/node.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/node.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/node.cpp",
+      "raw_encoding": "identity",
+      "sha256": "cd0e57391b149213785bfd055c6710ef0a583ad48f616fd5c828a272c8123f1d",
+      "assertions": [
+        "void Node::remove_child(Node *p_child)",
+        "p_child->_set_tree(nullptr);",
+        "p_child->data.parent = nullptr;",
+        "void Node::queue_free()",
+        "data.tree->queue_delete(this);"
+      ]
+    },
+    {
+      "id": "tree",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/scene_tree.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/scene_tree.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/scene_tree.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/scene_tree.cpp",
+      "raw_encoding": "identity",
+      "sha256": "e65a9d3d101993626bd2acca45f9c752004d22537eeeef624d02fb994492dee7",
+      "assertions": [
+        "p_object->_is_queued_for_deletion = true;",
+        "delete_queue.push_back(p_object->get_instance_id());",
+        "ObjectDB::get_instance(delete_queue.front()->get())",
+        "memdelete(obj);"
+      ]
+    },
+    {
+      "id": "object-db",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/object/object.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/object/object.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/object.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/object.cpp",
+      "raw_encoding": "identity",
+      "sha256": "fef46db7f9d56bdf9028fe56a4a5352ce283240f1582f6ee95efe36183982bd6",
+      "assertions": [
+        "_instance_id = ObjectDB::add_instance(this);",
+        "validator_counter = (validator_counter + 1) & OBJECTDB_VALIDATOR_MASK;",
+        "object_slots[slot].validator = validator_counter;",
+        "id |= uint64_t(slot);",
+        "object_slots[slot_count].next_free = slot;",
+        "object_slots[slot].validator = 0;",
+        "object_slots[slot].object = nullptr;"
+      ]
+    },
+    {
+      "id": "lookup",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / core/object/object.h",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "core/object/object.h",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/object.h",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/core/object/object.h",
+      "raw_encoding": "identity",
+      "sha256": "a1fdbba62206cbca30c3f8dc06ec00c083031c3bfb2333647c856c874f24a486",
+      "assertions": [
+        "static Object *get_instance(ObjectID p_instance_id)",
+        "uint32_t slot = id & OBJECTDB_SLOT_MAX_COUNT_MASK;",
+        "if (unlikely(object_slots[slot].validator != validator))",
+        "Object *object = object_slots[slot].object;"
+      ]
+    },
+    {
+      "id": "entity",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/entity/mod.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/entity/mod.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/entity/mod.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/entity/mod.rs",
+      "raw_encoding": "identity",
+      "sha256": "ebfb809382d24b44ebaecb94e57a1b2d419bb402357e524b65afcf8408c02543",
+      "assertions": [
+        "row: EntityRow,",
+        "generation: EntityGeneration,",
+        "if meta.generation != entity.generation",
+        "meta.generation.after_versions_and_could_alias(1)",
+        "self.pending.push(entity.row());",
+        "insert a secondary identifier",
+        "for serialization between runs."
+      ]
+    },
+    {
+      "id": "remap",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/entity/map_entities.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/entity/map_entities.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/entity/map_entities.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/entity/map_entities.rs",
+      "raw_encoding": "identity",
+      "sha256": "b6d50d7744e086b7cf14b1310d6f2d4a8f82e815a3f77d6140688b9d93ef2028",
+      "assertions": [
+        "references in components copied from another world",
+        "pub trait MapEntities",
+        "fn map_entities<E: EntityMapper>(&mut self, entity_mapper: &mut E);",
+        "fn get_mapped(&mut self, source: Entity) -> Entity;"
+      ]
+    }
+  ]
+}
