@@ -35,6 +35,14 @@
         "required",
         "remove"
       ]
+    },
+    {
+      "id": "parts-query",
+      "section": "4 从引擎源码核对边界",
+      "statement": "核对 Bevy 查询的数据要求、筛选条件与访问权限，并对照遍历匹配项和按实体读取的入口。",
+      "source_ids": [
+        "query"
+      ]
     }
   ],
   "sources": [
@@ -202,6 +210,29 @@
         "pub fn remove_with_requires<T: Bundle>",
         "self.remove_with_requires_with_caller::<T>",
         "self.world.register_contributed_bundle_info::<T>()"
+      ]
+    },
+    {
+      "id": "query",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/system/query.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/system/query.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/system/query.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/system/query.rs",
+      "raw_encoding": "identity",
+      "sha256": "1e5ff6ea67ef97d826234dee928837148cfa15f209b63c73bce25b5b0ccd240d",
+      "assertions": [
+        "Only entities that match the requested data will generate an item.",
+        "Must implement the [`QueryFilter`] trait.",
+        "fn mutable_query(query: Query<&mut ComponentA>)",
+        "pub fn iter(&self) -> QueryIter",
+        "pub fn get(&self, entity: Entity) -> Result<ROQueryItem",
+        "Err(QueryEntityError::QueryDoesNotMatch("
       ]
     }
   ]
