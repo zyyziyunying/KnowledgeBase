@@ -108,7 +108,12 @@ class Room {
     return this.blanketIn === null;
   }
 
-  // Observers get IDs, never the mutable furniture record.
+  // Observers get IDs and position snapshots, never the mutable furniture record.
+  position(id) {
+    const f = this.#items.get(id);
+    return f ? {x:f.x, y:f.y} : null;
+  }
+
   get seatedAt() { return this.#sitting; }
   get blanketIn() {
     for (const item of this.#items.values()) if (item.box?.full) return item.id;

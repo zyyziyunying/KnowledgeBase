@@ -31,6 +31,7 @@ class Session {
 
   get permit() { return this.#permit; }
   get events() { return this.#events.slice(); }
+  position(id) { return this.#room.position(id); }
 
   callbacks() {
     const original = this.#permit;

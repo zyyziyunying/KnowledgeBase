@@ -1,0 +1,251 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.game-runtime.update-order",
+  "topic_document": "../../../../knowledge/game/game-runtime/更新顺序与系统调度.md",
+  "verified_at": "2026-12-22",
+  "baseline_note": "Godot 4.5-stable 与 Bevy 0.17.3 分别核对排序、依赖和同步机制。长凳的分阶段规则、开灯与嵌珠时刻来自本地 Node.js 教学模型。上游测试仅阅读了固定版本源码。",
+  "claims": [
+    {
+      "id": "schedule-clock",
+      "section": "5 从引擎源码核对顺序",
+      "statement": "沿 Godot 主循环对照物理步、常规处理的先后与场景树的消息刷新位置。",
+      "source_ids": [
+        "loop",
+        "tree"
+      ]
+    },
+    {
+      "id": "schedule-priority",
+      "section": "5 从引擎源码核对顺序",
+      "statement": "核对同一处理组内两种节点列表的排序、同优先级时的顺序以及处理条件。",
+      "source_ids": [
+        "tree",
+        "node",
+        "node-api"
+      ]
+    },
+    {
+      "id": "schedule-dependencies",
+      "section": "5 从引擎源码核对顺序",
+      "statement": "区分 Bevy 依赖环、歧义检查配置和多线程执行器对冲突访问的限制。",
+      "source_ids": [
+        "build",
+        "parallel"
+      ]
+    },
+    {
+      "id": "schedule-visibility",
+      "section": "5 从引擎源码核对顺序",
+      "statement": "沿配置、构图与上游测试核对自动同步、忽略延迟写入的依赖边和独占系统的例外。",
+      "source_ids": [
+        "config",
+        "sync",
+        "executor",
+        "build"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "loop",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / main/main.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "main/main.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/main/main.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/main/main.cpp",
+      "raw_encoding": "identity",
+      "sha256": "471f11ee8e4fa085e9795d5ebd10e0882d519db8c355e589ba1775fc9f85c2e5",
+      "assertions": [
+        "if (fixed_fps == -1 && advance.physics_steps > max_physics_steps)",
+        "advance.physics_steps = max_physics_steps;",
+        "for (int iters = 0; iters < advance.physics_steps; ++iters)",
+        "physics_process(physics_step * time_scale)",
+        "get_main_loop()->process(process_step * time_scale)"
+      ]
+    },
+    {
+      "id": "tree",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/scene_tree.cpp",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/scene_tree.cpp",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/scene_tree.cpp",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/scene_tree.cpp",
+      "raw_encoding": "identity",
+      "sha256": "e65a9d3d101993626bd2acca45f9c752004d22537eeeef624d02fb994492dee7",
+      "assertions": [
+        "_process(true);",
+        "_process(false);",
+        "MessageQueue::get_singleton()->flush();",
+        "p_group->call_queue.flush();",
+        "p_physics ? p_group->physics_nodes : p_group->nodes",
+        "nodes.sort_custom<Node::ComparatorWithPhysicsPriority>();",
+        "nodes.sort_custom<Node::ComparatorWithPriority>();",
+        "Vector<Node *> nodes_copy = nodes;",
+        "if (!n->can_process() || !n->is_inside_tree())"
+      ]
+    },
+    {
+      "id": "node",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / scene/main/node.h",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "scene/main/node.h",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/node.h",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/scene/main/node.h",
+      "raw_encoding": "identity",
+      "sha256": "028daec1e46ecc67391ab1eaeb1ce2c1bdbd4dd27b1f4e4bb67cede8a762e08f",
+      "assertions": [
+        "struct ComparatorWithPriority",
+        "p_b->is_greater_than(p_a) : p_b->data.process_priority > p_a->data.process_priority",
+        "struct ComparatorWithPhysicsPriority",
+        "p_b->is_greater_than(p_a) : p_b->data.physics_process_priority > p_a->data.physics_process_priority"
+      ]
+    },
+    {
+      "id": "node-api",
+      "source_class": "official_source",
+      "title": "Godot 4.5-stable / doc/classes/Node.xml",
+      "publisher": "Godot Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT",
+      "repository_url": "https://github.com/godotengine/godot",
+      "revision": "876b290332ec6f2e6d173d08162a02aa7e6ca46d",
+      "path": "doc/classes/Node.xml",
+      "web_url": "https://github.com/godotengine/godot/blob/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_url": "https://raw.githubusercontent.com/godotengine/godot/876b290332ec6f2e6d173d08162a02aa7e6ca46d/doc/classes/Node.xml",
+      "raw_encoding": "identity",
+      "sha256": "7dcf98da8b8dd19bc839521a410481fa4f847aa59c9cb3ab198c06bf7cda9925",
+      "assertions": [
+        "Processing happens in order of [member process_physics_priority]",
+        "Processing happens in order of [member process_priority]",
+        "Nodes with the same priority are processed in tree order"
+      ]
+    },
+    {
+      "id": "config",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/schedule/config.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/schedule/config.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/config.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/config.rs",
+      "raw_encoding": "identity",
+      "sha256": "8edc37532dfd3c08dae0677007f1e6a7765760d1c1cdea0bcce070ddaf4b9f41",
+      "assertions": [
+        "fn before<M>",
+        "fn after<M>",
+        "fn chain(self)",
+        "fn chain_ignore_deferred(self)",
+        "fn after_ignore_deferred<M>"
+      ]
+    },
+    {
+      "id": "sync",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/schedule/auto_insert_apply_deferred.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/schedule/auto_insert_apply_deferred.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/auto_insert_apply_deferred.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/auto_insert_apply_deferred.rs",
+      "raw_encoding": "identity",
+      "sha256": "74ff6ef1216f4a42904ed51f169bd656e503e4699a3ce2651d78f043a8d9fc32",
+      "assertions": [
+        "node_needs_sync = graph.systems[key].has_deferred();",
+        "&& !graph.systems[target].is_exclusive()",
+        ".no_sync_edges",
+        "*target_pending_sync = true;",
+        "edge_needs_sync = false;"
+      ]
+    },
+    {
+      "id": "executor",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/schedule/executor/mod.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/schedule/executor/mod.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/executor/mod.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/executor/mod.rs",
+      "raw_encoding": "identity",
+      "sha256": "b1e23a9797185007def32f2db091e19bf4eecb439de0a25aa7dfba2d2432f690",
+      "assertions": [
+        "pub struct ApplyDeferred;",
+        "between systems with dependencies if the dependency",
+        "system.type_id() == TypeId::of::<ApplyDeferred>()"
+      ]
+    },
+    {
+      "id": "build",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/schedule/schedule.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/schedule/schedule.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/schedule.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/schedule.rs",
+      "raw_encoding": "identity",
+      "sha256": "41e63b064f4804a0e4ea2beca36ed791f311efe031a3edf0ecc2fe5a5f546f8f",
+      "assertions": [
+        "ReportCycles::Dependency => ScheduleBuildError::DependencyCycle(",
+        "fn optionally_check_conflicts(",
+        "ambiguity_detection: LogLevel::Ignore,",
+        "auto_insert_apply_deferred: true,",
+        "fn disable_auto_sync_points()",
+        "resource_does_not_exist.after_ignore_deferred(insert_resource)",
+        "fn do_not_consider_ignore_deferred_before_exclusive_system()",
+        "assert!(world.contains_resource::<Resource1>())"
+      ]
+    },
+    {
+      "id": "parallel",
+      "source_class": "official_source",
+      "title": "Bevy 0.17.3 / crates/bevy_ecs/src/schedule/executor/multi_threaded.rs",
+      "publisher": "Bevy Engine",
+      "retrieved_at": "2026-12-22",
+      "license": "MIT OR Apache-2.0",
+      "repository_url": "https://github.com/bevyengine/bevy",
+      "revision": "706fdd9800c4bf335d67f127ff6e5a93deadabb9",
+      "path": "crates/bevy_ecs/src/schedule/executor/multi_threaded.rs",
+      "web_url": "https://github.com/bevyengine/bevy/blob/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/executor/multi_threaded.rs",
+      "raw_url": "https://raw.githubusercontent.com/bevyengine/bevy/706fdd9800c4bf335d67f127ff6e5a93deadabb9/crates/bevy_ecs/src/schedule/executor/multi_threaded.rs",
+      "raw_encoding": "identity",
+      "sha256": "0988adcd8dc8a6d94c801c8af86c54ca508eef5e32c865bb62e3aa8de230a24a",
+      "assertions": [
+        "if schedule.system_dependencies[index] == 0",
+        "if !system2.access.is_compatible(&system1.access)",
+        "fn can_run(&mut self, system_index: usize, conditions: &mut Conditions)",
+        ".conflicting_systems",
+        ".is_disjoint(&self.running_systems)"
+      ]
+    }
+  ]
+}
