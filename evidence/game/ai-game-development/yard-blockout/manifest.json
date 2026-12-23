@@ -1,0 +1,254 @@
+{
+  "$schema": "../../../schema/evidence-manifest.schema.json",
+  "schema_version": 1,
+  "topic_id": "game.ai-game-development.yard-blockout",
+  "topic_document": "../../../../knowledge/game/ai-game-development/庭院白模复现.md",
+  "verified_at": "2026-12-23",
+  "baseline_note": "Return7-T 于 2026-12-21 提交的 HD-2D 地图工坊。仅用于确认该工具实现。原创庭院、故障注入、重建和浏览器观察见实验记录。",
+  "claims": [
+    {
+      "id": "yard-build",
+      "section": "固定输入与生成",
+      "statement": "核对布局决策、数据入口、输出文件与两套上游输入。",
+      "source_ids": [
+        "skill",
+        "build",
+        "grove",
+        "grove-paths",
+        "port",
+        "port-paths"
+      ]
+    },
+    {
+      "id": "yard-levels",
+      "section": "走到同一点的两层",
+      "statement": "核对上一步高度、坡面、厚度和渲染网格的关系。",
+      "source_ids": [
+        "ground",
+        "mesh"
+      ]
+    },
+    {
+      "id": "yard-paths",
+      "section": "路线检查的反例",
+      "statement": "核对缺省路线、逐条起点、采样、终点高度和受阻分支。",
+      "source_ids": [
+        "load",
+        "ground"
+      ]
+    },
+    {
+      "id": "yard-walk",
+      "section": "网页试走",
+      "statement": "核对预览中的传送、自动路线过滤、手动移动与遮挡。",
+      "source_ids": [
+        "viewer",
+        "ground"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "skill",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / SKILL.md",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/SKILL.md",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/SKILL.md",
+      "raw_encoding": "identity",
+      "sha256": "6bec52a3bd3fe5b0158b3b268040b087d6a3aecfe6562b30a5a8690bc3c9f244",
+      "assertions": [
+        "比较去掉风格后的路线图",
+        "world.json 和 routes.json"
+      ]
+    },
+    {
+      "id": "build",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / scripts/blockout.mjs",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/scripts/blockout.mjs",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/blockout.mjs",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/blockout.mjs",
+      "raw_encoding": "identity",
+      "sha256": "5ddb11a9124fc599eb0498f269e4bf7a99144fcc4e93145defc3d1529a9e7e9e",
+      "assertions": [
+        "load(worldFile,routeFile)",
+        "geometry(w)",
+        "'blockout.glb':glb(parts)",
+        "'project.godot'",
+        "'index.html':html"
+      ]
+    },
+    {
+      "id": "grove",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / examples/grove/world.json",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/examples/grove/world.json",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/grove/world.json",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/grove/world.json",
+      "raw_encoding": "identity",
+      "sha256": "4f36dff7f875f3d59251e74f83492061e31f8d78247c2b18d2f1a17ece354bf1",
+      "assertions": [
+        "林中驿站",
+        "野营地"
+      ]
+    },
+    {
+      "id": "grove-paths",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / examples/grove/routes.json",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/examples/grove/routes.json",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/grove/routes.json",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/grove/routes.json",
+      "raw_encoding": "identity",
+      "sha256": "3b862f7d90515e13958d3624a613e68571c6bac1f763a1fc3501f13c2ecc5b79",
+      "assertions": [
+        "[ -7, 2, 0 ]",
+        "[ -1, -5, 0, false ]"
+      ]
+    },
+    {
+      "id": "port",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / examples/terraces/world.json",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/examples/terraces/world.json",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/terraces/world.json",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/terraces/world.json",
+      "raw_encoding": "identity",
+      "sha256": "04c9772845114c1e5fd08fdb80bf43a5b49553910cada26946914dd0fb027a91",
+      "assertions": [
+        "风铃港",
+        "高桥",
+        "西坡道"
+      ]
+    },
+    {
+      "id": "port-paths",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / examples/terraces/routes.json",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/examples/terraces/routes.json",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/terraces/routes.json",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/examples/terraces/routes.json",
+      "raw_encoding": "identity",
+      "sha256": "c537a309b707343dfdfa3c62582b93825fb70d6f79b9e9795c0b63d2bb7511ef",
+      "assertions": [
+        "[ 0, 0, 3.6 ]",
+        "[ 0, 0, 0 ]",
+        "[ 12, -7, 3.6, false ]"
+      ]
+    },
+    {
+      "id": "load",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / scripts/check-world.mjs",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/scripts/check-world.mjs",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/check-world.mjs",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/check-world.mjs",
+      "raw_encoding": "identity",
+      "sha256": "03c14376f8d4d358d53981e45ecfac23ae8dc0fe760e2c2b3f0bbb322d1e3df1",
+      "assertions": [
+        "fs.existsSync(sibling)?read(sibling):[]",
+        "No positive route tested"
+      ]
+    },
+    {
+      "id": "ground",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / scripts/world.mjs",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/scripts/world.mjs",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/world.mjs",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/world.mjs",
+      "raw_encoding": "identity",
+      "sha256": "f5395ddc07f8b66c4c2779ca431a82eda76387929428c111b0becd1f33cb5589",
+      "assertions": [
+        "rim.every",
+        "cap-other.thickness",
+        "f.axis && change<=w.player.step",
+        "let p=start(path[0],id)",
+        "if(allowed===false)",
+        "Math.abs(p.y-y)<.02"
+      ]
+    },
+    {
+      "id": "mesh",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / scripts/geometry.mjs",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/scripts/geometry.mjs",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/geometry.mjs",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/scripts/geometry.mjs",
+      "raw_encoding": "identity",
+      "sha256": "587204c2d1a0709a381ba77ba4595036c78f15ebdcca00ca54abe808b7226392",
+      "assertions": [
+        "heightAt(f,a,b)",
+        "Slope markers",
+        "Treads_"
+      ]
+    },
+    {
+      "id": "viewer",
+      "source_class": "official_source",
+      "title": "HD-2D 地图工坊 / templates/web/viewer.js",
+      "publisher": "Return7-T",
+      "retrieved_at": "2026-12-23",
+      "license": "MIT",
+      "repository_url": "https://github.com/Return7-T/hd2d-world-builder",
+      "revision": "861b79c2649e12362abb7e3a0fda384776d53ff2",
+      "path": "skills/hd2d-world-builder/templates/web/viewer.js",
+      "web_url": "https://github.com/Return7-T/hd2d-world-builder/blob/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/templates/web/viewer.js",
+      "raw_url": "https://raw.githubusercontent.com/Return7-T/hd2d-world-builder/861b79c2649e12362abb7e3a0fda384776d53ff2/skills/hd2d-world-builder/templates/web/viewer.js",
+      "raw_encoding": "identity",
+      "sha256": "a5cb3e74d621a36294ed646c4b897316e1bcd59b21de6f75ebaf112157191386",
+      "assertions": [
+        "warp(points[0])",
+        "paths.filter(r=>r.at(-1).length===3)",
+        "p=move(w,p",
+        "ray.intersectObjects"
+      ]
+    }
+  ]
+}
